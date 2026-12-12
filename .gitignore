@@ -7,3 +7,9 @@ out/
 *.iml
 .DS_Store
 Thumbs.db
+neoforge-1.21.1/libs/*.jar
+neoforge-1.21.1/run/
+neoforge-1.21.1/.gradle/
+neoforge-1.21.1/build/
+!neoforge-1.21.1/compat-stubs/*.jar
+!neoforge-1.21.1/gradle/wrapper/gradle-wrapper.jar

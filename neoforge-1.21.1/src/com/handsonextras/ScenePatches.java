@@ -33,6 +33,12 @@ public final class ScenePatches {
         ResourceLocation id = current;
         current = null;
         try {
+            if (id != null && "handsonextras".equals(id.getNamespace()) && json != null && json.isJsonObject()) {   // our own stations (the chopping block): the item strip only with the bag off
+                if (!Config.useBag()) return json;
+                JsonObject own = json.getAsJsonObject().deepCopy();
+                own.remove("inventory_drawer");
+                return own;
+            }
             boolean vanilla = id != null && "handson_vanilla".equals(id.getNamespace());          // Hands On Vanilla's stations: the bag too
             boolean other = id != null && !vanilla && !"handson_delight".equals(id.getNamespace()) && id.getNamespace().startsWith("handson_") && !id.getNamespace().contains("fishing");   // (Hands On Fishing: left alone)   // (every other Hands-On mod: Let's Do, Furniture...)
             if (id == null || !(vanilla || other || "handson_delight".equals(id.getNamespace())) || json == null || !json.isJsonObject()) return json;

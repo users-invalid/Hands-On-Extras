@@ -175,6 +175,8 @@ public final class BoardSlice {
     private static long autoNs;
     private static int autoTries;
     private static boolean manualFinish, autoCut;
+    private static java.lang.reflect.Field fPending, fPendingSince, fClock, fMidZ, fKnifeZ;
+    private static java.lang.reflect.Method mRefresh;
     /** (KnifeTricks) the board's own cuts being made for you right now: no chop swing, no combo. */
     public static boolean autoCutting() { boolean a = autoCut; autoCut = false; return a; }
     private static void finishOnBoard(Object board, StationView s, long now) {
@@ -196,8 +198,24 @@ public final class BoardSlice {
             }
             autoNs = now;
             autoCut = true;
-            fOver.setInt(board, m);
-            mChop.invoke(board, s);
+            // the board's cut, sent the way the board sends it (a whole stack too: the server cuts them all at once),
+            // without the board's own checks that need the mouse over the fish and a knife stroke under way
+            if (fPending == null) {
+                fPending = c.getDeclaredField("pendingChops"); fPending.setAccessible(true);
+                fPendingSince = c.getDeclaredField("pendingSince"); fPendingSince.setAccessible(true);
+                fClock = c.getDeclaredField("clock"); fClock.setAccessible(true);
+                fMidZ = c.getDeclaredField("middleZ"); fMidZ.setAccessible(true);
+                fKnifeZ = c.getDeclaredField("knifeZ"); fKnifeZ.setAccessible(true);
+                mRefresh = c.getDeclaredMethod("refresh", StationView.class); mRefresh.setAccessible(true);
+            }
+            fChopAge.setFloat(board, 0.0F);
+            fPending.setInt(board, fPending.getInt(board) + 1);
+            fPendingSince.setFloat(board, fClock.getFloat(board));
+            net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+            tag.putInt("mark", m);
+            tag.putFloat("at", fMidZ.getFloat(board) + fKnifeZ.getFloat(board));
+            s.sendAction("chop", tag);
+            mRefresh.invoke(board, s);
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
     }
 
@@ -211,13 +229,19 @@ public final class BoardSlice {
     private static float qBelly() { return -wid * 0.2F; }
     /** The head from the eye: the darkest pixel inside the fish is its eye. */
     private static void headEnd(int[] col) {
-        int best = -1, bl = 1 << 30;
+        // the eye: the pixel that stands out darkest against the pixels around it (a dark fish (Enderscale) is dark all
+        // over, so the darkest pixel alone can land on its tail). If nothing stands out, the darkest pixel as before.
+        int best = -1, bl = 1 << 30, bestC = 0, bestCI = -1;
         for (int y = 1; y < h - 1; y++) for (int x = 1; x < w - 1; x++) {
             int i = y * w + x;
             if (!solid[i] || !solid[i - 1] || !solid[i + 1] || !solid[i - w] || !solid[i + w]) continue;
             int l = lum(col[i]);
             if (l < bl) { bl = l; best = i; }
+            int around = (lum(col[i - 1]) + lum(col[i + 1]) + lum(col[i - w]) + lum(col[i + w])) / 4;
+            int c = around - l;
+            if (c > bestC) { bestC = c; bestCI = i; }
         }
+        if (bestCI >= 0 && bestC >= 350) best = bestCI;
         startSign = best < 0 ? 1 : (along(best % w, best / w) >= 0 ? 1 : -1);
         int dk = 0, dl = 1 << 30;
         for (int i = 0; i < w * h; i++) if (solid[i] && lum(col[i]) < dl) { dl = lum(col[i]); dk = i; }

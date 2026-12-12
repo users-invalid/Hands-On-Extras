@@ -89,7 +89,7 @@ neoforge-1.21.1/    NeoForge 1.21.1 version (Mojang names)
 
 - **Found a bug?** [Open an issue](https://github.com/users-invalid/Hands-On-Extras/issues/new/choose) and attach your `latest.log`.
 - **Have an idea?** Open a feature request.
-- **Want to fix something?** Fork the repo and open a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Want to fix something?** Fork the repo and open a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md) and [BUILDING.md](BUILDING.md).
 
 ## Credits
 

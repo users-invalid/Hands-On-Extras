@@ -24,6 +24,10 @@ Open an issue with the Feature request template and describe what you'd like and
 4. Explain what you changed and how you tested it.
 5. Open the pull request. usersinvalid reviews every one and may accept, ask for changes, or close it.
 
+## Building
+
+See [BUILDING.md](BUILDING.md). NeoForge 1.21.1 builds with Gradle; Forge 1.20.1 isn't on Gradle yet.
+
 ## Code layout
 
 - `src/com/handsonextras/` : main mod class, config, recipes, tags

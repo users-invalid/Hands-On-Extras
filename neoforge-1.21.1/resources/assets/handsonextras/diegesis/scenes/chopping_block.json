@@ -21,6 +21,14 @@
     "inventory_panel": false,
     "hover_outline": false
   },
+  "inventory_drawer": {
+    "side": "bottom",
+    "style": "minimal",
+    "always_open": true,
+    "compact": true,
+    "background": "#00000000",
+    "slot_color": "#8C1E140C"
+  },
   "nodes": [
     {
       "id": "mouth",
