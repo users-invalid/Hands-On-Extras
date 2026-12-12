@@ -32,10 +32,6 @@ Open an issue with the Feature request template and describe what you'd like and
 - `src/com/handsonextras/mixin/` : hooks into Hands-On Delight, Diegesis and Minecraft
 - `resources/` : models, textures, sounds, data, mod metadata and the mixin config
 
-## Note on the bowl-scooping classes
-
-The classes in `com.handsonextras.serve` (BowlServe, MathLite) are included in the released jar but their source is not in this repo yet. `serve/Bridge.java` is how the rest of the mod talks to them.
-
 ## License of contributions
 
 This project is All Rights Reserved. By opening a pull request you agree that your contribution may be included in Hands On Extras and distributed by usersinvalid under the project's license, and you confirm the work is your own.
