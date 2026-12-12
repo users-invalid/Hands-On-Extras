@@ -26,7 +26,7 @@ public final class PanSalt {
     private static float t;
     private static long lastNs;
     private static StationView st;
-    private static ItemStack doneFor = ItemStack.f_41583_;
+    private static ItemStack doneFor = ItemStack.EMPTY;
     private static java.lang.reflect.Method mDone;
     private static java.lang.reflect.Field fShown;
 
@@ -57,13 +57,13 @@ public final class PanSalt {
 
     /** Meat: a steak or any cut of meat (not fish, not eggs). */
     private static boolean meat(ItemStack s) {
-        if (s == null || s.m_41619_()) return false;
+        if (s == null || s.isEmpty()) return false;
         try {
-            ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.m_41720_());
+            ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.getItem());
             if (k == null) return false;
             for (String no : new String[]{"foods/raw_fish", "foods/cooked_fish", "foods/fish"}) if (Boolean.TRUE.equals(com.handsonextras.Tags.has(s, "c", no))) return false;
             for (String yes : new String[]{"foods/raw_meat", "foods/cooked_meat", "foods/meat", "foods/raw_meats", "foods/cooked_meats"}) if (Boolean.TRUE.equals(com.handsonextras.Tags.has(s, "c", yes))) return true;   // (any mod's meat, by the common tags)
-            String p = k.m_135815_();
+            String p = k.getPath();
             for (String no : new String[]{"egg", "fish", "salmon", "cod", "tuna", "shrimp", "crab", "squid", "sandwich", "burger", "soup", "stew", "pie"})
                 if (p.contains(no)) return false;
             for (String yes : new String[]{"steak", "beef", "pork", "mutton", "lamb", "chicken", "venison", "ham", "bacon", "cutlet",
@@ -107,12 +107,12 @@ public final class PanSalt {
                 if (m.getName().equals("data") && m.getParameterCount() == 0) mData = m;
             }
             java.lang.reflect.Method getItem = mGetItem, data = mData;
-            net.minecraft.world.level.Level level = Minecraft.m_91087_().f_91073_;
+            net.minecraft.world.level.Level level = Minecraft.getInstance().level;
             for (int i = 0; i < slots; i++) {
                 Object ref = slotRef(k, i);
                 Object it = ref == null || getItem == null ? null : getItem.invoke(state, ref);
-                item[i] = it instanceof ItemStack is ? is : ItemStack.f_41583_;
-                if (item[i].m_41619_()) { done[i] = false; continue; }
+                item[i] = it instanceof ItemStack is ? is : ItemStack.EMPTY;
+                if (item[i].isEmpty()) { done[i] = false; continue; }
                 if (k.equals("pan")) {
                     boolean ready = false;
                     try {
@@ -132,14 +132,14 @@ public final class PanSalt {
             return;
         }
         for (int i = 0; i < slots; i++) {                               // (what's on it, as it changes: for finding out why)
-            String key = (item[i].m_41619_() ? "-" : String.valueOf(ForgeRegistries.ITEMS.getKey(item[i].m_41720_()))) + (done[i] ? " done" : "");
+            String key = (item[i].isEmpty() ? "-" : String.valueOf(ForgeRegistries.ITEMS.getKey(item[i].getItem()))) + (done[i] ? " done" : "");
             if (!key.equals(seen[i])) { seen[i] = key; com.handsonextras.HO.debug("[HOD-PAN] " + k + " spot " + i + ": " + key + (meat(item[i]) ? " (meat)" : "")); }
         }
         if (beat) { beat = false; StringBuilder b = new StringBuilder("[HOD-PAN] still at the " + k + ":");
             for (int i = 0; i < slots; i++) b.append(" [").append(i).append("] ").append(seen[i]);
             b.append(on ? " (salting now)" : "").append(queued.isEmpty() ? "" : " queued " + queued);
             com.handsonextras.HO.debug(b); }
-        float W = g.m_280182_(), H = g.m_280206_();
+        float W = g.guiWidth(), H = g.guiHeight();
         // which spots just became done (with meat on): salt them, one after another
         for (int i = 0; i < slots; i++) {
             String sk = spotKey(s, i);
@@ -148,29 +148,29 @@ public final class PanSalt {
             if (done[i] && !was && meat(item[i])) {
                 salted.put(sk, Boolean.TRUE);
                 if (!queued.contains(i) && !(on && saltSlot == i)) queued.add(i);
-                com.handsonextras.HO.debug("[HOD-PAN] " + ForgeRegistries.ITEMS.getKey(item[i].m_41720_()) + " is done (" + k + " spot " + i + "): a pinch of salt");
+                com.handsonextras.HO.debug("[HOD-PAN] " + ForgeRegistries.ITEMS.getKey(item[i].getItem()) + " is done (" + k + " spot " + i + "): a pinch of salt");
             }
             wasDoneSlot[i] = done[i];
         }
         findPieces(s, k, slots);
         usedFallback = null;
-        if (k.equals("pan") && !item[0].m_41619_() && !pieceOnSlot(0)) panFallback(s);
+        if (k.equals("pan") && !item[0].isEmpty() && !pieceOnSlot(0)) panFallback(s);
         if (!on && !queued.isEmpty()) {
             int q = queued.peek();
-            if (item[q].m_41619_()) { queued.poll(); waitNs = 0L; }          // taken off before we got to it
+            if (item[q].isEmpty()) { queued.poll(); waitNs = 0L; }          // taken off before we got to it
             else if (pieceOnSlot(q)) {
                 queued.poll(); waitNs = 0L; saltSlot = q;
                 com.handsonextras.HO.debug("[HOD-PAN] salting spot " + q + ": aiming at " + (usedFallback != null ? "the " + usedFallback : "its pieces"));
                 on = true; t = 0.0F; nextTick = 0.0F; nextGrain = T_IN + 0.25F; sizzled = false; speckFade = -1.0F;
                 specks.removeIf(sp -> slotOf((int) sp[0]) == saltSlot);
-                doneFor = item[q].m_41777_();
+                doneFor = item[q].copy();
             } else {                                                    // not on screen yet (the view's still opening): wait for it
                 if (waitNs == 0L) waitNs = now;
                 if (now - waitNs > 5_000_000_000L) { queued.poll(); waitNs = 0L; com.handsonextras.HO.debug("[HOD-PAN] salting spot " + q + ": can't find it on screen, skipped"); }
             }
         }
         // meat taken off a spot: its specks go with it
-        for (int i = 0; i < slots; i++) if (item[i].m_41619_() || !pieceOnSlot(i)) { final int ii = i; specks.removeIf(sp -> slotOf((int) sp[0]) == ii); }
+        for (int i = 0; i < slots; i++) if (item[i].isEmpty() || !pieceOnSlot(i)) { final int ii = i; specks.removeIf(sp -> slotOf((int) sp[0]) == ii); }
         if (on) {
             if (!pieceOnSlot(saltSlot)) { on = false; grains.clear(); }
             else {
@@ -236,9 +236,9 @@ public final class PanSalt {
 
     /** Looks cooked: cooked_/grilled/roast/steak in its name. */
     private static boolean cookedLooking(ItemStack s) {
-        if (s == null || s.m_41619_()) return false;
+        if (s == null || s.isEmpty()) return false;
         try {
-            String p = ForgeRegistries.ITEMS.getKey(s.m_41720_()).m_135815_();
+            String p = ForgeRegistries.ITEMS.getKey(s.getItem()).getPath();
             return p.contains("cooked") || p.contains("grilled") || p.contains("roast") || p.contains("seared") || p.equals("steak") || p.endsWith("_steak");
         } catch (Throwable e) { com.handsonextras.HO.oops(e); return false; }
     }
@@ -379,9 +379,9 @@ public final class PanSalt {
     }
 
     private static void draw(GuiGraphics g, Minecraft mc, float W, float H, float dt) {
-        com.mojang.blaze3d.vertex.PoseStack ps = g.m_280168_();
-        ps.m_85836_();
-        ps.m_252880_(0.0F, 0.0F, 330.0F);
+        com.mojang.blaze3d.vertex.PoseStack ps = g.pose();
+        ps.pushPose();
+        ps.translate(0.0F, 0.0F, 330.0F);
         float[] ad = on && t < T_OUT ? armDir(W, H) : null;
         float halfW = Math.max(36.0F, H * 0.17F) * 0.5F;
         for (java.util.Iterator<float[]> it = grains.iterator(); it.hasNext(); ) {
@@ -428,7 +428,7 @@ public final class PanSalt {
             float[] q = onPiece(p, sp[1], sp[2]);
             dot(g, q[0], q[1], sp[4], (a << 24) | (Float.floatToRawIntBits(sp[3]) & 0xFFFFFF));
         }
-        ps.m_85849_();
+        ps.popPose();
         // your left arm, pinching
         if (on && t < T_OUT) {
             float[] h = hand(W, H);
@@ -439,18 +439,18 @@ public final class PanSalt {
 
     /** A tiny square (down to half a GUI pixel). */
     private static void dot(GuiGraphics g, float x, float y, float size, int col) {
-        com.mojang.blaze3d.vertex.PoseStack ps = g.m_280168_();
-        ps.m_85836_();
-        ps.m_85841_(0.5F, 0.5F, 1.0F);
+        com.mojang.blaze3d.vertex.PoseStack ps = g.pose();
+        ps.pushPose();
+        ps.scale(0.5F, 0.5F, 1.0F);
         int s2 = Math.max(1, Math.round(size * 2.0F)), x2 = Math.round(x * 2.0F), y2 = Math.round(y * 2.0F);
-        g.m_280509_(x2, y2, x2 + s2, y2 + s2, col);
-        ps.m_85849_();
+        g.fill(x2, y2, x2 + s2, y2 + s2, col);
+        ps.popPose();
     }
 
     private static void sfx(String id, float vol, float pitch) {
         if (st == null) return;
         try {
-            net.minecraft.sounds.SoundEvent e = net.minecraft.sounds.SoundEvent.m_262824_(new ResourceLocation("minecraft", id));
+            net.minecraft.sounds.SoundEvent e = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(new ResourceLocation("minecraft", id));
             st.playSound(e, null, Math.max(0.03F, vol * 0.55F), pitch * (0.95F + R.nextFloat() * 0.1F));
         } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
     }

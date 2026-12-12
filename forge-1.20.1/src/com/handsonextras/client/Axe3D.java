@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 public final class Axe3D {
     private Axe3D() { }
 
-    private static ItemStack forStack = ItemStack.f_41583_;
+    private static ItemStack forStack = ItemStack.EMPTY;
     private static float[][] px;            // per solid pixel: x0,y0, x1,y1, x2,y2, x3,y3 (its corners, local), u, v, open sides bits
     private static Object sprite;
     private static float headSide = -1.0F, leftY = -6.0F;
@@ -28,7 +28,7 @@ public final class Axe3D {
 
     /** The blade of this axe: {edge: how far out from the handle it reaches, its middle (local y), its top, its bottom}; null if no picture. */
     static float[] head(ItemStack axe) {
-        if (axe == null || axe.m_41619_() || !build(axe)) return null;
+        if (axe == null || axe.isEmpty() || !build(axe)) return null;
         if (headInfo != null) return headInfo;
         float edge = 0.0F, top = -1e9F, bot = 1e9F;
         for (float[] q : px) {
@@ -59,8 +59,8 @@ public final class Axe3D {
     static float side() { return headSide; }
 
     private static boolean build(ItemStack st) {
-        if (px != null && ItemStack.m_41728_(st, forStack)) return true;
-        forStack = st.m_41777_(); px = null; headInfo = null;
+        if (px != null && ItemStack.isSameItemSameTags(st, forStack)) return true;
+        forStack = st.copy(); px = null; headInfo = null;
         try {
             Class<?> iv = Class.forName("com.pockyl.handson_delight.client.ItemVoxels");
             Class<?> ic = Class.forName("com.pockyl.handson_delight.client.ItemVoxels$Icon");
@@ -129,13 +129,13 @@ public final class Axe3D {
     }
 
     static void draw(GuiGraphics g, ItemStack axe, float gx, float gy, float S, float yaw, float pitch, float roll, float depth) {
-        if (axe == null || axe.m_41619_() || !build(axe)) return;
+        if (axe == null || axe.isEmpty() || !build(axe)) return;
         try {
-            com.mojang.blaze3d.vertex.PoseStack ps = g.m_280168_();
-            org.joml.Matrix4f pose = ps.m_85850_().m_252922_();
-            net.minecraft.client.renderer.MultiBufferSource buf = g.m_280091_();
-            com.mojang.blaze3d.vertex.VertexConsumer vc = buf.m_6299_(net.minecraft.client.renderer.Sheets.m_110790_());
-            com.mojang.blaze3d.platform.Lighting.m_84930_();
+            com.mojang.blaze3d.vertex.PoseStack ps = g.pose();
+            org.joml.Matrix4f pose = ps.last().pose();
+            net.minecraft.client.renderer.MultiBufferSource buf = g.bufferSource();
+            com.mojang.blaze3d.vertex.VertexConsumer vc = buf.getBuffer(net.minecraft.client.renderer.Sheets.solidBlockSheet());
+            com.mojang.blaze3d.platform.Lighting.setupForFlatItems();
             float u0 = (Float) mU0.invoke(sprite), u1 = (Float) mU1.invoke(sprite), v0 = (Float) mV0.invoke(sprite), v1 = (Float) mV1.invoke(sprite);
             // which face looks at you (front +z or back -z), for shading
             float[] o = point(0, 0, 1, yaw, pitch, roll, 0, 0, 0), zf = point(0, 0, 1, yaw, pitch, roll, 0, 0, 1);
@@ -159,8 +159,8 @@ public final class Axe3D {
                 if ((open & 4) != 0) quad(vc, pose, v, depth, S, cf[3], cf[2], cb[2], cb[3], U, V, 0.92F);
                 if ((open & 8) != 0) quad(vc, pose, v, depth, S, cf[0], cf[1], cb[1], cb[0], U, V, 0.62F);
             }
-            g.m_280262_();
-            com.mojang.blaze3d.platform.Lighting.m_84931_();
+            g.flush();
+            com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
         } catch (Throwable e) { com.handsonextras.HO.oops(e);
             if (!said) { said = true; com.handsonextras.HO.warn("[HOD-CHOP] 3D axe failed: " + e); }
         }
@@ -177,17 +177,17 @@ public final class Axe3D {
     }
     static void drawWorld(com.mojang.blaze3d.vertex.PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buf, ItemStack axe,
                           float x, float y, float z, float deep, float scale, int light, float tilt, float rock) {
-        if (axe == null || axe.m_41619_() || !build(axe)) return;
+        if (axe == null || axe.isEmpty() || !build(axe)) return;
         float[] h = head(axe);
         if (h == null) return;
         try {
             float u0 = (Float) mU0.invoke(sprite), u1 = (Float) mU1.invoke(sprite), v0 = (Float) mV0.invoke(sprite), v1 = (Float) mV1.invoke(sprite);
-            com.mojang.blaze3d.vertex.VertexConsumer vc = buf.m_6299_(net.minecraft.client.renderer.Sheets.m_110790_());
+            com.mojang.blaze3d.vertex.VertexConsumer vc = buf.getBuffer(net.minecraft.client.renderer.Sheets.solidBlockSheet());
             org.joml.Matrix4f m = placement(h, x, y, z, deep, scale, tilt, rock);
-            org.joml.Matrix4f pose = new org.joml.Matrix4f(ps.m_85850_().m_252922_()).mul(m);
+            org.joml.Matrix4f pose = new org.joml.Matrix4f(ps.last().pose()).mul(m);
             org.joml.Vector3f v = new org.joml.Vector3f();
             mirrored = pose.m00() * (pose.m11() * pose.m22() - pose.m12() * pose.m21()) - pose.m01() * (pose.m10() * pose.m22() - pose.m12() * pose.m20()) + pose.m02() * (pose.m10() * pose.m21() - pose.m11() * pose.m20()) < 0.0F;
-            org.joml.Vector3f up = ps.m_85850_().m_252943_().transform(new org.joml.Vector3f(0.0F, 1.0F, 0.0F)).normalize();   // (lit like the top of a block, the way the world's light falls: was the screen's up, dark as you looked around)
+            org.joml.Vector3f up = ps.last().normal().transform(new org.joml.Vector3f(0.0F, 1.0F, 0.0F)).normalize();   // (lit like the top of a block, the way the world's light falls: was the screen's up, dark as you looked around)
             wn = up;
             for (float[] q : px) {
                 float U = u0 + (u1 - u0) * q[8], V = v0 + (v1 - v0) * q[9];
@@ -242,7 +242,7 @@ public final class Axe3D {
         for (int pass = 0; pass < 2; pass++) for (int j = 0; j < 4; j++) {   // (both ways round: seen from either side)
             float[] q = p[pass == 0 ? j : 3 - j];
             v.set(q[0], q[1], q[2]); pose.transformPosition(v);
-            vc.m_5954_(v.x, v.y, v.z, sh, sh, sh, 1.0F, U, V, 655360, light, wn.x, wn.y, wn.z);
+            vc.vertex(v.x, v.y, v.z, sh, sh, sh, 1.0F, U, V, 655360, light, wn.x, wn.y, wn.z);
         }
     }
 
@@ -253,12 +253,12 @@ public final class Axe3D {
             for (int j = 0; j < 4; j++) {
                 float[] q = p[pass == 0 ? j : 3 - j];
                 v.set(q[0], q[1], depth + q[2] * S * 0.25F); pose.transformPosition(v);
-                vc.m_5954_(v.x, v.y, v.z, sh, sh, sh, 1.0F, U, V, 655360, 0xF000F0, 0.0F, 1.0F, 0.0F);
+                vc.vertex(v.x, v.y, v.z, sh, sh, sh, 1.0F, U, V, 655360, 0xF000F0, 0.0F, 1.0F, 0.0F);
             }
     }
 
     static Object atlas(ResourceLocation id) throws Exception {
-        Object mc = Minecraft.m_91087_();
+        Object mc = Minecraft.getInstance();
         java.lang.reflect.Method m = null;
         for (java.lang.reflect.Method k : mc.getClass().getMethods()) if (k.getName().equals("m_91258_")) { m = k; break; }
         @SuppressWarnings("unchecked")

@@ -122,9 +122,9 @@ public final class PackReach {
         try {
             ServerPlayer p = nc.getSender();
             if (p == null) return;
-            ItemStack held = p.m_21205_();
-            net.minecraft.resources.ResourceLocation hk = held == null || held.m_41619_() ? null : net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(held.m_41720_());
-            if (hk == null || !hk.m_135815_().endsWith("_axe") || hk.m_135815_().endsWith("pickaxe")) return;
+            ItemStack held = p.getMainHandItem();
+            net.minecraft.resources.ResourceLocation hk = held == null || held.isEmpty() ? null : net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(held.getItem());
+            if (hk == null || !hk.getPath().endsWith("_axe") || hk.getPath().endsWith("pickaxe")) return;
             Object level = p.getClass().getMethod("m_9236_").invoke(p);           // its level
             Class<?> bpC = Class.forName("net.minecraft.core.BlockPos");
             Object pos = bpC.getConstructor(int.class, int.class, int.class).newInstance(c.x, c.y, c.z);
@@ -204,8 +204,8 @@ public final class PackReach {
     }
     private static boolean isMelon(ItemStack s) {
         try {
-            net.minecraft.resources.ResourceLocation k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.m_41720_());
-            return k != null && k.m_135815_().equals("melon");
+            net.minecraft.resources.ResourceLocation k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.getItem());
+            return k != null && k.getPath().equals("melon");
         } catch (Throwable t) { com.handsonextras.HO.oops(t); return false; }
     }
     private static void onUseEgg(UseEgg u, Supplier<NetworkEvent.Context> ctx) {
@@ -217,30 +217,30 @@ public final class PackReach {
                 if (!com.handsonextras.station.OneOnBoard.takeBones(p)) return;
                 net.minecraft.world.item.Item bm = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation("minecraft", "bone_meal"));
                 ItemStack give = new ItemStack(bm, 2);
-                if (!p.m_150109_().m_36054_(give) && !give.m_41619_()) {
+                if (!p.getInventory().add(give) && !give.isEmpty()) {
                     try { p.getClass().getMethod("m_36176_", ItemStack.class, boolean.class).invoke(p, give, false); } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
                 }
-                if (p.f_36096_ != null) p.f_36096_.m_38946_();
+                if (p.containerMenu != null) p.containerMenu.broadcastChanges();
                 return;
             }
-            AbstractContainerMenu menu = p.f_36096_;
+            AbstractContainerMenu menu = p.containerMenu;
             if (menu == null) return;
-            ItemStack held = menu.m_142621_();
-            if (held == null || held.m_41619_()) return;
+            ItemStack held = menu.getCarried();
+            if (held == null || held.isEmpty()) return;
             boolean ok = u.kind == 2 ? isMelon(held) : u.kind == 1 ? com.handsonextras.station.TakeOne.isKelp(held) : com.handsonextras.station.TakeOne.isEgg(held);
             if (!ok) return;
-            held.m_41774_(1);
-            if (held.m_41619_()) menu.m_142503_(ItemStack.f_41583_);
+            held.shrink(1);
+            if (held.isEmpty()) menu.setCarried(ItemStack.EMPTY);
             if (u.kind == 2) {                                               // karate-chopped: 3 to 7 slices, like breaking one
                 net.minecraft.world.item.Item sl = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation("minecraft", "melon_slice"));
                 if (sl != null) {
                     ItemStack give = new ItemStack(sl, 3 + new java.util.Random().nextInt(5));
-                    if (!p.m_150109_().m_36054_(give) && !give.m_41619_()) {
+                    if (!p.getInventory().add(give) && !give.isEmpty()) {
                         try { p.getClass().getMethod("m_36176_", ItemStack.class, boolean.class).invoke(p, give, false); } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
                     }
                 }
             }
-            menu.m_38946_();                                                 // your side is told what you now hold
+            menu.broadcastChanges();                                                 // your side is told what you now hold
         } catch (Throwable e) { com.handsonextras.HO.oops(e);
             com.handsonextras.HO.warn("[HOD-EGG] use failed: " + e);
         } finally {
@@ -267,11 +267,11 @@ public final class PackReach {
             IItemHandler h = holder == null ? null : handlerOf(holder);
             if (h == null || t.slot < 0 || t.slot >= h.getSlots()) return;
             ItemStack one = h.extractItem(t.slot, 1, true);
-            if (one == null || one.m_41619_()) return;
-            ItemStack copy = one.m_41777_();
-            if (!p.m_150109_().m_36054_(copy)) return;          // no room
+            if (one == null || one.isEmpty()) return;
+            ItemStack copy = one.copy();
+            if (!p.getInventory().add(copy)) return;          // no room
             h.extractItem(t.slot, 1, false);
-            if (p.f_36096_ != null) p.f_36096_.m_38946_();
+            if (p.containerMenu != null) p.containerMenu.broadcastChanges();
             reply(p);
         } catch (Throwable e) { com.handsonextras.HO.oops(e);
             com.handsonextras.HO.warn("[HOD-PACK] stock failed: " + e);
@@ -320,7 +320,7 @@ public final class PackReach {
 
     // ---------------------------------------------------------------- server side
     private static IItemHandler handlerOf(ItemStack s) {
-        if (s == null || s.m_41619_()) return null;
+        if (s == null || s.isEmpty()) return null;
         IItemHandler h = sophisticated(s);                    // Sophisticated Backpacks: through its own wrapper
         if (h != null) return h;
         try {
@@ -387,12 +387,12 @@ public final class PackReach {
     /** Where an item that holds items can be: inventory slots 0..35, and worn Curios (100 + index). */
     private static java.util.Map<Integer, ItemStack> carried(ServerPlayer p) {
         java.util.Map<Integer, ItemStack> out = new java.util.LinkedHashMap<>();
-        List<ItemStack> inv = p.m_150109_().f_35974_;
-        for (int i = 0; i < inv.size() && i < 36; i++) if (!inv.get(i).m_41619_()) out.put(i, inv.get(i));
+        List<ItemStack> inv = p.getInventory().items;
+        for (int i = 0; i < inv.size() && i < 36; i++) if (!inv.get(i).isEmpty()) out.put(i, inv.get(i));
         IItemHandler worn = curios(p);
         if (worn != null) for (int k = 0; k < worn.getSlots() && k < 200; k++) {
             ItemStack w = worn.getStackInSlot(k);
-            if (w != null && !w.m_41619_()) out.put(100 + k, w);
+            if (w != null && !w.isEmpty()) out.put(100 + k, w);
         }
         return out;
     }
@@ -447,14 +447,14 @@ public final class PackReach {
             IItemHandler h = handlerOf(en.getValue());
             if (h == null) continue;
             packs++;
-            if (holders.length() < 300) holders.append(' ').append(i >= 100 ? "worn:" : "").append(ForgeRegistries.ITEMS.getKey(en.getValue().m_41720_())).append('[').append(h.getSlots()).append(']');
+            if (holders.length() < 300) holders.append(' ').append(i >= 100 ? "worn:" : "").append(ForgeRegistries.ITEMS.getKey(en.getValue().getItem())).append('[').append(h.getSlots()).append(']');
             int slots = Math.min(h.getSlots(), 9999);
             for (int s = 0; s < slots && f.where.size() < 1024; s++) {
                 ItemStack st = h.getStackInSlot(s);
-                if (st == null || st.m_41619_()) continue;
-                ResourceLocation id = ForgeRegistries.ITEMS.getKey(st.m_41720_());
+                if (st == null || st.isEmpty()) continue;
+                ResourceLocation id = ForgeRegistries.ITEMS.getKey(st.getItem());
                 if (id == null) continue;
-                f.where.add(new int[]{i, s, st.m_41613_()});
+                f.where.add(new int[]{i, s, st.getCount()});
                 f.ids.add(id.toString());
             }
         }
@@ -498,12 +498,12 @@ public final class PackReach {
             ItemStack holder = carried(p).get(t.inv);
             IItemHandler h = holder == null ? null : handlerOf(holder);
             if (h == null || t.slot < 0 || t.slot >= h.getSlots()) return;
-            AbstractContainerMenu menu = p.f_36096_;
-            if (menu == null || !menu.m_142621_().m_41619_()) return;       // hand must be empty
+            AbstractContainerMenu menu = p.containerMenu;
+            if (menu == null || !menu.getCarried().isEmpty()) return;       // hand must be empty
             ItemStack one = h.extractItem(t.slot, 1, false);
-            if (one == null || one.m_41619_()) return;
-            menu.m_142503_(one);
-            menu.m_38946_();
+            if (one == null || one.isEmpty()) return;
+            menu.setCarried(one);
+            menu.broadcastChanges();
             reply(p);                                                        // the bag sees the new count
         } catch (Throwable e) { com.handsonextras.HO.oops(e);
             com.handsonextras.HO.warn("[HOD-PACK] take failed: " + e);
@@ -532,7 +532,7 @@ public final class PackReach {
         try {
             ServerPlayer p = ctx.get().getSender();
             if (p == null) return;
-            int n = p.getPersistentData().m_128451_("hox_chop_mastery");
+            int n = p.getPersistentData().getInt("hox_chop_mastery");
             CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new MasteryIs(n));
         } catch (Throwable t) { com.handsonextras.HO.oops(t); } finally { ctx.get().setPacketHandled(true); }
     }

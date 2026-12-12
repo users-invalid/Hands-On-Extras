@@ -25,13 +25,13 @@ public final class TakeOne {
             Class<?> ah = Class.forName("com.pockyl.diegesis.impl.action.ActionHandler");
             java.lang.reflect.Method carriedM = ah.getMethod("carried", Player.class);
             ItemStack c = (ItemStack) carriedM.invoke(null, player);
-            if (c == null || c.m_41619_() || !isEgg(c)) return false;
-            c.m_41774_(1);
-            if (c.m_41619_()) {
+            if (c == null || c.isEmpty() || !isEgg(c)) return false;
+            c.shrink(1);
+            if (c.isEmpty()) {
                 try {
                     java.lang.reflect.Method set = ah.getDeclaredMethod("setCarried", Player.class, ItemStack.class);
                     set.setAccessible(true);
-                    set.invoke(null, player, ItemStack.f_41583_);
+                    set.invoke(null, player, ItemStack.EMPTY);
                 } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
             }
             return true;
@@ -43,11 +43,11 @@ public final class TakeOne {
 
     /** Kelp for the board's other secret: kelp, dried kelp, seaweed (not the blocks or dishes made from them). */
     public static boolean isKelp(ItemStack s) {
-        if (s == null || s.m_41619_()) return false;
+        if (s == null || s.isEmpty()) return false;
         try {
-            net.minecraft.resources.ResourceLocation k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.m_41720_());
+            net.minecraft.resources.ResourceLocation k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.getItem());
             if (k == null) return false;
-            String p = k.m_135815_();
+            String p = k.getPath();
             if (p.equals("kelp") || p.equals("dried_kelp")) return true;
             if (!p.contains("seaweed") && !p.contains("kelp")) return false;
             for (String no : new String[]{"block", "salad", "soup", "roll", "wrap", "sushi", "bowl", "stew", "chips", "snack", "bucket"})
@@ -57,11 +57,11 @@ public final class TakeOne {
     }
 
     public static boolean isEgg(ItemStack s) {
-        if (s == null || s.m_41619_()) return false;
+        if (s == null || s.isEmpty()) return false;
         try {
-            net.minecraft.resources.ResourceLocation k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.m_41720_());
+            net.minecraft.resources.ResourceLocation k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.getItem());
             if (k == null) return false;
-            String p = k.m_135815_();
+            String p = k.getPath();
             if (p.equals("egg")) return true;
             if (!p.contains("egg")) return false;
             for (String no : new String[]{"spawn", "fried", "cooked", "boiled", "scrambled", "plant", "nog", "roll", "salad",
@@ -75,14 +75,14 @@ public final class TakeOne {
         try {
             if (!(target instanceof StationAction.Target.Inventory inv)) return false;
             ItemStack carried = carried(player);
-            if (carried != null && !carried.m_41619_()) return false;          // already holding something
-            Inventory pi = player.m_150109_();
+            if (carried != null && !carried.isEmpty()) return false;          // already holding something
+            Inventory pi = player.getInventory();
             int idx = inv.index();
-            ItemStack s = pi.m_8020_(idx);
-            if (s == null || s.m_41619_()) return false;
-            ItemStack one = s.m_41620_(1);                                    // one off the stack; the rest stays put
-            pi.m_6836_(idx, s);
-            pi.m_6596_();
+            ItemStack s = pi.getItem(idx);
+            if (s == null || s.isEmpty()) return false;
+            ItemStack one = s.split(1);                                    // one off the stack; the rest stays put
+            pi.setItem(idx, s);
+            pi.setChanged();
             setCarried(player, one);
             return true;
         } catch (Throwable t) { com.handsonextras.HO.oops(t);

@@ -20,15 +20,15 @@ public final class ChopShow {
     /** Shows what's on the block at pos (a = ChopStore's slots), replacing what was shown. */
     static void show(Level level, BlockPos pos, ItemStack[] a) {
         try {
-            if (level == null || level.f_46443_) return;
-            net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(pos.m_123341_(), pos.m_123342_() + 0.5, pos.m_123343_(), pos.m_123341_() + 1, pos.m_123342_() + 3.5, pos.m_123343_() + 1);
-            for (Object o : level.m_45976_(Entity.class, box)) { Entity e = (Entity) o; if (e.m_19880_().contains(TAG)) e.m_146870_(); }
+            if (level == null || level.isClientSide) return;
+            net.minecraft.world.phys.AABB box = new net.minecraft.world.phys.AABB(pos.getX(), pos.getY() + 0.5, pos.getZ(), pos.getX() + 1, pos.getY() + 3.5, pos.getZ() + 1);
+            for (Object o : level.getEntitiesOfClass(Entity.class, box)) { Entity e = (Entity) o; if (e.getTags().contains(TAG)) e.discard(); }
             if (a == null) return;
             // one invisible marker over the block, named with what lies on it: the client draws it (ChopOut) with the
             // very models the close-up uses
             StringBuilder n = new StringBuilder("hox_chop|");
             ItemStack log = a[0];
-            boolean hasLog = log != null && !log.m_41619_();
+            boolean hasLog = log != null && !log.isEmpty();
             n.append(hasLog ? idOf(log) : "-").append('|');
             n.append(hasLog ? ChopStation.halvesOf(log) : 0).append('|');
             n.append(hasLog ? ChopStation.flatOf(log) : 0).append('|');
@@ -38,35 +38,35 @@ public final class ChopShow {
             boolean any = hasLog;
             for (int i = 0; i < 4; i++) {
                 ItemStack p = a[1 + i];
-                boolean has = p != null && !p.m_41619_();
+                boolean has = p != null && !p.isEmpty();
                 any |= has;
                 n.append(has ? idOf(p) : "-").append('|');
             }
             int axSlot = -1; ItemStack axe = null;
-            for (int i = 0; i < 12; i++) { ItemStack ax = 5 + i < a.length ? a[5 + i] : null; if (ax != null && !ax.m_41619_()) { axSlot = i; axe = ax; break; } }
+            for (int i = 0; i < 12; i++) { ItemStack ax = 5 + i < a.length ? a[5 + i] : null; if (ax != null && !ax.isEmpty()) { axSlot = i; axe = ax; break; } }
             n.append(axe == null ? "-" : idOf(axe)).append('|').append(axSlot);
             any |= axe != null;
             if (!any) return;
             CompoundTag t = new CompoundTag();
-            t.m_128359_("id", "minecraft:item_display");
-            t.m_128359_("CustomName", "{\"text\":\"" + n + "\"}");
-            common(level, t, pos.m_123341_() + 0.5, pos.m_123342_() + 1.0, pos.m_123343_() + 0.5, rotY(0), new float[]{0, 0, 0}, 1.0F, 1.0F, 1.0F);
+            t.putString("id", "minecraft:item_display");
+            t.putString("CustomName", "{\"text\":\"" + n + "\"}");
+            common(level, t, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, rotY(0), new float[]{0, 0, 0}, 1.0F, 1.0F, 1.0F);
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
     }
 
     private static String idOf(ItemStack s) {
-        net.minecraft.resources.ResourceLocation k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.m_41720_());
+        net.minecraft.resources.ResourceLocation k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.getItem());
         return k == null ? "minecraft:oak_log" : k.toString();
     }
 
     /** A block shown at (x, y, z) + its middle's offset (dx, dy, dz), turned by q, sized sx, sy, sz (its middle stays put). */
     private static void block(Level level, double x, double y, double z, String id, String axis, double dx, double dy, double dz, float[] q, float sx, float sy, float sz) throws Exception {
         CompoundTag t = new CompoundTag();
-        t.m_128359_("id", "minecraft:block_display");
+        t.putString("id", "minecraft:block_display");
         CompoundTag bs = new CompoundTag();
-        bs.m_128359_("Name", id);
-        if (axis != null) { CompoundTag pr = new CompoundTag(); pr.m_128359_("axis", axis); bs.m_128365_("Properties", pr); }
-        t.m_128365_("block_state", bs);
+        bs.putString("Name", id);
+        if (axis != null) { CompoundTag pr = new CompoundTag(); pr.putString("axis", axis); bs.put("Properties", pr); }
+        t.put("block_state", bs);
         float[] c = rot(q, sx / 2.0F, sy / 2.0F, sz / 2.0F);                  // (the block's middle, turned: moved back so it sits on the offset)
         common(level, t, x, y, z, q, new float[]{(float) dx - c[0], (float) dy - c[1], (float) dz - c[2]}, sx, sy, sz);
     }
@@ -91,20 +91,20 @@ public final class ChopShow {
         }
         if (mAdd != null) mAdd.invoke(level, e);
     }
-    private static ListTag floats(float... v) { ListTag l = new ListTag(); for (float f : v) l.add((net.minecraft.nbt.Tag) (Object) net.minecraft.nbt.FloatTag.m_128566_(f)); return l; }
+    private static ListTag floats(float... v) { ListTag l = new ListTag(); for (float f : v) l.add((net.minecraft.nbt.Tag) (Object) net.minecraft.nbt.FloatTag.valueOf(f)); return l; }
 
     private static void common(Level level, CompoundTag t, double x, double y, double z, float[] rot, float[] tr0, float sx, float sy, float sz) throws Exception {
         ListTag p = new ListTag();
-        for (double d : new double[]{x, y, z}) p.add((net.minecraft.nbt.Tag) (Object) net.minecraft.nbt.DoubleTag.m_128500_(d));
-        t.m_128365_("Pos", p);
+        for (double d : new double[]{x, y, z}) p.add((net.minecraft.nbt.Tag) (Object) net.minecraft.nbt.DoubleTag.valueOf(d));
+        t.put("Pos", p);
         CompoundTag tr = new CompoundTag();
-        tr.m_128365_("left_rotation", floats(rot));
-        tr.m_128365_("right_rotation", floats(0, 0, 0, 1));
-        tr.m_128365_("translation", floats(tr0));
-        tr.m_128365_("scale", floats(sx, sy, sz));
-        t.m_128365_("transformation", tr);
-        ListTag tags = new ListTag(); tags.add((net.minecraft.nbt.Tag) (Object) net.minecraft.nbt.StringTag.m_129297_(TAG)); t.m_128365_("Tags", tags);
-        Entity e = net.minecraft.world.entity.EntityType.m_20645_(t, level, en -> en);
+        tr.put("left_rotation", floats(rot));
+        tr.put("right_rotation", floats(0, 0, 0, 1));
+        tr.put("translation", floats(tr0));
+        tr.put("scale", floats(sx, sy, sz));
+        t.put("transformation", tr);
+        ListTag tags = new ListTag(); tags.add((net.minecraft.nbt.Tag) (Object) net.minecraft.nbt.StringTag.valueOf(TAG)); t.put("Tags", tags);
+        Entity e = net.minecraft.world.entity.EntityType.loadEntityRecursive(t, level, en -> en);
         if (e != null) add(level, e);
     }
 }

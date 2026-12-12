@@ -46,12 +46,12 @@ public final class BoardSandwich {
     private static ItemStack lastHeld;
 
     static boolean isBread(ItemStack s) {
-        if (s == null || s.m_41619_()) return false;
+        if (s == null || s.isEmpty()) return false;
         try {
-            ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.m_41720_());
+            ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.getItem());
             if (k == null) return false;
             if (k.toString().equals("minecraft:bread")) return true;              // the one loaf that's in (Minecraft's own)
-            String n = k.m_135815_();
+            String n = k.getPath();
             // not bread to build on: crumbs, doughs, puddings, cookies, bowls...
             for (String no : new String[]{"crumb", "dough", "pudding", "bowl", "gingerbread", "shortbread", "batter", "flour", "seed", "breaded", "breadfruit", "sweetbread", "bread_crumbs", "breading"})
                 if (n.contains(no)) return false;
@@ -77,21 +77,21 @@ public final class BoardSandwich {
         }
         if (s != st) { st = s; clear(s); }
         boolean building = count > 0 && isBread(layers[0]);
-        boolean dish = !building && on && shown != null && !shown.m_41619_();
+        boolean dish = !building && on && shown != null && !shown.isEmpty();
         if (!building && !dish && !delivering) { if (on) clear(s); return; }
         if (building) {
             if (!on) {
                 on = true; made = false; held = false; cs = 1.0F;
                 if (!saidOn) { saidOn = true; com.handsonextras.HO.debug("[HOD-SANDWICH] a sandwich on the board: 3D bread"); }
             }
-            bread = layers[0].m_41720_();
-            boardNow.clear(); for (int i = 0; i < count; i++) if (layers[i] != null) boardNow.add(layers[i].m_41720_());
+            bread = layers[0].getItem();
+            boardNow.clear(); for (int i = 0; i < count; i++) if (layers[i] != null) boardNow.add(layers[i].getItem());
             breadColor = colourOf(layers[0]);
             int n = 0; topBread = false;
             for (int i = 1; i < count && n < F; i++) {
-                if (i == count - 1 && i > 1 && isBread(layers[i])) { topBread = true; topItem = layers[i].m_41720_(); break; }   // the top slice
+                if (i == count - 1 && i > 1 && isBread(layers[i])) { topBread = true; topItem = layers[i].getItem(); break; }   // the top slice
                 if (com.handsonextras.HO.isPoured(layers[i])) continue;                                   // sauces: no slice
-                fill[n++] = layers[i].m_41720_();
+                fill[n++] = layers[i].getItem();
             }
             for (int i = n; i < F; i++) fill[i] = null;
             fillN = n;
@@ -99,17 +99,17 @@ public final class BoardSandwich {
             float ax = at.map(v -> v.x).orElse(6.5F), ay = at.map(v -> v.y).orElse(1.01F), az = at.map(v -> v.z).orElse(8.0F);
             hx = ax; hy = ay; hz = az;
             try {                                               // what you're holding (the last thing put in)
-                ItemStack c = Minecraft.m_91087_().f_91074_.f_36095_.m_142621_();
-                if (c != null && !c.m_41619_()) lastHeld = c.m_41777_();
+                ItemStack c = Minecraft.getInstance().player.inventoryMenu.getCarried();
+                if (c != null && !c.isEmpty()) lastHeld = c.copy();
             } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
             if (!held) { cx = hx; cy = hy; cz = hz; }
         } else if (dish && !made) {
             made = true; topBread = true;
             // the last thing in made it in the same moment, so the board never showed it: add it (unless it's the bread)
             if (lastHeld != null && !isBread(lastHeld) && !com.handsonextras.HO.isPoured(lastHeld) && fillN < F
-                    && (fillN == 0 || fill[fillN - 1] != lastHeld.m_41720_())) fill[fillN++] = lastHeld.m_41720_();
+                    && (fillN == 0 || fill[fillN - 1] != lastHeld.getItem())) fill[fillN++] = lastHeld.getItem();
             com.handsonextras.HO.debug("[HOD-SANDWICH] made: the top slice slapped on, a sniff, then it stays on the board");
-            dishStack = shown.m_41777_();
+            dishStack = shown.copy();
             startAnim(s);
         }
         // the board's own look of the layers / the made dish: hidden
@@ -500,8 +500,8 @@ public final class BoardSandwich {
         // (an ingredient you want to put back)
         try {
             if (HandCursor.overBag(s)) return false;
-            var me = net.minecraft.client.Minecraft.m_91087_().f_91074_;
-            if (me != null && !me.f_36096_.m_142621_().m_41619_()) return false;
+            var me = net.minecraft.client.Minecraft.getInstance().player;
+            if (me != null && !me.containerMenu.getCarried().isEmpty()) return false;
             float[] sc = HandCursor.screenOfScene(s, cx, (cy + topY) / 2.0F, cz);
             if (sc == null) return false;
             float d = (float) Math.hypot(HandCursor.mouseGX - sc[0], HandCursor.mouseGY - sc[1]);
@@ -548,7 +548,7 @@ public final class BoardSandwich {
         if (!held) return;
         boolean down = false;
         try {
-            long win = Minecraft.m_91087_().m_91268_().m_85439_();
+            long win = Minecraft.getInstance().getWindow().getWindow();
             down = org.lwjgl.glfw.GLFW.glfwGetMouseButton(win, 0) == 1 || org.lwjgl.glfw.GLFW.glfwGetMouseButton(win, 1) == 1;
         } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
         boolean carried = System.nanoTime() - grabAt > 200_000_000L && Math.hypot(HandCursor.mouseGX - grabX, HandCursor.mouseGY - grabY) > 20.0F;
@@ -588,7 +588,7 @@ public final class BoardSandwich {
     private static java.lang.reflect.Method mFoodColour;
     /** (once per item: this used to be worked out again every frame) */
     private static int colourOf(ItemStack s) {
-        return colourCache.computeIfAbsent(s.m_41720_(), k -> colourOfNow(s));
+        return colourCache.computeIfAbsent(s.getItem(), k -> colourOfNow(s));
     }
     private static int colourOfNow(ItemStack s) {
         try {
@@ -616,7 +616,7 @@ public final class BoardSandwich {
     private static float popT, lhLast;
     private static long lhNs, frameNs;
     private static final long T0 = System.nanoTime();
-    private static ItemStack dishStack = ItemStack.f_41583_;
+    private static ItemStack dishStack = ItemStack.EMPTY;
     private static final float T_LOWER = 0.5F;   // (after the smack, how long your arm takes to go)
     private static final float T_WIND = 0.45F, T_SMACK = 0.57F, T_SETTLE = 0.85F, T_GRAB = 1.05F, T_FACE = 1.8F,
             T_SNIFF_END = 3.2F, T_DOWN = 3.7F, T_OUT = 4.15F;
@@ -662,7 +662,7 @@ public final class BoardSandwich {
         long now = System.nanoTime();
         float dt = lhNs == 0L ? 0.016F : Math.min(0.1F, (now - lhNs) / 1.0e9F);
         lhNs = now;
-        float W = g.m_280182_(), H = g.m_280206_();
+        float W = g.guiWidth(), H = g.guiHeight();
         popT = Math.min(1.0F, popT + dt / 0.5F);
         // idle: where the stick's held, breathing and swaying
         float clk = (now - T0) / 1.0e9F;
@@ -681,7 +681,7 @@ public final class BoardSandwich {
             if (!saidIdle) {
                 saidIdle = true;
                 com.handsonextras.HO.debug("[HOD-SANDWICH] left hand: bread " + ForgeRegistries.ITEMS.getKey(bread) + ", top " + (topItem == null ? "-" : ForgeRegistries.ITEMS.getKey(topItem))
-                        + ", slice " + ForgeRegistries.ITEMS.getKey(slice.m_41720_()) + ", drawn " + (d3 ? "3D" : "flat") + ", size " + bs + ", scale " + (bs / Math.max(1.0F, bLen)));
+                        + ", slice " + ForgeRegistries.ITEMS.getKey(slice.getItem()) + ", drawn " + (d3 ? "3D" : "flat") + ", size " + bs + ", scale " + (bs / Math.max(1.0F, bLen)));
             }
             HandCursor.sandwichLeft = true;
             try { HandCursor.leftArm(g, mc, ix, iy, swayR, 1.0F); } finally { HandCursor.sandwichLeft = false; }
@@ -709,7 +709,7 @@ public final class BoardSandwich {
         float windX = rest[0] - W * 0.22F, windY = Math.max(H * 0.10F, rest[1] - H * 0.45F);
         float grabX = mid[0] - s0 * 0.12F, grabY = mid[1] + s0 * 0.30F;     // the sandwich in your fist
         float fx, fy, tw = 0.0F, grip = 1.0F;
-        ItemStack inHand = ItemStack.f_41583_;
+        ItemStack inHand = ItemStack.EMPTY;
         float itemSize = bs, itemRot = 0.0F, offX = SL_X, offY = SL_Y;
         blendK = 1.0F;
         holdTilt = Float.NaN;
@@ -729,7 +729,7 @@ public final class BoardSandwich {
             float ox = shX + (ax - shX) * 0.04F, oy = shY + (ay - shY) * 0.04F;
             fx = ax + (ox - ax) * k; fy = ay + (oy - ay) * k; grip = 0.1F + 0.5F * k;
         }
-        if (!inHand.m_41619_()) {
+        if (!inHand.isEmpty()) {
             boolean whole = inHand == dishStack;
             float px = fx + itemSize * offX, py = fy + itemSize * offY;
             if (!draw3D(g, whole, px, py, itemSize, itemRot, 300.0F))
@@ -740,14 +740,14 @@ public final class BoardSandwich {
     }
 
     private static void drawItem(net.minecraft.client.gui.GuiGraphics g, ItemStack it, float x, float y, float size, float rotDeg, float z) {
-        com.mojang.blaze3d.vertex.PoseStack ps = g.m_280168_();
-        ps.m_85836_();
-        ps.m_252880_(x, y, z);
-        ps.m_252781_(new org.joml.Quaternionf().rotationZ((float) Math.toRadians(rotDeg)));
-        ps.m_85841_(size / 16.0F, size / 16.0F, 1.0F);
-        ps.m_252880_(-8.0F, -8.0F, 0.0F);
-        g.m_280480_(it, 0, 0);
-        ps.m_85849_();
+        com.mojang.blaze3d.vertex.PoseStack ps = g.pose();
+        ps.pushPose();
+        ps.translate(x, y, z);
+        ps.mulPose(new org.joml.Quaternionf().rotationZ((float) Math.toRadians(rotDeg)));
+        ps.scale(size / 16.0F, size / 16.0F, 1.0F);
+        ps.translate(-8.0F, -8.0F, 0.0F);
+        g.renderItem(it, 0, 0);
+        ps.popPose();
     }
     private static float easeOut(float t) { t = Math.max(0.0F, Math.min(1.0F, t)); return 1.0F - (1.0F - t) * (1.0F - t) * (1.0F - t); }
 
@@ -778,9 +778,9 @@ public final class BoardSandwich {
         long now = System.nanoTime();
         float dt = Math.min(0.05F, (now - crumbNs) / 1.0e9F);
         crumbNs = now;
-        com.mojang.blaze3d.vertex.PoseStack ps = g.m_280168_();
-        ps.m_85836_();
-        ps.m_252880_(0.0F, 0.0F, 340.0F);
+        com.mojang.blaze3d.vertex.PoseStack ps = g.pose();
+        ps.pushPose();
+        ps.translate(0.0F, 0.0F, 340.0F);
         for (java.util.Iterator<float[]> it = crumbs.iterator(); it.hasNext(); ) {
             float[] c = it.next();
             c[4] += dt;
@@ -791,16 +791,16 @@ public final class BoardSandwich {
             float a = 1.0F - Math.max(0.0F, (c[4] - c[5] * 0.6F) / (c[5] * 0.4F));
             int col = (Math.round(a * 255.0F) << 24) | (Float.floatToRawIntBits(c[7]) & 0xFFFFFF);
             int x = Math.round(c[0]), y = Math.round(c[1]), w = Math.max(1, Math.round(c[6]));
-            g.m_280509_(x, y, x + w, y + w, col);
+            g.fill(x, y, x + w, y + w, col);
         }
-        ps.m_85849_();
+        ps.popPose();
     }
 
 
     private static float smooth(float t) { t = Math.max(0.0F, Math.min(1.0F, t)); return t * t * (3.0F - 2.0F * t); }
     private static void sfx(StationView s, String id, float vol, float pitch) {
         try {
-            net.minecraft.sounds.SoundEvent e = net.minecraft.sounds.SoundEvent.m_262824_(new ResourceLocation("minecraft", id));
+            net.minecraft.sounds.SoundEvent e = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(new ResourceLocation("minecraft", id));
             s.playSound(e, null, Math.max(0.03F, vol * 0.55F), pitch * (0.95F + (float) Math.random() * 0.1F));
         } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
     }
@@ -822,7 +822,7 @@ public final class BoardSandwich {
     private static Object atlasSprite(ResourceLocation id) {
         if (id == null) return null;
         try {
-            Object mc = Minecraft.m_91087_();
+            Object mc = Minecraft.getInstance();
             java.lang.reflect.Method m = null;
             for (java.lang.reflect.Method k : mc.getClass().getMethods()) if (k.getName().equals("m_91258_")) { m = k; break; }
             @SuppressWarnings("unchecked")
@@ -899,9 +899,9 @@ public final class BoardSandwich {
             }
             // both ways round: the screen flips it, so one way alone would be thrown away as facing off
             for (int k = 0; k < 4; k++)
-                vc.m_5954_(vs[k].x, vs[k].y, vs[k].z, 1.0F, 1.0F, 1.0F, 1.0F, U, V, 655360, 0xF000F0, n0, -n1, n2);
+                vc.vertex(vs[k].x, vs[k].y, vs[k].z, 1.0F, 1.0F, 1.0F, 1.0F, U, V, 655360, 0xF000F0, n0, -n1, n2);
             for (int k = 3; k >= 0; k--)
-                vc.m_5954_(vs[k].x, vs[k].y, vs[k].z, 1.0F, 1.0F, 1.0F, 1.0F, U, V, 655360, 0xF000F0, n0, -n1, n2);   // (lit as its outside, either way)
+                vc.vertex(vs[k].x, vs[k].y, vs[k].z, 1.0F, 1.0F, 1.0F, 1.0F, U, V, 655360, 0xF000F0, n0, -n1, n2);   // (lit as its outside, either way)
         }
     }
     private static java.lang.reflect.Method find(Class<?> c, String name) throws Exception {
@@ -929,11 +929,11 @@ public final class BoardSandwich {
             if (whole ? botQ == null : !handSlice()) return false;
             float S = size / Math.max(1.0F, bLen);
             float yaw = bAng, tilt = (float) Math.toRadians(whole ? (Float.isNaN(holdTilt) ? 38.0F : holdTilt) : 58.0F), roll = (float) Math.toRadians(-rollDeg);
-            com.mojang.blaze3d.vertex.PoseStack ps = g.m_280168_();
-            org.joml.Matrix4f pose = ps.m_85850_().m_252922_();
-            net.minecraft.client.renderer.MultiBufferSource buf = g.m_280091_();
-            com.mojang.blaze3d.vertex.VertexConsumer vc = Shade.wrapOne(buf.m_6299_(net.minecraft.client.renderer.Sheets.m_110790_()));   // (shaded our own way)   // solid (nothing see-through)
-            com.mojang.blaze3d.platform.Lighting.m_84931_();
+            com.mojang.blaze3d.vertex.PoseStack ps = g.pose();
+            org.joml.Matrix4f pose = ps.last().pose();
+            net.minecraft.client.renderer.MultiBufferSource buf = g.bufferSource();
+            com.mojang.blaze3d.vertex.VertexConsumer vc = Shade.wrapOne(buf.getBuffer(net.minecraft.client.renderer.Sheets.solidBlockSheet()));   // (shaded our own way)   // solid (nothing see-through)
+            com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
             if (whole) {
                 float mid = (topYOff + 1.5F) * 0.5F;                   // centre it on the middle of the stack
                 useMap = boardMap != null;
@@ -945,7 +945,7 @@ public final class BoardSandwich {
                 float keep = blendK; blendK = 1.0F;
                 try { drawMesh(g, vc, pose, handQ, handSpr, x, y, z, S, -0.8F, yaw, tilt, roll, 0.0F); } finally { blendK = keep; }
             }
-            g.m_280262_();
+            g.flush();
             return true;
         } catch (Throwable t) { com.handsonextras.HO.oops(t);
             if (!said3D) { said3D = true; com.handsonextras.HO.warn("[HOD-SANDWICH] 3D in the hand failed: " + t); }

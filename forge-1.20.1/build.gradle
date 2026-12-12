@@ -1,0 +1,56 @@
+plugins {
+    id 'java-library'
+    // ModDevGradle's Forge (1.20.1) flavour: Mojang names in the code, turned into Forge's SRG names in the built jar
+    id 'net.neoforged.moddev.legacyforge' version '2.0.115'
+}
+
+version = mod_version
+group = 'com.handsonextras'
+base { archivesName = "HandsOnExtras-${mod_version}-Forge" }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+// This repo keeps the code in src/ and the assets in resources/ (not src/main/java and src/main/resources)
+sourceSets {
+    main {
+        java { srcDirs = ['src'] }
+        resources { srcDirs = ['resources'] }
+    }
+}
+
+legacyForge {
+    version = project.forge_version
+
+    runs {
+        client {
+            client()
+            gameDirectory = project.file('run')
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+dependencies {
+    // Hands-On Delight, Diegesis and Farmer's Delight (and anything else you want in the test game): drop their
+    // jars into libs/. They're other people's mods, so they're not in this repo: see libs/README.md
+    modImplementation fileTree(dir: 'libs', include: '*.jar')
+}
+
+jar {
+    manifest {
+        attributes(
+            'MixinConfigs': 'handsonextras.mixins.json',
+            'Implementation-Title': 'Hands On Extras',
+            'Implementation-Version': project.mod_version
+        )
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}

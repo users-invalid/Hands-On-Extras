@@ -37,7 +37,7 @@ public final class EdBuckets {
         try {
             boolean OFF = !com.handsonextras.Config.threeDBuckets();   // (read each time: the setting changes right away)
             if (!OFF || s == null || ORIGINAL.isEmpty()) return null;
-            return original(s.m_41720_());
+            return original(s.getItem());
         } catch (Throwable t) { return null; }
     }
 

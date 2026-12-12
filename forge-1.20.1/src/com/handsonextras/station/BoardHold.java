@@ -87,7 +87,7 @@ public final class BoardHold {
         synchronized (holder) { if (Boolean.TRUE.equals(slammed.get(logic))) return false; }
         List<?> ls = layers(ctx);
         java.util.List<net.minecraft.world.item.Item> items = new java.util.ArrayList<>();
-        for (Object o : ls) if (o instanceof ItemStack s && !s.m_41619_()) items.add(s.m_41720_());
+        for (Object o : ls) if (o instanceof ItemStack s && !s.isEmpty()) items.add(s.getItem());
         if (items.size() < 2) return false;
         String last = String.valueOf(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(items.get(items.size() - 1)));
         if (last.contains("bread") || last.contains("bun") || last.contains("bagel") || last.contains("toast")) return false;
@@ -191,9 +191,9 @@ public final class BoardHold {
 
     static boolean isStick(ItemStack s) {
         try {
-            net.minecraft.resources.ResourceLocation k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.m_41720_());
-            String n = k == null ? "" : k.m_135815_();
-            if (s.m_41720_().m_41472_()) return false;          // a finished dish on a stick (barbecue_stick ...) is food, not a stick
+            net.minecraft.resources.ResourceLocation k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.getItem());
+            String n = k == null ? "" : k.getPath();
+            if (s.getItem().isEdible()) return false;          // a finished dish on a stick (barbecue_stick ...) is food, not a stick
             return n.equals("stick") || n.contains("skewer") || n.endsWith("_stick") && !n.contains("butter") && !n.contains("cinnamon");
         } catch (Throwable t) { com.handsonextras.HO.oops(t); return false; }
     }

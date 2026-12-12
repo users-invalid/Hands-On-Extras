@@ -33,10 +33,10 @@ public final class ScenePatches {
         ResourceLocation id = current;
         current = null;
         try {
-            boolean vanilla = id != null && "handson_vanilla".equals(id.m_135827_());          // Hands On Vanilla's stations: the bag too
-            boolean other = id != null && !vanilla && !"handson_delight".equals(id.m_135827_()) && id.m_135827_().startsWith("handson_") && !id.m_135827_().contains("fishing");   // (Hands On Fishing: left alone)   // (every other Hands-On mod: Let's Do, Furniture...)
-            if (id == null || !(vanilla || other || "handson_delight".equals(id.m_135827_())) || json == null || !json.isJsonObject()) return json;
-            JsonObject p = load(vanilla ? "vanilla_" + id.m_135815_() : other ? id.m_135827_().substring(8) + "_" + id.m_135815_() : id.m_135815_());
+            boolean vanilla = id != null && "handson_vanilla".equals(id.getNamespace());          // Hands On Vanilla's stations: the bag too
+            boolean other = id != null && !vanilla && !"handson_delight".equals(id.getNamespace()) && id.getNamespace().startsWith("handson_") && !id.getNamespace().contains("fishing");   // (Hands On Fishing: left alone)   // (every other Hands-On mod: Let's Do, Furniture...)
+            if (id == null || !(vanilla || other || "handson_delight".equals(id.getNamespace())) || json == null || !json.isJsonObject()) return json;
+            JsonObject p = load(vanilla ? "vanilla_" + id.getPath() : other ? id.getNamespace().substring(8) + "_" + id.getPath() : id.getPath());
             if (p == null) p = defaultBag(json.getAsJsonObject());   // (no patch of ours (Extra Delight's oven, Let's Do, Furniture...): the bag anyway)
             JsonObject scene = json.getAsJsonObject().deepCopy();
             // Hands On Extras has no item strip along the bottom of a station: your food goes in the bag.

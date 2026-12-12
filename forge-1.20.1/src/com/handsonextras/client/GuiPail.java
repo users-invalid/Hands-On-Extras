@@ -91,19 +91,19 @@ public final class GuiPail {
      */
     private static boolean drawDraining(Minecraft mc, PoseStack ps, MultiBufferSource buf, net.minecraft.world.item.ItemStack stack, int light, float fill) {
         try {
-            BakedModel model = mc.m_91291_().m_174264_(stack, mc.f_91073_, null, 0);
+            BakedModel model = mc.getItemRenderer().getModel(stack, mc.level, null, 0);
             if (model == null) return false;
-            net.minecraft.util.RandomSource rnd = net.minecraft.util.RandomSource.m_216327_();
+            net.minecraft.util.RandomSource rnd = net.minecraft.util.RandomSource.create();
             java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> quads = new java.util.ArrayList<>();
-            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) quads.addAll(model.m_213637_(null, d, rnd));
-            quads.addAll(model.m_213637_(null, null, rnd));
+            for (net.minecraft.core.Direction d : net.minecraft.core.Direction.values()) quads.addAll(model.getQuads(null, d, rnd));
+            quads.addAll(model.getQuads(null, null, rnd));
             if (quads.isEmpty()) { if (!drainLogged) { drainLogged = true; com.handsonextras.HO.debug("[HOD-BUCKET] bucket model gave no faces: drawn full"); } return false; }
             // the rim: the highest point of anything out at the walls; the liquid: the highest face looking up whose
             // middle is well inside the walls, no higher than the rim
             float rimTop = -1e9F;
             int ups = 0;
             for (var q : quads) {
-                int[] v = q.m_111303_();
+                int[] v = q.getVertices();
                 float mx = 0, mz = 0, my = -1e9F;
                 for (int i = 0; i < 4; i++) { mx += Float.intBitsToFloat(v[i * 8]) / 4; mz += Float.intBitsToFloat(v[i * 8 + 2]) / 4; my = Math.max(my, Float.intBitsToFloat(v[i * 8 + 1])); }
                 boolean wall = mx < 0.28F || mx > 0.72F || mz < 0.28F || mz > 0.72F;
@@ -111,9 +111,9 @@ public final class GuiPail {
             }
             net.minecraft.client.renderer.block.model.BakedQuad liquid = null; float liqY = -1e9F, floorY = 1e9F;
             for (var q : quads) {
-                if (q.m_111306_() == null || q.m_111306_().ordinal() != 1) continue;   // UP
+                if (q.getDirection() == null || q.getDirection().ordinal() != 1) continue;   // UP
                 ups++;
-                int[] v = q.m_111303_();
+                int[] v = q.getVertices();
                 float mx = 0, mz = 0, y = 0;
                 for (int i = 0; i < 4; i++) { mx += Float.intBitsToFloat(v[i * 8]) / 4; mz += Float.intBitsToFloat(v[i * 8 + 2]) / 4; y += Float.intBitsToFloat(v[i * 8 + 1]) / 4; }
                 if (mx < 0.3F || mx > 0.7F || mz < 0.3F || mz > 0.7F) continue;   // not in the middle: rim or wall top
@@ -127,22 +127,22 @@ public final class GuiPail {
             }
             if (floorY >= liqY - 0.001F) floorY = 1.0F / 16.0F;
             float drop = (liqY - floorY) * (1.0F - Math.max(0.0F, Math.min(1.0F, fill)));
-            var vc = buf.m_6299_(Sheets.m_110792_());
+            var vc = buf.getBuffer(Sheets.translucentCullBlockSheet());
             Object colors = itemColors(mc);                              // (found by its type: its name differs by setup)
-            var pose = ps.m_85850_();
+            var pose = ps.last();
             for (var q : quads) {
                 float r = 1.0F, gg = 1.0F, b = 1.0F;
-                if (q.m_111304_() && colors != null && colorOf != null) {
-                    int c = (Integer) colorOf.invoke(colors, stack, q.m_111305_());
+                if (q.isTinted() && colors != null && colorOf != null) {
+                    int c = (Integer) colorOf.invoke(colors, stack, q.getTintIndex());
                     r = ((c >> 16) & 0xFF) / 255.0F; gg = ((c >> 8) & 0xFF) / 255.0F; b = (c & 0xFF) / 255.0F;
                 }
                 if (q == liquid) {
                     if (fill < 0.04F) continue;                          // all poured out: no surface left
-                    ps.m_85836_();
-                    ps.m_252880_(0.0F, -drop, 0.0F);
-                    vc.m_85987_(ps.m_85850_(), q, r, gg, b, light, 655360);
-                    ps.m_85849_();
-                } else vc.m_85987_(pose, q, r, gg, b, light, 655360);
+                    ps.pushPose();
+                    ps.translate(0.0F, -drop, 0.0F);
+                    vc.putBulkData(ps.last(), q, r, gg, b, light, 655360);
+                    ps.popPose();
+                } else vc.putBulkData(pose, q, r, gg, b, light, 655360);
             }
             if (!drainOkLogged) { drainOkLogged = true; com.handsonextras.HO.debug("[HOD-BUCKET] bucket drains (liquid at " + liqY * 16 + " px, floor " + floorY * 16 + ")"); }
             return true;
@@ -178,7 +178,7 @@ public final class GuiPail {
                          Vector3f anchor, float fill) {
         if (!ready) return;
         try {
-            Minecraft mc = Minecraft.m_91087_();
+            Minecraft mc = Minecraft.getInstance();
             Matrix4fc m = bucket.sceneMatrix();
             // scene <- block coords b:  scene = Ml * (16 b - anchor) + Mt
             double[][] Ml = {{m.m00(), m.m10(), m.m20()}, {m.m01(), m.m11(), m.m21()}, {m.m02(), m.m12(), m.m22()}};
@@ -214,28 +214,28 @@ public final class GuiPail {
                     (float) L[0][1], (float) L[1][1], (float) L[2][1], 0,
                     (float) L[0][2], (float) L[1][2], (float) L[2][2], 0,
                     (float) t[0], (float) t[1], (float) t[2], 1);
-            PoseStack ps = g.m_280168_();
-            MultiBufferSource buf = g.m_280091_();
-            ps.m_85836_();
-            ps.m_252931_(mat);
-            com.mojang.blaze3d.platform.Lighting.m_84931_();                 // the same light every time it's drawn
+            PoseStack ps = g.pose();
+            MultiBufferSource buf = g.bufferSource();
+            ps.pushPose();
+            ps.mulPose(mat);
+            com.mojang.blaze3d.platform.Lighting.setupFor3DItems();                 // the same light every time it's drawn
             int light = 0xF000F0;
-            try { light = net.minecraft.client.renderer.LevelRenderer.m_109541_(mc.f_91073_, st.pos().m_7494_()); } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
-            if (full != null && !full.m_41619_()) {
+            try { light = net.minecraft.client.renderer.LevelRenderer.getLightColor(mc.level, st.pos().above()); } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
+            if (full != null && !full.isEmpty()) {
                 // still has some in it: the bucket item itself (its own 3D model, with the liquid in its own colour),
                 // its liquid lowered as it drains
                 if (fill >= 0.999F || !drawDraining(mc, ps, buf, full, light, fill)) {
-                    ps.m_252880_(0.5F, 0.5F, 0.5F);
-                    mc.m_91291_().m_269128_(full, net.minecraft.world.item.ItemDisplayContext.NONE, light, 655360, ps, buf, mc.f_91073_, 0);
+                    ps.translate(0.5F, 0.5F, 0.5F);
+                    mc.getItemRenderer().renderStatic(full, net.minecraft.world.item.ItemDisplayContext.NONE, light, 655360, ps, buf, mc.level, 0);
                 }
             } else {
-                var mm = mc.m_91304_();
+                var mm = mc.getModelManager();
                 BakedModel bm = mm.getModel(bucketModel);
-                if (bm != null && bm != mm.m_119409_())
-                    mc.m_91289_().m_110937_().m_111067_(ps.m_85850_(), buf.m_6299_(Sheets.m_110790_()), null, bm, 1.0F, 1.0F, 1.0F, light, 655360);
+                if (bm != null && bm != mm.getMissingModel())
+                    mc.getBlockRenderer().getModelRenderer().renderModel(ps.last(), buf.getBuffer(Sheets.solidBlockSheet()), null, bm, 1.0F, 1.0F, 1.0F, light, 655360);
             }
-            ps.m_85849_();
-            g.m_280262_();
+            ps.popPose();
+            g.flush();
         } catch (Throwable t) { com.handsonextras.HO.oops(t);
             if (!logged) { logged = true; com.handsonextras.HO.warn("[HOD-BUCKET] bucket copy failed: " + t); t.printStackTrace(); }
         }
@@ -251,19 +251,19 @@ public final class GuiPail {
 
     /** The camera's place and looking direction, in the scene: {x, y, z, lx, ly, lz}. */
     private static double[] cameraScene(StationView st) {
-        Minecraft mc = Minecraft.m_91087_();
-        Camera cam = mc.f_91063_.m_109153_();
-        Vec3 cp = cam.m_90583_();
-        Vector3f look = cam.m_253058_();
+        Minecraft mc = Minecraft.getInstance();
+        Camera cam = mc.gameRenderer.getMainCamera();
+        Vec3 cp = cam.getPosition();
+        Vector3f look = cam.getLookVector();
         Vec3 o = st.toWorld(0, 0, 0), ex = st.toWorld(16, 0, 0), ey = st.toWorld(0, 16, 0), ez = st.toWorld(0, 0, 16);
         if (o == null || ex == null || ey == null || ez == null) return null;
         double[][] a = {
-                {(ex.f_82479_ - o.f_82479_) / 16, (ey.f_82479_ - o.f_82479_) / 16, (ez.f_82479_ - o.f_82479_) / 16},
-                {(ex.f_82480_ - o.f_82480_) / 16, (ey.f_82480_ - o.f_82480_) / 16, (ez.f_82480_ - o.f_82480_) / 16},
-                {(ex.f_82481_ - o.f_82481_) / 16, (ey.f_82481_ - o.f_82481_) / 16, (ez.f_82481_ - o.f_82481_) / 16}};
+                {(ex.x - o.x) / 16, (ey.x - o.x) / 16, (ez.x - o.x) / 16},
+                {(ex.y - o.y) / 16, (ey.y - o.y) / 16, (ez.y - o.y) / 16},
+                {(ex.z - o.z) / 16, (ey.z - o.z) / 16, (ez.z - o.z) / 16}};
         double[][] inv = inv(a);
         if (inv == null) return null;
-        double[] p = mulv(inv, new double[]{cp.f_82479_ - o.f_82479_, cp.f_82480_ - o.f_82480_, cp.f_82481_ - o.f_82481_});
+        double[] p = mulv(inv, new double[]{cp.x - o.x, cp.y - o.y, cp.z - o.z});
         double[] l = mulv(inv, new double[]{look.x, look.y, look.z});
         double ll = Math.sqrt(l[0] * l[0] + l[1] * l[1] + l[2] * l[2]);
         return new double[]{p[0], p[1], p[2], l[0] / ll, l[1] / ll, l[2] / ll};

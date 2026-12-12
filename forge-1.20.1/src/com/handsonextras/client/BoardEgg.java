@@ -26,7 +26,7 @@ public final class BoardEgg {
     private static float t;
     private static long lastNs;
     private static StationView st;
-    private static ItemStack egg = ItemStack.f_41583_;
+    private static ItemStack egg = ItemStack.EMPTY;
     private static final Random R = new Random();
 
     // the board, on the screen: screen = o + ax * (x - 8) + az * (z - 8) (board px around its middle)
@@ -65,11 +65,11 @@ public final class BoardEgg {
     static float startY() { return startMY; }
 
     private static boolean isEgg(ItemStack s) {
-        if (s == null || s.m_41619_()) return false;
+        if (s == null || s.isEmpty()) return false;
         try {
-            ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.m_41720_());
+            ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.getItem());
             if (k == null) return false;
-            String p = k.m_135815_();
+            String p = k.getPath();
             if (p.equals("egg")) return true;
             if (!p.contains("egg")) return false;
             for (String no : new String[]{"spawn", "fried", "cooked", "boiled", "scrambled", "plant", "nog", "roll", "salad",
@@ -84,7 +84,7 @@ public final class BoardEgg {
         long now = System.nanoTime();
         float dt = lastNs == 0L ? 0.016F : Math.min(0.1F, (now - lastNs) / 1.0e9F);
         lastNs = now;
-        long win = mc.m_91268_().m_85439_();
+        long win = mc.getWindow().getWindow();
         boolean r = GLFW.glfwGetKey(win, 80) == 1;   // (P)
         boolean pressed = r && !rWas;
         rWas = r;
@@ -92,7 +92,7 @@ public final class BoardEgg {
             if (!pressed) return;
             try { if (BoardStick.active() || BoardSandwich.active() || BoardKelp.active()) return; } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
             ItemStack c;
-            try { c = mc.f_91074_.f_36096_.m_142621_(); } catch (Throwable e) { com.handsonextras.HO.oops(e); return; }
+            try { c = mc.player.containerMenu.getCarried(); } catch (Throwable e) { com.handsonextras.HO.oops(e); return; }
             if (!isEgg(c)) return;
             if (!overBoard(s, mouseX / W, mouseY / H)) return;
             start(s, c, W, H);
@@ -175,7 +175,7 @@ public final class BoardEgg {
         bits.clear();
         hitDone = new boolean[3];
         sc1 = sc2 = sc3 = sn1 = sn2 = sn3 = boom = false;
-        t = 0.0F; st = s; egg = c.m_41777_(); on = true;
+        t = 0.0F; st = s; egg = c.copy(); on = true;
         try { s.setCarriedHidden(true); } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
         com.handsonextras.HO.debug("[HOD-EGG] ...you didn't see anything");
     }
@@ -214,12 +214,12 @@ public final class BoardEgg {
     private static void armGrain(GuiGraphics g, float sx, float sy, int i, float H) {
         int w = Math.max(1, Math.round(grainSize[i] * pxPerPx));      // (as big as they were on the board)
         int x0 = Math.round(sx - w / 2.0F), y0 = Math.round(sy - w / 2.0F);
-        g.m_280509_(x0, y0, x0 + w, y0 + w, 0xFF000000 | grainCol[i]);
+        g.fill(x0, y0, x0 + w, y0 + w, 0xFF000000 | grainCol[i]);
     }
     private static void grain(GuiGraphics g, float sx, float sy, int i) {
         int w = Math.max(1, Math.round(grainSize[i] * pxPerPx));
         int x0 = Math.round(sx - w / 2.0F), y0 = Math.round(sy - w / 2.0F);
-        g.m_280509_(x0, y0, x0 + w, y0 + w, 0xFF000000 | grainCol[i]);
+        g.fill(x0, y0, x0 + w, y0 + w, 0xFF000000 | grainCol[i]);
     }
     private static float smooth(float x) { x = Math.max(0.0F, Math.min(1.0F, x)); return x * x * (3.0F - 2.0F * x); }
 
@@ -324,9 +324,9 @@ public final class BoardEgg {
     static void drawUnder(GuiGraphics g, float handX, float handY, float H) {
         if (!on) return;
         long now = System.nanoTime();
-        com.mojang.blaze3d.vertex.PoseStack ps = g.m_280168_();
-        ps.m_85836_();
-        ps.m_252880_(0.0F, 0.0F, 330.0F);
+        com.mojang.blaze3d.vertex.PoseStack ps = g.pose();
+        ps.pushPose();
+        ps.translate(0.0F, 0.0F, 330.0F);
         // the pile on the board, growing with each hit, until it's scooped up
         int shown = !hitDone[0] ? 0 : !hitDone[1] ? N / 3 : !hitDone[2] ? (2 * N) / 3 : N;
         if (t < T_GRABBED) {
@@ -336,14 +336,14 @@ public final class BoardEgg {
                 grain(g, scrX(bx, bz), scrY(bx, bz), i);
             }
         }
-        ps.m_85849_();
+        ps.popPose();
         // your left arm up across in front of you, the dust on it
-        float W = g.m_280182_();
+        float W = g.guiWidth();
         float[] lh = leftHand(W, H);
         if (lh != null) {
-            HandCursor.leftArm(g, Minecraft.m_91087_(), lh[0], lh[1], 0.0F, 0.85F);
-            ps.m_85836_();
-            ps.m_252880_(0.0F, 0.0F, 440.0F);                         // on top of the arm (the arm's thick: at its own depth it hid the dust)
+            HandCursor.leftArm(g, Minecraft.getInstance(), lh[0], lh[1], 0.0F, 0.85F);
+            ps.pushPose();
+            ps.translate(0.0F, 0.0F, 440.0F);                         // on top of the arm (the arm's thick: at its own depth it hid the dust)
             if (t >= T_OVER) {
                 float lk = t < T_LINE0 ? 0.0F : smooth((t - T_LINE0) / (T_LINE1 - T_LINE0 - 0.15F));
                 float snorted = t < T_SNORT0 ? -1.0F : (t - T_SNORT0) / (T_SNORT1 - T_SNORT0) * N;   // wrist to elbow
@@ -359,10 +359,10 @@ public final class BoardEgg {
                     armGrain(g, sx, sy, i, H);
                 }
             }
-            ps.m_85849_();
+            ps.popPose();
         }
-        ps.m_85836_();
-        ps.m_252880_(0.0F, 0.0F, 330.0F);
+        ps.pushPose();
+        ps.translate(0.0F, 0.0F, 330.0F);
         // the shell and dust flying from the hits
         float dt = 0.016F;
         for (java.util.Iterator<float[]> it = bits.iterator(); it.hasNext(); ) {
@@ -373,27 +373,27 @@ public final class BoardEgg {
             float a = 1.0F - Math.max(0.0F, (c[4] - c[5] * 0.6F) / (c[5] * 0.4F));
             int col = (Math.round(a * 255.0F) << 24) | (Float.floatToRawIntBits(c[7]) & 0xFFFFFF);
             int x = Math.round(c[0]), y = Math.round(c[1]), w = Math.max(1, Math.round(c[6]));
-            g.m_280509_(x, y, x + w, y + w, col);
+            g.fill(x, y, x + w, y + w, col);
         }
-        ps.m_85849_();
+        ps.popPose();
         // the egg in your fist, smaller with each hit, gone after the third
-        if (t < HIT[2] && !egg.m_41619_()) {
+        if (t < HIT[2] && !egg.isEmpty()) {
             float size = H * 0.13F * (hitDone[1] ? 0.55F : hitDone[0] ? 0.8F : 1.0F);
-            ps.m_85836_();
-            ps.m_252880_(handX - size * 0.12F, handY - size * 0.30F, 150.0F);
-            ps.m_85841_(size / 16.0F, size / 16.0F, 1.0F);
-            ps.m_252880_(-8.0F, -8.0F, 0.0F);
-            g.m_280480_(egg, 0, 0);
-            ps.m_85849_();
+            ps.pushPose();
+            ps.translate(handX - size * 0.12F, handY - size * 0.30F, 150.0F);
+            ps.scale(size / 16.0F, size / 16.0F, 1.0F);
+            ps.translate(-8.0F, -8.0F, 0.0F);
+            g.renderItem(egg, 0, 0);
+            ps.popPose();
         }
     }
 
     /** (HandCursor) over everything: leaning in (dark edges), then the rush (a white flash, colours swimming). */
     static void drawOver(GuiGraphics g, float W, float H) {
         if (!on) return;
-        com.mojang.blaze3d.vertex.PoseStack ps = g.m_280168_();
-        ps.m_85836_();
-        ps.m_252880_(0.0F, 0.0F, 600.0F);
+        com.mojang.blaze3d.vertex.PoseStack ps = g.pose();
+        ps.pushPose();
+        ps.translate(0.0F, 0.0F, 600.0F);
         // leaning in
         float lean = t < T_AWAY ? 0.0F : t < T_SNORT1 ? smooth((t - T_AWAY) / 0.5F) : 1.0F - smooth((t - T_SNORT1) / 0.6F);
         if (lean > 0.01F) vignette(g, W, H, lean * 0.75F);
@@ -401,16 +401,16 @@ public final class BoardEgg {
         if (t >= T_SNORT1) {
             float k = t - T_SNORT1;
             float flash = Math.max(0.0F, 1.0F - k / 0.7F);
-            if (flash > 0.0F) g.m_280509_(0, 0, Math.round(W), Math.round(H), (Math.round(flash * 0.85F * 255.0F) << 24) | 0xFFFFFF);
+            if (flash > 0.0F) g.fill(0, 0, Math.round(W), Math.round(H), (Math.round(flash * 0.85F * 255.0F) << 24) | 0xFFFFFF);
             float swim = Math.max(0.0F, 1.0F - Math.max(0.0F, k - 1.2F) / 1.2F);
             if (swim > 0.0F) {
                 float hue = (k * 0.9F) % 1.0F;
                 int rgb = hueRgb(hue);
                 float pulse = 0.10F + 0.06F * (float) Math.sin(k * 9.0);
-                g.m_280509_(0, 0, Math.round(W), Math.round(H), (Math.round(swim * pulse * 255.0F) << 24) | rgb);
+                g.fill(0, 0, Math.round(W), Math.round(H), (Math.round(swim * pulse * 255.0F) << 24) | rgb);
             }
         }
-        ps.m_85849_();
+        ps.popPose();
     }
     private static int hueRgb(float h) {
         float r = Math.abs(h * 6.0F - 3.0F) - 1.0F, g = 2.0F - Math.abs(h * 6.0F - 2.0F), b = 2.0F - Math.abs(h * 6.0F - 4.0F);
@@ -430,17 +430,17 @@ public final class BoardEgg {
             int c = al << 24;
             int in = Math.round(i * m), in2 = Math.round((i + 1) * m);
             int w = Math.round(W), h = Math.round(H);
-            g.m_280509_(in, in, w - in, in2, c);            // top
-            g.m_280509_(in, h - in2, w - in, h - in, c);    // bottom
-            g.m_280509_(in, in2, in2, h - in2, c);          // left
-            g.m_280509_(w - in2, in2, w - in, h - in2, c);  // right
+            g.fill(in, in, w - in, in2, c);            // top
+            g.fill(in, h - in2, w - in, h - in, c);    // bottom
+            g.fill(in, in2, in2, h - in2, c);          // left
+            g.fill(w - in2, in2, w - in, h - in2, c);  // right
         }
     }
 
     private static void sfx(String id, float vol, float pitch) {
         if (st == null) return;
         try {
-            net.minecraft.sounds.SoundEvent e = net.minecraft.sounds.SoundEvent.m_262824_(new ResourceLocation("minecraft", id));
+            net.minecraft.sounds.SoundEvent e = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(new ResourceLocation("minecraft", id));
             st.playSound(e, null, Math.max(0.03F, vol * 0.55F), pitch * (0.95F + R.nextFloat() * 0.1F));
         } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
     }

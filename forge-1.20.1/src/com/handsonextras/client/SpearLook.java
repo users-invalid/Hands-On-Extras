@@ -33,7 +33,7 @@ public final class SpearLook {
 
     /** (SpearFishMixin, in ItemRenderer.render, in the item's own space) the fish, if this is a spear with one on. */
     public static void draw(Object itemRenderer, ItemStack stack, ItemDisplayContext ctx, PoseStack pose, MultiBufferSource buffers, int light, BakedModel model) {
-        if (drawing || stack == null || stack.m_41619_()) return;
+        if (drawing || stack == null || stack.isEmpty()) return;
         String kind = com.handsonextras.Spears.fishKindOn(stack);
         if (kind == null || !com.handsonextras.Spears.isSpear(stack)) return;
         if (fishTaken()) return;                                          // (your other hand's got it)
@@ -42,11 +42,11 @@ public final class SpearLook {
             model = drawnModel(model, ctx);                                   // (the model really drawn here: a spear's in-hand model, not its inventory picture)
             Object fish = fish(kind, com.handsonextras.Spears.fishDataOn(stack));
             if (fish == null) return;
-            ResourceLocation key = ForgeRegistries.ITEMS.getKey(stack.m_41720_());
+            ResourceLocation key = ForgeRegistries.ITEMS.getKey(stack.getItem());
             boolean inHand = ctx != ItemDisplayContext.GUI && ctx != ItemDisplayContext.GROUND && ctx != ItemDisplayContext.FIXED;
             float[] p;
             if (model != null && customDrawn(model)) p = pointCustom(stack, ctx);   // (drawn by its own renderer: measured as it draws itself)
-                        else p = point(stack.m_41720_(), model);
+                        else p = point(stack.getItem(), model);
             if (p == null) return;
             float dx = p[3], dy = p[4], dz = p[5];
             // a frame for the fish: the spear runs up through its belly (its up = the spear), its length across the spear
@@ -57,29 +57,29 @@ public final class SpearLook {
             float bx = ny * dz - nz * dy, by = nz * dx - nx * dz, bz = nx * dy - ny * dx;   // n x d
             float s = 0.65F;
             if (ctx != ItemDisplayContext.GUI) {                                       // (out in the world, in your hand: the fish its own real size, as it swims)
-                org.joml.Vector3f ux = pose.m_85850_().m_252922_().transformDirection(new org.joml.Vector3f(1.0F, 0.0F, 0.0F));
+                org.joml.Vector3f ux = pose.last().pose().transformDirection(new org.joml.Vector3f(1.0F, 0.0F, 0.0F));
                 float scale = ux.length();
                 if (scale > 0.05F && scale < 20.0F) s = 1.0F / scale;
             }
             float ha = FishCopy.halfAlong(fish);                               // on the very tip: the point just through its back (the fish's own height, its real size)
             float down = (ha > 0.0F ? ha : 0.3F) * s - 0.04F;
-            pose.m_85836_();
-            pose.m_252880_(p[0] - dx * down, p[1] - dy * down, p[2] - dz * down);    // on the tip
-            pose.m_252931_(new Matrix4f(nx * s, ny * s, nz * s, 0, dx * s, dy * s, dz * s, 0, bx * s, by * s, bz * s, 0, 0, 0, 0, 1));
+            pose.pushPose();
+            pose.translate(p[0] - dx * down, p[1] - dy * down, p[2] - dz * down);    // on the tip
+            pose.mulPose(new Matrix4f(nx * s, ny * s, nz * s, 0, dx * s, dy * s, dz * s, 0, bx * s, by * s, bz * s, 0, 0, 0, 0, 1));
             // (its middle on the spear: measured from the fish itself, in render)
             boolean fp = ctx == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND || ctx == ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
             boolean mineSeen = !fp && (ctx == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || ctx == ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
-                    && Minecraft.m_91087_().f_91074_ != null && stack == Minecraft.m_91087_().f_91074_.m_21205_() && firstPerson();   // (a mod drawing your own arm in first person: Epic Fight)
+                    && Minecraft.getInstance().player != null && stack == Minecraft.getInstance().player.getMainHandItem() && firstPerson();   // (a mod drawing your own arm in first person: Epic Fight)
             if (fp) lastFpNs = System.nanoTime();
             boolean handPass = handBase != null && handBaseNs != 0L && System.nanoTime() - handBaseNs < 4_000_000L
                     && ctx != ItemDisplayContext.GUI && ctx != ItemDisplayContext.GROUND && ctx != ItemDisplayContext.FIXED
-                    && Minecraft.m_91087_().f_91074_ != null && kind.equals(com.handsonextras.Spears.fishKindOn(Minecraft.m_91087_().f_91074_.m_21205_()));
-            boolean bodyPass = !handPass && Minecraft.m_91087_().f_91080_ == null && (ctx == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || ctx == ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
-                    && Minecraft.m_91087_().f_91074_ != null && kind.equals(com.handsonextras.Spears.fishKindOn(Minecraft.m_91087_().f_91074_.m_21205_()))
+                    && Minecraft.getInstance().player != null && kind.equals(com.handsonextras.Spears.fishKindOn(Minecraft.getInstance().player.getMainHandItem()));
+            boolean bodyPass = !handPass && Minecraft.getInstance().screen == null && (ctx == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND || ctx == ItemDisplayContext.THIRD_PERSON_LEFT_HAND)
+                    && Minecraft.getInstance().player != null && kind.equals(com.handsonextras.Spears.fishKindOn(Minecraft.getInstance().player.getMainHandItem()))
                     && firstPerson();                                       // (your own body drawn in first person, spear and all)
             if (said.add("ctx" + ctx + handPass + bodyPass)) com.handsonextras.HO.debug("[HOD-SPEAR] fish drawn in " + ctx + (handPass ? " (your hand)" : bodyPass ? " (your body)" : ""));
             if (handPass) {
-                Matrix4f m = new Matrix4f(handBase).invert().mul(pose.m_85850_().m_252922_());   // (relative to the hands' own starting point)
+                Matrix4f m = new Matrix4f(handBase).invert().mul(pose.last().pose());   // (relative to the hands' own starting point)
                 take(m, fishCam, fishDir);
                 fishMat = m;
                 handSeenNs = System.nanoTime();
@@ -87,8 +87,8 @@ public final class SpearLook {
                 // in front of your eyes as the world sees it; the hands are drawn with their own (narrower) view: squeeze it to match
                 // the world's own lens, read off the game this frame (not your setting: other mods change it)
                 Matrix4f pw = projection();
-                if (pw == null) { pose.m_85849_(); return; }                  // (always put back what was pushed: left on, it blanked out the inventory screen)
-                Matrix4f m = new Matrix4f(pose.m_85850_().m_252922_());
+                if (pw == null) { pose.popPose(); return; }                  // (always put back what was pushed: left on, it blanked out the inventory screen)
+                Matrix4f m = new Matrix4f(pose.last().pose());
                 worldPX = pw.m00(); worldPY = pw.m11();
                 float[] c = new float[3], d = new float[]{fishDir[0], fishDir[1], fishDir[2]};
                 take(m, c, d);
@@ -98,7 +98,7 @@ public final class SpearLook {
             spearFish = true;
             render(fish, pose, buffers, light, ticks % 10000.0F);
             spearFish = false;
-            pose.m_85849_();
+            pose.popPose();
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
         finally { drawing = false; }
     }
@@ -123,7 +123,7 @@ public final class SpearLook {
         if (middles.containsKey(fish)) return middles.get(fish);
         float[] box = {Float.MAX_VALUE, Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE, -Float.MAX_VALUE};
         java.util.List<float[]> vs = Capture.run((ps, buf) -> {               // drawn once into nothing (every corner, whole quads too: a fish drawn as an item)
-            ps.m_252781_(new org.joml.Quaternionf().rotateY((float) Math.toRadians(90.0)));
+            ps.mulPose(new org.joml.Quaternionf().rotateY((float) Math.toRadians(90.0)));
             rm.invoke(r, fish, 0.0F, 0.0F, ps, buf, light);
         });
         for (float[] v : vs) {
@@ -168,7 +168,7 @@ public final class SpearLook {
     /** Whether you're looking out of your own eyes. */
     private static boolean firstPerson() {
         try {
-            Minecraft mc = Minecraft.m_91087_();
+            Minecraft mc = Minecraft.getInstance();
             if (fOpts == null) fOpts = Minecraft.class.getField("f_91066_");
             Object o = fOpts.get(mc);
             if (mCam == null) mCam = o.getClass().getMethod("m_92176_");
@@ -186,13 +186,13 @@ public final class SpearLook {
     private static Object fish(String kind) { return fish(kind, null); }
     private static Object fish(String kind0, Object data) {
         String kind = kind0, key = data == null ? kind0 : kind0 + "#" + data.hashCode();
-        Object lv = Minecraft.m_91087_().f_91073_;
+        Object lv = Minecraft.getInstance().level;
         if (lv != fishLevel) { fishes.clear(); fishLevel = lv; }               // (a new world: new fish)
         if (fishes.containsKey(key)) return fishes.get(key);
         Object e = null;
         try {
             Object type = ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation(kind));
-            Object level = Minecraft.m_91087_().f_91073_;
+            Object level = Minecraft.getInstance().level;
             if (type != null && level != null) {
                 if (mCreate == null) for (Method m : type.getClass().getMethods())
                     if (m.getParameterCount() == 1 && m.getParameterTypes()[0].getName().endsWith(".Level") && m.getReturnType().getSimpleName().equals("Entity")) { mCreate = m; break; }
@@ -215,7 +215,7 @@ public final class SpearLook {
     private static final Map<Class<?>, Method> renderOf = new HashMap<>();
     /** Draws it with its own renderer (not the dispatcher: no shadow or hitbox from where the world thinks it is). */
     private static void render(Object fish, PoseStack pose, MultiBufferSource buffers, int light, float partial) throws Exception {
-        Minecraft mc = Minecraft.m_91087_();
+        Minecraft mc = Minecraft.getInstance();
         if (mDisp == null) for (Method m : Minecraft.class.getMethods())
             if (m.getParameterCount() == 0 && m.getReturnType().getSimpleName().equals("EntityRenderDispatcher")) { mDisp = m; break; }
         if (mDisp == null) { if (said.add("nodisp")) com.handsonextras.HO.warn("[HOD-SPEAR] can't draw fish: no dispatcher"); return; }
@@ -237,18 +237,18 @@ public final class SpearLook {
         }
         wet(fish);
         final Method rmF = rm; final Object rF = r;                    // our own copy of the fish, laid out our way (every fish the same): FishCopy
-        if (FishCopy.draw(fish, (ps, buf) -> { ps.m_252781_(new org.joml.Quaternionf().rotateY((float) Math.toRadians(90.0))); rmF.invoke(rF, fish, 0.0F, 0.0F, ps, buf, light); }, pose, buffers, light)) return;
-        pose.m_252781_(new org.joml.Quaternionf().rotateY((float) Math.toRadians(90.0)));   // (its length across the spear, not into the screen)
+        if (FishCopy.draw(fish, (ps, buf) -> { ps.mulPose(new org.joml.Quaternionf().rotateY((float) Math.toRadians(90.0))); rmF.invoke(rF, fish, 0.0F, 0.0F, ps, buf, light); }, pose, buffers, light)) return;
+        pose.mulPose(new org.joml.Quaternionf().rotateY((float) Math.toRadians(90.0)));   // (its length across the spear, not into the screen)
         wet(fish);                                                       // (every fish drawn the same way up: vanilla ones flop on their side out of water)
         float[] c = middleOf(fish, r, rm, light);                       // its own middle on the spear (a modded fish's model needn't be drawn round its feet)
         if (c != null) {
-            if (c.length > 5 && c[4] > c[3] * 1.2F && c[4] > c[5]) pose.m_252781_(new org.joml.Quaternionf().rotationZ((float) Math.toRadians(90.0)));   // (a fish drawn standing up (a picture of one, as Starcatcher's): laid across the spear, as the others)
-            pose.m_252880_(-c[0], -c[1], -c[2]);                              // its own middle on the spear
+            if (c.length > 5 && c[4] > c[3] * 1.2F && c[4] > c[5]) pose.mulPose(new org.joml.Quaternionf().rotationZ((float) Math.toRadians(90.0)));   // (a fish drawn standing up (a picture of one, as Starcatcher's): laid across the spear, as the others)
+            pose.translate(-c[0], -c[1], -c[2]);                              // its own middle on the spear
         }
         else if (spearFish) {                                           // (couldn't measure it: half its height down, as before)
             float half = 0.15F;
-            try { if (fish instanceof net.minecraft.world.entity.Entity fe) half = Math.max(0.05F, Math.min(0.6F, fe.m_20206_() / 2.0F)); } catch (Throwable ignored) { }
-            pose.m_252880_(0.0F, -half, 0.0F);
+            try { if (fish instanceof net.minecraft.world.entity.Entity fe) half = Math.max(0.05F, Math.min(0.6F, fe.getBbHeight() / 2.0F)); } catch (Throwable ignored) { }
+            pose.translate(0.0F, -half, 0.0F);
         }
         rm.invoke(r, fish, 0.0F, partial, pose, buffers, light);
     }
@@ -283,7 +283,7 @@ public final class SpearLook {
     private static final java.util.Map<Item, float[]> customPoints = new java.util.HashMap<>();
     /** A spear drawn by its own code (a 3D model): drawn once into nothing, its point found from where its corners went. */
     private static float[] pointCustom(ItemStack stack, ItemDisplayContext ctx) {
-        Item it = stack.m_41720_();
+        Item it = stack.getItem();
         if (customPoints.containsKey(it)) return customPoints.get(it);
         float[] r = null;
         try {
@@ -354,16 +354,16 @@ public final class SpearLook {
         try {
             java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> qs = new java.util.ArrayList<>();   // (every face: a 3D model's faces are often kept by side)
             if (model != null) {
-                java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> q0 = model.m_213637_(null, null, null);
+                java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> q0 = model.getQuads(null, null, null);
                 if (q0 != null) qs.addAll(q0);
                 for (net.minecraft.core.Direction dir : net.minecraft.core.Direction.values()) {
-                    java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> q1 = model.m_213637_(null, dir, null);
+                    java.util.List<net.minecraft.client.renderer.block.model.BakedQuad> q1 = model.getQuads(null, dir, null);
                     if (q1 != null) qs.addAll(q1);
                 }
             }
             java.util.List<float[]> vs = new java.util.ArrayList<>();
             for (net.minecraft.client.renderer.block.model.BakedQuad q : qs) {
-                int[] v = q.m_111303_(); int stride = v.length / 4;
+                int[] v = q.getVertices(); int stride = v.length / 4;
                 for (int i = 0; i < 4; i++) vs.add(new float[]{Float.intBitsToFloat(v[i * stride]), Float.intBitsToFloat(v[i * stride + 1]), Float.intBitsToFloat(v[i * stride + 2])});
             }
             // a flat item picture has two big faces covering its whole square (their corners aren't the spear's point):
@@ -400,11 +400,11 @@ public final class SpearLook {
     /** (G, holding a spear with a fish on) start taking it off. */
     public static void startTakeOff() {
         if (animNs >= 0L) return;
-        Minecraft mc = Minecraft.m_91087_();
-        ItemStack held = mc.f_91074_ == null ? ItemStack.f_41583_ : mc.f_91074_.m_21205_();
+        Minecraft mc = Minecraft.getInstance();
+        ItemStack held = mc.player == null ? ItemStack.EMPTY : mc.player.getMainHandItem();
         heldKind = com.handsonextras.Spears.fishKindOn(held);
         heldData = com.handsonextras.Spears.fishDataOn(held);
-        ResourceLocation key = ForgeRegistries.ITEMS.getKey(held.m_41720_());
+        ResourceLocation key = ForgeRegistries.ITEMS.getKey(held.getItem());
         trident = key != null && key.toString().equals("minecraft:trident");
         animNs = System.nanoTime(); sent = false; grabbed = false; tugged = false; yanked = false;
         if (!trident) sfx("item.armor.equip_leather", 0.6F, 1.3F);        // (the shaft sliding through your fingers)
@@ -453,18 +453,18 @@ public final class SpearLook {
         if (animNs < 0L || stack == null || !com.handsonextras.Spears.isSpear(stack)) return;
         if (ctx != ItemDisplayContext.FIRST_PERSON_RIGHT_HAND && ctx != ItemDisplayContext.FIRST_PERSON_LEFT_HAND
                 && ctx != ItemDisplayContext.THIRD_PERSON_RIGHT_HAND && ctx != ItemDisplayContext.THIRD_PERSON_LEFT_HAND) return;
-        ResourceLocation key0 = ForgeRegistries.ITEMS.getKey(stack.m_41720_());
+        ResourceLocation key0 = ForgeRegistries.ITEMS.getKey(stack.getItem());
         float by = SLIDE_BY;
         if (key0 == null || !key0.toString().equals("minecraft:trident")) {
-            float[] p0 = customDrawn(model) ? null : point(stack.m_41720_(), model);
+            float[] p0 = customDrawn(model) ? null : point(stack.getItem(), model);
             by = p0 != null && p0.length > 6 ? p0[6] : SLIDE_BY * 0.6F;          // (never past the blade: your hand stops short of the fish)
         }
         float sl = slide(by);
         if (sl == 0) return;
-        ResourceLocation key = ForgeRegistries.ITEMS.getKey(stack.m_41720_());
-        float[] p = key != null && key.toString().equals("minecraft:trident") ? new float[]{0, 0, 0, 0, 1, 0} : point(stack.m_41720_(), model);
+        ResourceLocation key = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        float[] p = key != null && key.toString().equals("minecraft:trident") ? new float[]{0, 0, 0, 0, 1, 0} : point(stack.getItem(), model);
         if (p == null) return;
-        pose.m_252880_(-p[3] * sl, -p[4] * sl, -p[5] * sl);
+        pose.translate(-p[3] * sl, -p[4] * sl, -p[5] * sl);
     }
 
     /** Where the fish is in front of your eyes (first person, this frame) and the way the spear points there. */
@@ -530,7 +530,7 @@ public final class SpearLook {
     public static void onHand(net.minecraftforge.client.event.RenderHandEvent e) {
         try {
             if (e.getHand() == net.minecraft.world.InteractionHand.MAIN_HAND) {
-                handBase = new Matrix4f(e.getPoseStack().m_85850_().m_252922_()); handBaseNs = System.nanoTime();
+                handBase = new Matrix4f(e.getPoseStack().last().pose()); handBaseNs = System.nanoTime();
                 if (bodyCam != null && handBaseNs - bodyNs < 100_000_000L && handBaseNs - handSeenNs > 100_000_000L) {   // (your body's spear, this frame)
                     Matrix4f ph = projection();                          // the hands' own lens: squeeze the world's to it, exactly
                     if (ph != null && ph.m00() != 0 && ph.m11() != 0) {
@@ -549,7 +549,7 @@ public final class SpearLook {
             if (t < 0 || e.getHand() != net.minecraft.world.InteractionHand.MAIN_HAND) return;
             float[] f = fistAt(t);
             if (f == null) return;
-            Minecraft mc = Minecraft.m_91087_();
+            Minecraft mc = Minecraft.getInstance();
             if (mDisp == null) for (Method m : Minecraft.class.getMethods())
                 if (m.getParameterCount() == 0 && m.getReturnType().getSimpleName().equals("EntityRenderDispatcher")) { mDisp = m; break; }
             Object disp = mDisp.invoke(mc);
@@ -575,12 +575,12 @@ public final class SpearLook {
             float tw = (float) Math.toRadians(twist(t));
             org.joml.Quaternionf q = new org.joml.Quaternionf().rotationAxis(tw * 0.6F, toF.x, toF.y, toF.z).mul(new org.joml.Quaternionf().rotationTo(new org.joml.Vector3f(d0).normalize(), toF));
             float shX = f[0] - toF.x * len, shY = f[1] - toF.y * len, shZ = f[2] - toF.z * len;
-            ps.m_85836_();
-            ps.m_252880_(shX, shY, shZ);
-            ps.m_252781_(q);
-            ps.m_252880_(-SX, -SY, -SZ);
+            ps.pushPose();
+            ps.translate(shX, shY, shZ);
+            ps.mulPose(q);
+            ps.translate(-SX, -SY, -SZ);
             mArm.invoke(iihr, ps, e.getMultiBufferSource(), e.getPackedLight(), 0.0F, 0.0F, left);
-            ps.m_85849_();
+            ps.popPose();
             if (t >= GRAB + SQUEEZE * 0.5F && heldKind != null) {                         // the fish in your fist, still wiggling
                 Object fish = fish(heldKind, heldData);
                 if (fish != null) {
@@ -599,14 +599,14 @@ public final class SpearLook {
                         if (said.add("oddmat")) com.handsonextras.HO.warn("[HOD-SPEAR] odd fish frame, size " + sz);
                         ax.set(0.65F, 0.0F, 0.0F); ay.set(0.0F, 0.65F, 0.0F); az.set(0.0F, 0.0F, 0.65F);
                     }
-                    ps.m_85836_();
-                    ps.m_252880_(f[0], f[1], f[2]);
-                    ps.m_252781_(r);
-                    ps.m_252931_(new Matrix4f(ax.x, ax.y, ax.z, 0, ay.x, ay.y, ay.z, 0, az.x, az.y, az.z, 0, 0, 0, 0, 1));
+                    ps.pushPose();
+                    ps.translate(f[0], f[1], f[2]);
+                    ps.mulPose(r);
+                    ps.mulPose(new Matrix4f(ax.x, ax.y, ax.z, 0, ay.x, ay.y, ay.z, 0, az.x, az.y, az.z, 0, 0, 0, 0, 1));
                     float flop = t > GRAB + SQUEEZE ? 2.2F : 1.0F;                // (fighting it harder once it's coming off)
                     float ticks = (System.nanoTime() - T0) / 5.0e7F * flop;
                     render(fish, ps, e.getMultiBufferSource(), e.getPackedLight(), ticks % 10000.0F);
-                    ps.m_85849_();
+                    ps.popPose();
                 }
             }
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
@@ -615,24 +615,24 @@ public final class SpearLook {
     /** The hint, in our style: holding a spear with a fish on it. */
     public static void onGui(net.minecraftforge.client.event.RenderGuiEvent.Post e) {
         try {
-            try { Mastery.draw(e.getGuiGraphics(), Minecraft.m_91087_()); } catch (Throwable t) { com.handsonextras.HO.oops(t); }   // (the Mastery panel, when open)
-            Minecraft mc = Minecraft.m_91087_();
-            if (mc.f_91080_ != null || mc.f_91074_ == null) return;
+            try { Mastery.draw(e.getGuiGraphics(), Minecraft.getInstance()); } catch (Throwable t) { com.handsonextras.HO.oops(t); }   // (the Mastery panel, when open)
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.screen != null || mc.player == null) return;
             if (animating()) return;
-            ItemStack held = mc.f_91074_.m_21205_();
+            ItemStack held = mc.player.getMainHandItem();
             if (!com.handsonextras.Spears.isSpear(held) || com.handsonextras.Spears.fishOn(held) == null) return;
             net.minecraft.client.gui.GuiGraphics g = e.getGuiGraphics();
-            ChopBlock.hint(g, mc, g.m_280182_(), g.m_280206_() - 22, "Press " + Keys.name(Keys.FISH) + " to take the fish off");
+            ChopBlock.hint(g, mc, g.guiWidth(), g.guiHeight() - 22, "Press " + Keys.name(Keys.FISH) + " to take the fish off");
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
     }
 
     private static void sfx(String id, float vol, float pitch) {
         try {
-            Minecraft mc = Minecraft.m_91087_();
-            if (mc.f_91074_ == null || mc.f_91073_ == null) return;
-            Object pos = mc.f_91074_.getClass().getMethod("m_20183_").invoke(mc.f_91074_);
-            ((net.minecraft.world.level.Level) (Object) mc.f_91073_).m_5594_(mc.f_91074_, (net.minecraft.core.BlockPos) pos,
-                    net.minecraft.sounds.SoundEvent.m_262824_(new ResourceLocation("minecraft", id)), net.minecraft.sounds.SoundSource.PLAYERS, vol, pitch);
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null || mc.level == null) return;
+            Object pos = mc.player.getClass().getMethod("m_20183_").invoke(mc.player);
+            ((net.minecraft.world.level.Level) (Object) mc.level).playSound(mc.player, (net.minecraft.core.BlockPos) pos,
+                    net.minecraft.sounds.SoundEvent.createVariableRangeEvent(new ResourceLocation("minecraft", id)), net.minecraft.sounds.SoundSource.PLAYERS, vol, pitch);
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
     }
 }

@@ -59,7 +59,7 @@ public final class AnvilHammer {
             long now = System.nanoTime();
             float dt = lastNs == 0L ? 0.016F : Math.min(0.1F, (now - lastNs) / 1.0e9F);
             lastNs = now;
-            float H = g.m_280206_(), W = g.m_280182_();
+            float H = g.guiHeight(), W = g.guiWidth();
             NodeView ham = st.node("hammer").orElse(null);
             if (ham == null) return null;
             if (at != st) { at = st; state = 0; }
@@ -122,7 +122,7 @@ public final class AnvilHammer {
                 else {
                 hits++; hitT = 0.0F;
                 if (hits >= need) {                                           // the last blow: made (taken first, then the knock: the piece rises off the anvil as Hands On Vanilla's does)
-                    fStrikeAll.set(b, net.minecraft.client.gui.screens.Screen.m_96638_());
+                    fStrikeAll.set(b, net.minecraft.client.gui.screens.Screen.hasShiftDown());
                     mTake.invoke(b, st);
                     try { java.lang.reflect.Field fb = b.getClass().getDeclaredField("blowIndex"), fB = b.getClass().getDeclaredField("BLOWS"); fb.setAccessible(true); fB.setAccessible(true); fb.setInt(b, Math.max(0, fB.getInt(null) - 1)); } catch (Throwable t) { com.handsonextras.HO.oops(t); }
                     mKnock.invoke(b, st);
@@ -147,7 +147,7 @@ public final class AnvilHammer {
             return true;                                                 // (hammer in hand: your clicks are blows)
         }
         if (button != 0) return false;
-        try { var p = net.minecraft.client.Minecraft.m_91087_().f_91074_; if (p != null && !p.f_36096_.m_142621_().m_41619_()) return false; } catch (Throwable ignored) { }   // (holding something: that click puts it on the anvil)
+        try { var p = net.minecraft.client.Minecraft.getInstance().player; if (p != null && !p.containerMenu.getCarried().isEmpty()) return false; } catch (Throwable ignored) { }   // (holding something: that click puts it on the anvil)
         boolean onPieces = false;                                        // (a left click on the pieces or the result: forge, the hammer in your hand)
         for (String n : new String[]{"result", "left", "right"}) onPieces |= st.node(n).map(NodeView::isHovered).orElse(false);
         if (!onPieces) return false;
@@ -185,10 +185,10 @@ public final class AnvilHammer {
                 mU0 = Axe3D.find(c, "m_118409_"); mU1 = Axe3D.find(c, "m_118410_"); mV0 = Axe3D.find(c, "m_118411_"); mV1 = Axe3D.find(c, "m_118412_");
             }
             float u0 = (Float) mU0.invoke(sprite), u1 = (Float) mU1.invoke(sprite), v0 = (Float) mV0.invoke(sprite), v1 = (Float) mV1.invoke(sprite);
-            com.mojang.blaze3d.vertex.PoseStack ps = g.m_280168_();
-            org.joml.Matrix4f pose = ps.m_85850_().m_252922_();
-            com.mojang.blaze3d.vertex.VertexConsumer vc = g.m_280091_().m_6299_(net.minecraft.client.renderer.Sheets.m_110790_());
-            com.mojang.blaze3d.platform.Lighting.m_84930_();
+            com.mojang.blaze3d.vertex.PoseStack ps = g.pose();
+            org.joml.Matrix4f pose = ps.last().pose();
+            com.mojang.blaze3d.vertex.VertexConsumer vc = g.bufferSource().getBuffer(net.minecraft.client.renderer.Sheets.solidBlockSheet());
+            com.mojang.blaze3d.platform.Lighting.setupForFlatItems();
             float depth = 150.0F;
             for (float[] bx : BOXES) {
                 float x0 = bx[0], y0 = bx[1], z0 = bx[2], x1 = bx[3], y1 = bx[4], z1 = bx[5];
@@ -213,12 +213,12 @@ public final class AnvilHammer {
                             int i = pass == 0 ? j : 3 - j;
                             org.joml.Vector3f v = new org.joml.Vector3f(sc[i][0], sc[i][1], depth + sc[i][2] * S * 0.25F);
                             pose.transformPosition(v);
-                            vc.m_5954_(v.x, v.y, v.z, shade[f], shade[f], shade[f], 1.0F, uv[i][0], uv[i][1], 655360, 0xF000F0, 0.0F, 1.0F, 0.0F);
+                            vc.vertex(v.x, v.y, v.z, shade[f], shade[f], shade[f], 1.0F, uv[i][0], uv[i][1], 655360, 0xF000F0, 0.0F, 1.0F, 0.0F);
                         }
                 }
             }
-            g.m_280262_();
-            com.mojang.blaze3d.platform.Lighting.m_84931_();
+            g.flush();
+            com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
     }
 
@@ -228,9 +228,9 @@ public final class AnvilHammer {
         try {
             Object model = model();
             if (model == null) return;
-            ps.m_85836_();
+            ps.pushPose();
             drawAt(ps, buf, new org.joml.Vector3f(fx, fy, fz), S * 2.1F / 1.35F, model);
-            ps.m_85849_();
+            ps.popPose();
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
     }
     private static Object model() throws Exception {
@@ -248,7 +248,7 @@ public final class AnvilHammer {
         return model;
     }
     private static void drawAt(com.mojang.blaze3d.vertex.PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buf, org.joml.Vector3f fist, float S, Object model) throws Exception {
-        org.joml.Matrix4f pm = ps.m_85850_().m_252922_();
+        org.joml.Matrix4f pm = ps.last().pose();
         // the hammer as in the example, set on the screen (not by the arm's angle, so it never slants or turns):
             // the handle straight up out of your fist, its top leaning a little toward the anvil; the head's flat end
             // facing the anvil (into the screen, slanted down), turned a little so you see its side
@@ -262,8 +262,8 @@ public final class AnvilHammer {
             float tx = fist.x - S * (X.x * g0 + Y.x * h + Z.x * h), ty = fist.y - S * (X.y * g0 + Y.y * h + Z.y * h), tz = fist.z - S * (X.z * g0 + Y.z * h + Z.z * h);
             tz -= S * 0.35F;                                                                   // (behind your hand: your fingers close over the handle)
             pm.set(new org.joml.Matrix4f(X.x * S, X.y * S, X.z * S, 0,   Y.x * S, Y.y * S, Y.z * S, 0,   Z.x * S, Z.y * S, Z.z * S, 0,   tx, ty, tz, 1));
-            com.mojang.blaze3d.vertex.VertexConsumer vc = buf.m_6299_(net.minecraft.client.renderer.Sheets.m_110790_());
-            org.joml.Matrix4f pose = ps.m_85850_().m_252922_();
+            com.mojang.blaze3d.vertex.VertexConsumer vc = buf.getBuffer(net.minecraft.client.renderer.Sheets.solidBlockSheet());
+            org.joml.Matrix4f pose = ps.last().pose();
             org.joml.Vector3f v = new org.joml.Vector3f();
             for (int di = -1; di < dirs.length; di++) {
                 java.util.List<?> qs = (java.util.List<?>) mQuads.invoke(model, null, di < 0 ? null : dirs[di], null);
@@ -283,7 +283,7 @@ public final class AnvilHammer {
                         int o = i * 8;
                         v.set(Float.intBitsToFloat(d[o]), Float.intBitsToFloat(d[o + 1]), Float.intBitsToFloat(d[o + 2]));
                         pose.transformPosition(v);
-                        vc.m_5954_(v.x, v.y, v.z, sh, sh, sh, 1.0F, Float.intBitsToFloat(d[o + 4]), Float.intBitsToFloat(d[o + 5]), 655360, 0xF000F0, 0.0F, 1.0F, 0.0F);
+                        vc.vertex(v.x, v.y, v.z, sh, sh, sh, 1.0F, Float.intBitsToFloat(d[o + 4]), Float.intBitsToFloat(d[o + 5]), 655360, 0xF000F0, 0.0F, 1.0F, 0.0F);
                     }
                 }
             }
@@ -314,15 +314,15 @@ public final class AnvilHammer {
                     Class<?>[] p = m.getParameterTypes();
                     if (p.length == 3 && java.util.List.class.isAssignableFrom(m.getReturnType()) && p[1].isEnum()) { mQuads = m; dirs = p[1].getEnumConstants(); break; }
                 }
-            ps.m_85836_();
+            ps.pushPose();
             // the fist: in the arm's own space (as renderRightHand draws it), its pivot, then the hand at the arm's end
-            ps.m_252880_(-5.0F / 16.0F, (slim ? 2.5F : 2.0F) / 16.0F, 0.0F);
-            ps.m_252880_((slim ? -0.5F : -1.0F) / 16.0F, 8.0F / 16.0F, 0.0F);
-            org.joml.Matrix4f pm = ps.m_85850_().m_252922_();
+            ps.translate(-5.0F / 16.0F, (slim ? 2.5F : 2.0F) / 16.0F, 0.0F);
+            ps.translate((slim ? -0.5F : -1.0F) / 16.0F, 8.0F / 16.0F, 0.0F);
+            org.joml.Matrix4f pm = ps.last().pose();
             org.joml.Vector3f fist = pm.transformPosition(new org.joml.Vector3f(0.0F, 0.0F, 0.0F));
             float S = 2.1F * pm.transformDirection(new org.joml.Vector3f(1.0F, 0.0F, 0.0F)).length();   // (1 block of hammer = 16 x 1.35 arm pixels)
             drawAt(ps, buf, fist, S, model);
-            ps.m_85849_();
+            ps.popPose();
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
     }
 }

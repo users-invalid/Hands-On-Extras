@@ -83,8 +83,8 @@ public final class BoardBowl {
     private static long blockSince; private static net.minecraft.world.item.Item blockItem;
     /** (diagnostic, once per block) a block on the board: is Hands-On's own block spot showing it, and if not, who hid it */
     private static void seeBlock(StationView st, ItemStack s) {
-        if (s == null || s.m_41619_() || !(s.m_41720_() instanceof net.minecraft.world.item.BlockItem)) { blockItem = null; return; }
-        if (s.m_41720_() != blockItem) { blockItem = s.m_41720_(); blockSince = System.nanoTime(); return; }
+        if (s == null || s.isEmpty() || !(s.getItem() instanceof net.minecraft.world.item.BlockItem)) { blockItem = null; return; }
+        if (s.getItem() != blockItem) { blockItem = s.getItem(); blockSince = System.nanoTime(); return; }
         if (System.nanoTime() - blockSince < 500_000_000L || seenBlocks.size() > 50 || !seenBlocks.add(blockItem)) return;   // (settled for half a second)
         try {
             boolean vis = st.node("item_block").map(n -> n.isVisible()).orElse(false);
@@ -102,8 +102,8 @@ public final class BoardBowl {
     private static java.lang.reflect.Method mIcon, mIconW, mIconH, mIconSprite;
     /** (diagnostic, once per item) can the board draw this item, and from which picture */
     private static void seeItem(ItemStack s) {
-        if (s == null || s.m_41619_() || seenItems.size() > 200 || !seenItems.add(s.m_41720_())) return;
-        String id = String.valueOf(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.m_41720_()));
+        if (s == null || s.isEmpty() || seenItems.size() > 200 || !seenItems.add(s.getItem())) return;
+        String id = String.valueOf(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.getItem()));
         try {
             if (mIcon == null) {
                 Class<?> iv = Class.forName("com.pockyl.handson_delight.client.ItemVoxels");
@@ -114,7 +114,7 @@ public final class BoardBowl {
                 mIconSprite = ic.getDeclaredMethod("sprite"); mIconSprite.setAccessible(true);
             }
             Object icon = ((java.util.Optional<?>) mIcon.invoke(null, s)).orElse(null);
-            if (icon == null) com.handsonextras.HO.debug("board item " + id + ": no picture (block item: " + (s.m_41720_() instanceof net.minecraft.world.item.BlockItem) + ")");
+            if (icon == null) com.handsonextras.HO.debug("board item " + id + ": no picture (block item: " + (s.getItem() instanceof net.minecraft.world.item.BlockItem) + ")");
             else com.handsonextras.HO.debug("board item " + id + ": picture " + mIconSprite.invoke(icon) + " " + mIconW.invoke(icon) + "x" + mIconH.invoke(icon));
         } catch (Throwable t) { com.handsonextras.HO.debug("board item " + id + ": check failed " + t); }
     }
@@ -130,8 +130,8 @@ public final class BoardBowl {
             if (fMotion == null) { fMotion = board.getClass().getDeclaredField("handMotion"); fMotion.setAccessible(true); }
             Object mo = fMotion.get(board);
             StringBuilder b = new StringBuilder("layers=").append(count).append('[');
-            for (int i = 0; i < count; i++) b.append(i > 0 ? "," : "").append(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(layers[i].m_41720_()));
-            b.append("] item=").append(item == null || item.m_41619_() ? "-" : String.valueOf(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(item.m_41720_())));
+            for (int i = 0; i < count; i++) b.append(i > 0 ? "," : "").append(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(layers[i].getItem()));
+            b.append("] item=").append(item == null || item.isEmpty() ? "-" : String.valueOf(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(item.getItem())));
             b.append(" motion=").append(mo == null ? "-" : mo.getClass().getSimpleName());
             b.append(" stick=").append(BoardStick.active()).append(" bowlUp=").append(bowlUp);
             String t = b.toString();
@@ -157,7 +157,7 @@ public final class BoardBowl {
      *  in the bowl. Take it from the recipe instead: whatever food the dish's recipe has that isn't in the bowl yet. */
     private static void fillFromRecipe(ItemStack dish) {
         try {
-            if (dish == null || dish.m_41619_()) return;
+            if (dish == null || dish.isEmpty()) return;
             Class<?> ar = Class.forName("com.pockyl.handson_delight.assembly.AssemblyRecipes");
             if (mAll == null) {
                 mAll = ar.getMethod("all");
@@ -165,7 +165,7 @@ public final class BoardBowl {
             }
             for (Object a : (List<?>) mAll.invoke(null)) {
                 ItemStack res = (ItemStack) a.getClass().getMethod("result").invoke(a);
-                if (res == null || res.m_41720_() != dish.m_41720_()) continue;
+                if (res == null || res.getItem() != dish.getItem()) continue;
                 if (mIngr == null) mIngr = a.getClass().getMethod("ingredients");
                 List<?> ings = (List<?>) mIngr.invoke(a);
                 boolean[] used = new boolean[9];
@@ -180,11 +180,11 @@ public final class BoardBowl {
                     boolean have = false;
                     for (int i = 1; i < 9 && !have; i++) {
                         if (used[i] || absorbed[i] == null) continue;
-                        for (ItemStack o : opts) if (o.m_41720_() == absorbed[i]) { used[i] = true; have = true; break; }
+                        for (ItemStack o : opts) if (o.getItem() == absorbed[i]) { used[i] = true; have = true; break; }
                     }
                     if (!have) {                         // the one you were carrying if it fits, else the recipe's first
-                        Item pick = opts[0].m_41720_();
-                        for (ItemStack o : opts) if (o.m_41720_() == lastCarried) { pick = lastCarried; break; }
+                        Item pick = opts[0].getItem();
+                        for (ItemStack o : opts) if (o.getItem() == lastCarried) { pick = lastCarried; break; }
                         missing.add(pick);
                     }
                 }
@@ -241,8 +241,8 @@ public final class BoardBowl {
         ItemStack[] layers = (ItemStack[]) fLayers.get(board);
         ItemStack item = (ItemStack) fItem.get(board);
         int count = 0;
-        if (layers != null) for (ItemStack s : layers) { if (s != null && !s.m_41619_()) count++; else break; }
-        boolean empty = count == 0 && (item == null || item.m_41619_());
+        if (layers != null) for (ItemStack s : layers) { if (s != null && !s.isEmpty()) count++; else break; }
+        boolean empty = count == 0 && (item == null || item.isEmpty());
 
         boolean inBowl = count > 0 && isBowl(layers[0]);
         {   int b = 0; for (int i = 0; i < count; i++) if (layers[i] != null && com.handsonextras.Bottles.bottled(layers[i])) b++;
@@ -250,9 +250,9 @@ public final class BoardBowl {
             boolean on3d = com.handsonextras.Config.handsOnPour(), b3d = com.handsonextras.Config.threeDBuckets(), r3d = com.handsonextras.Config.threeDBread();
             if (st.isInUse() && (on3d != modeSent || b3d != modeSentB || r3d != modeSentR || st != modeSentTo || System.nanoTime() - modeSentAt > 5_000_000_000L)) {   // (only once you're using the board: before that the action is dropped; again every 5 s)   // (on a change, or a new board; at most once a second)                // the board learns whether you pour bottles yourself (3D bottles)
                 modeSentTo = st; modeSent = on3d; modeSentB = b3d; modeSentR = r3d; modeSentAt = System.nanoTime();
-                try { net.minecraft.nbt.CompoundTag mt = new net.minecraft.nbt.CompoundTag(); mt.m_128379_("on", on3d); mt.m_128379_("nobuckets", !b3d); mt.m_128379_("nobread", !r3d); st.sendAction("hox_3d", mt); } catch (Throwable t3) { com.handsonextras.HO.warn("[HOD-BOTTLE] couldn't tell the board about 3D bottles: " + t3); }
+                try { net.minecraft.nbt.CompoundTag mt = new net.minecraft.nbt.CompoundTag(); mt.putBoolean("on", on3d); mt.putBoolean("nobuckets", !b3d); mt.putBoolean("nobread", !r3d); st.sendAction("hox_3d", mt); } catch (Throwable t3) { com.handsonextras.HO.warn("[HOD-BOTTLE] couldn't tell the board about 3D bottles: " + t3); }
             }
-            bottlesOnBoard = b; dishShowing = item != null && !item.m_41619_();
+            bottlesOnBoard = b; dishShowing = item != null && !item.isEmpty();
             int lq = 0; for (int i = 0; i < count; i++) if (layers[i] != null && (com.handsonextras.Bottles.bottled(layers[i]) || com.handsonextras.Bottles.bucketed(layers[i]))) lq++;
             if (count == 0 || lq < pouredLiquids) pouredLiquids = Math.min(pouredLiquids, lq);
             liquidsOnBoard = lq; }
@@ -270,10 +270,10 @@ public final class BoardBowl {
     }
 
     static boolean isBowl(ItemStack s) {
-        if (s == null || s.m_41619_()) return false;
+        if (s == null || s.isEmpty()) return false;
         try {
-            ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.m_41720_());
-            return k != null && "bowl".equals(k.m_135815_());
+            ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.getItem());
+            return k != null && "bowl".equals(k.getPath());
         } catch (Throwable t) { com.handsonextras.HO.oops(t); return false; }
     }
 
@@ -314,15 +314,15 @@ public final class BoardBowl {
         inBowlNow = inBowl;
         if (inBowl) {                                    // what you're carrying (the last thing you put in is the last carried)
             try {
-                ItemStack carried = Minecraft.m_91087_().f_91074_.f_36095_.m_142621_();
-                if (carried != null && !carried.m_41619_() && !isBowl(carried)) lastCarried = carried.m_41720_();
+                ItemStack carried = Minecraft.getInstance().player.inventoryMenu.getCarried();
+                if (carried != null && !carried.isEmpty() && !isBowl(carried)) lastCarried = carried.getItem();
             } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
         }
         if (inBowl) for (int i = 0; i < 9; i++)          // what's in it now (food, not what's poured)
-            lastLayers[i] = i > 0 && i < count && !com.handsonextras.HO.isPoured(layers[i]) ? layers[i].m_41720_() : null;
+            lastLayers[i] = i > 0 && i < count && !com.handsonextras.HO.isPoured(layers[i]) ? layers[i].getItem() : null;
         if (inBowl) {                                    // is what's in it a whole dish already? (then you can pick it up)
             StringBuilder rk = new StringBuilder();
-            for (int i = 0; i < count; i++) rk.append(ForgeRegistries.ITEMS.getKey(layers[i].m_41720_())).append('x').append(layers[i].m_41613_()).append(';');
+            for (int i = 0; i < count; i++) rk.append(ForgeRegistries.ITEMS.getKey(layers[i].getItem())).append('x').append(layers[i].getCount()).append(';');
             String r = rk.toString();
             if (!r.equals(readyKey)) {
                 readyKey = r;
@@ -334,7 +334,7 @@ public final class BoardBowl {
                     }
                     List<ItemStack> l = new ArrayList<>();
                     for (int i = 0; i < count; i++) l.add(layers[i]);
-                    Object o = mDishOf.invoke(null, l, Minecraft.m_91087_().f_91073_, null);
+                    Object o = mDishOf.invoke(null, l, Minecraft.getInstance().level, null);
                     dishReady = o instanceof Optional<?> op && op.isPresent();
                 } catch (Throwable t) { com.handsonextras.HO.oops(t); if (said.add("dishOf")) com.handsonextras.HO.warn("[HOD-BOARDBOWL] dish check: " + t); }
                 if (dishReady) com.handsonextras.HO.debug("[HOD-BOARDBOWL] the bowl holds a whole dish: you can pick it up");
@@ -380,7 +380,7 @@ public final class BoardBowl {
             st.node("layer_" + i).ifPresent(n -> {
                 if (finished || li == 0 || li >= count) { n.setVisible(false); return; }
                 if (com.handsonextras.HO.isPoured(layers[li])) { if (!n.isMoving()) n.setVisible(false); return; }
-                Item it = layers[li].m_41720_();
+                Item it = layers[li].getItem();
                 if (absorbed[li] != it) {
                     if (n.isMoving()) return;            // let it land first
                     absorbed[li] = it;
@@ -555,7 +555,7 @@ public final class BoardBowl {
         }
         boolean down = false;
         try {
-            long win = Minecraft.m_91087_().m_91268_().m_85439_();
+            long win = Minecraft.getInstance().getWindow().getWindow();
             down = org.lwjgl.glfw.GLFW.glfwGetMouseButton(win, 1) == 1 || org.lwjgl.glfw.GLFW.glfwGetMouseButton(win, 0) == 1;   // held (either button)
         } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
         boolean carried = System.nanoTime() - grabAt > 200_000_000L
@@ -741,7 +741,7 @@ public final class BoardBowl {
      *  a bit bigger than a flake; rice, beans, berries, herbs small. */
     private static float sizeOf(Item it) {
         String n = "";
-        try { ResourceLocation k = ForgeRegistries.ITEMS.getKey(it); n = k == null ? "" : k.m_135815_(); } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
+        try { ResourceLocation k = ForgeRegistries.ITEMS.getKey(it); n = k == null ? "" : k.getPath(); } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
         String[] big = {"bacon", "egg", "steak", "beef", "pork", "chicken", "mutton", "lamb", "ham", "sausage", "meat", "fish",
                 "salmon", "cod", "tuna", "shrimp", "prawn", "crab", "squid", "tofu", "patty", "cutlet", "nugget", "dumpling",
                 "bread", "toast", "bun", "cheese", "omelet", "pancake", "waffle", "fillet", "rib", "wing", "drumstick",
@@ -762,7 +762,7 @@ public final class BoardBowl {
         if (it == null) return 0;
         try {
             ResourceLocation k = ForgeRegistries.ITEMS.getKey(it);
-            String n = k == null ? "" : k.m_135815_();
+            String n = k == null ? "" : k.getPath();
             if (n.contains("flake")) return 1;
             if (n.contains("puff") || n.contains("rice_crisp") || n.contains("crispy_rice") || n.contains("crisped_rice")
                     || (n.contains("rice") && (n.contains("pop") || n.contains("crisp") || n.contains("krisp") || n.contains("cereal")))) return 2;
@@ -818,7 +818,7 @@ public final class BoardBowl {
             StringBuilder sb = new StringBuilder();
             for (com.pockyl.diegesis.api.client.Floater fp : fl) {
                 try {
-                    String path = fp.sprite().m_135815_();
+                    String path = fp.sprite().getPath();
                     String name = path.substring(path.lastIndexOf('/') + 1);
                     if (!CHUNK_SHAPES.contains(name)) name = "chunk";
                     if (shapeFor(it) != null) name = shapeFor(it);
@@ -848,7 +848,7 @@ public final class BoardBowl {
                 List<String> shapes = new ArrayList<>();
                 for (com.pockyl.diegesis.api.client.Floater fp : fl) {
                     try {
-                        String path = fp.sprite().m_135815_();
+                        String path = fp.sprite().getPath();
                         String name = path.substring(path.lastIndexOf('/') + 1);
                         if (!CHUNK_SHAPES.contains(name)) name = "chunk";
                         if (shapeFor(it) != null) name = shapeFor(it);
@@ -879,7 +879,7 @@ public final class BoardBowl {
     /** A piece's shape for what the food really is (bacon is strips, not coins); null: keep the pot's own shape. */
     private static String shapeFor(Item it) {
         String n = "";
-        try { ResourceLocation k = ForgeRegistries.ITEMS.getKey(it); n = k == null ? "" : k.m_135815_(); } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
+        try { ResourceLocation k = ForgeRegistries.ITEMS.getKey(it); n = k == null ? "" : k.getPath(); } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
         String[][] map = {
             {"fillet", "fish", "salmon", "cod", "tuna", "trout", "bass", "carp", "tilapia", "perch", "herring", "sardine",
                     "mackerel", "pike", "haddock", "halibut", "anchovy", "fillet"},
@@ -1158,7 +1158,7 @@ public final class BoardBowl {
         // Diegesis sends the board's code the drag, not us: watch the mouse ourselves
         boolean down = false;
         try {
-            long win = Minecraft.m_91087_().m_91268_().m_85439_();
+            long win = Minecraft.getInstance().getWindow().getWindow();
             down = org.lwjgl.glfw.GLFW.glfwGetMouseButton(win, 0) == 1;
         } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
         if (show && down && !wasDown && w.isHovered()) grabbing = true;
@@ -1199,7 +1199,7 @@ public final class BoardBowl {
             boolean clicked = dist(new Vector3f(waitX, waitY, waitZ), WAIT) < 1.5F;   // a click without carrying it off
             if (onBoard || clicked) {
                 CompoundTag t = new CompoundTag();
-                t.m_128405_("from", slot); t.m_128379_("one", true);   // (just the one bowl, not part of the stack)
+                t.putInt("from", slot); t.putBoolean("one", true);   // (just the one bowl, not part of the stack)
                 st.sendAction("place", t);
                 placedCooldown = 1.0F;
                 w.setVisible(false); waitShown = false;
@@ -1209,10 +1209,10 @@ public final class BoardBowl {
     }
 
     private static boolean carriedEmpty() {
-        LocalPlayer p = Minecraft.m_91087_().f_91074_;
+        LocalPlayer p = Minecraft.getInstance().player;
         if (p == null) return false;
-        ItemStack c = p.f_36096_.m_142621_();
-        return c == null || c.m_41619_();
+        ItemStack c = p.containerMenu.getCarried();
+        return c == null || c.isEmpty();
     }
 
     private static long stockedAt;
@@ -1232,9 +1232,9 @@ public final class BoardBowl {
 
     /** The first inventory slot with a bowl in it, or -1. */
     private static int bowlSlot() {
-        LocalPlayer p = Minecraft.m_91087_().f_91074_;
+        LocalPlayer p = Minecraft.getInstance().player;
         if (p == null) return -1;
-        var items = p.m_150109_().f_35974_;
+        var items = p.getInventory().items;
         for (int i = 0; i < items.size(); i++) if (isBowl(items.get(i))) return i;
         return -1;
     }
@@ -1276,10 +1276,10 @@ public final class BoardBowl {
     static int rowBottles(StationView st) { return st != null && st == rowStation ? rowBottles() : 0; }
 
     static boolean isGlassBottle(ItemStack s) {
-        if (s == null || s.m_41619_()) return false;
+        if (s == null || s.isEmpty()) return false;
         try {
-            ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.m_41720_());
-            return k != null && "glass_bottle".equals(k.m_135815_());
+            ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.getItem());
+            return k != null && "glass_bottle".equals(k.getPath());
         } catch (Throwable t) { com.handsonextras.HO.oops(t); return false; }
     }
 
@@ -1311,7 +1311,7 @@ public final class BoardBowl {
         if (first != rowNode) { rowNode = first; boolean keep = finishPending; resetRow(st); finishPending = keep; }
         int bottles = 0, firstBottle = -1, liquids = 0; ItemStack liquid = null;
         if (!inBowl) for (int i = 0; i < count; i++) {
-            if (isGlassBottle(layers[i])) { bottles += Math.max(1, layers[i].m_41613_()); if (firstBottle < 0) firstBottle = i; }
+            if (isGlassBottle(layers[i])) { bottles += Math.max(1, layers[i].getCount()); if (firstBottle < 0) firstBottle = i; }
             else if (com.handsonextras.HO.isPoured(layers[i]) || com.handsonextras.Bottles.bucketed(layers[i])) { liquids++; liquid = layers[i]; }
         }
         bottles = Math.min(4, bottles);

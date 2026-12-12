@@ -53,10 +53,10 @@ public final class BowlLook {
 
     private static String modelState(String path) {
         try {
-            ModelManager mm = Minecraft.m_91087_().m_91304_();
+            ModelManager mm = Minecraft.getInstance().getModelManager();
             BakedModel m = mm.getModel(new ResourceLocation("handson_delight", path));
             if (m == null) return "null";
-            return m == mm.m_119409_() ? "MISSING" : "loaded";
+            return m == mm.getMissingModel() ? "MISSING" : "loaded";
         } catch (Throwable t) { com.handsonextras.HO.oops(t);
             return "check failed: " + t;
         }
@@ -91,7 +91,7 @@ public final class BowlLook {
         log("bowl chunk slots=" + n + " chunks(" + from + ")=" + floaters.size() + " using=" + m);
         if (m > 0) {
             ArrayList<Item> out = new ArrayList<>();
-            for (int i = 0; i < m; i++) out.add(dish.m_41720_());
+            for (int i = 0; i < m; i++) out.add(dish.getItem());
             return out;
         }
         try {
@@ -115,7 +115,7 @@ public final class BowlLook {
             }
             int at = (next++) % floaters.size();
             Floater f = floaters.get(at);
-            String path = f.sprite().m_135815_();
+            String path = f.sprite().getPath();
             String name = path.substring(path.lastIndexOf('/') + 1);
             String size = f.size() >= 1.5f ? "l" : f.size() >= 1.0f ? "m" : "s";
             String mp = "diegesis/bowl/chunk_" + name + "_" + size;
@@ -516,17 +516,17 @@ public final class BowlLook {
     public static void why(com.pockyl.diegesis.api.client.StationView st, com.handsonextras.serve.BowlServe s, boolean onScreen, boolean stroking, boolean dipping) {
         if (whys > 60 || !onScreen && lastWhy != null && lastWhy.startsWith("onScreen=false")) return;
         try {
-            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.m_91087_();
+            net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
             String meal = "?", bowl = "?", carried = "?";
-            try { ItemStack m = st.state().getItem(com.pockyl.handson_delight.station.CookingPotStation.MEAL_SLOT); meal = m.m_41619_() ? "-" : String.valueOf(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(m.m_41720_())); } catch (Throwable t) { meal = "err " + t; }
+            try { ItemStack m = st.state().getItem(com.pockyl.handson_delight.station.CookingPotStation.MEAL_SLOT); meal = m.isEmpty() ? "-" : String.valueOf(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(m.getItem())); } catch (Throwable t) { meal = "err " + t; }
             try {
-                Object be = st.level().m_7702_(st.pos());
-                if (be instanceof com.pockyl.handson_delight.station.KitchenPot kp && mc.f_91074_ != null) {
-                    int slot = com.pockyl.handson_delight.station.PotLogic.containerSlot(kp, mc.f_91074_.m_150109_());
-                    bowl = slot < 0 ? "none in inventory" : String.valueOf(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(mc.f_91074_.m_150109_().m_8020_(slot).m_41720_()));
+                Object be = st.level().getBlockEntity(st.pos());
+                if (be instanceof com.pockyl.handson_delight.station.KitchenPot kp && mc.player != null) {
+                    int slot = com.pockyl.handson_delight.station.PotLogic.containerSlot(kp, mc.player.getInventory());
+                    bowl = slot < 0 ? "none in inventory" : String.valueOf(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(mc.player.getInventory().getItem(slot).getItem()));
                 } else bowl = "not a KitchenPot: " + (be == null ? "null" : be.getClass().getSimpleName());
             } catch (Throwable t) { bowl = "err " + t; }
-            try { carried = mc.f_91074_ == null ? "?" : mc.f_91074_.f_36095_.m_142621_().m_41619_() ? "-" : "something"; } catch (Throwable t) { }
+            try { carried = mc.player == null ? "?" : mc.player.inventoryMenu.getCarried().isEmpty() ? "-" : "something"; } catch (Throwable t) { }
             boolean foc = false; try { foc = st.isFocused(); } catch (Throwable t) { }
             String w = "onScreen=" + onScreen + " focused=" + foc + " takesOver=" + s.takesOver() + " meal=" + meal + " bowl=" + bowl
                     + " carried=" + carried + " stirring=" + stroking + " dipping=" + dipping + " busy=" + s.busy();

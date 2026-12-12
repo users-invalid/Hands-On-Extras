@@ -91,7 +91,7 @@ public final class BowlServe {
     private static final boolean ENABLED = !"false".equalsIgnoreCase(System.getProperty("handson_delight.bowl_scoop"));
 
     private static SoundEvent sound(String id) {
-        return SoundEvent.m_262824_(new ResourceLocation(id));
+        return SoundEvent.createVariableRangeEvent(new ResourceLocation(id));
     }
 
     public enum Phase { NONE, ARRIVE, REST, CARRY, RETURN, SCOOP }
@@ -229,12 +229,12 @@ public final class BowlServe {
         surface = scene.surface();
         broth = BowlLook.tap(scene);
 
-        LocalPlayer player = Minecraft.m_91087_().f_91074_;
-        ItemStack bowl = player == null ? ItemStack.f_41583_ : containerFor(st, player);
+        LocalPlayer player = Minecraft.getInstance().player;
+        ItemStack bowl = player == null ? ItemStack.EMPTY : containerFor(st, player);
         ItemStack meal = st.state().getItem(com.pockyl.handson_delight.station.CookingPotStation.MEAL_SLOT);
         boolean carrying = phase == Phase.CARRY;
-        boolean offer = player != null && st.isFocused() && !scene.busy() && !bowl.m_41619_() && !meal.m_41619_()
-                && player.f_36095_.m_142621_().m_41619_() && (carrying || !scene.spoon());
+        boolean offer = player != null && st.isFocused() && !scene.busy() && !bowl.isEmpty() && !meal.isEmpty()
+                && player.inventoryMenu.getCarried().isEmpty() && (carrying || !scene.spoon());
 
         if (phase == Phase.SCOOP) {
             scoop(st, step);
@@ -275,16 +275,16 @@ public final class BowlServe {
         NodeView b = st.node(BOWL).orElse(null);
         NodeView f = st.node(FOOD).orElse(null);
         if (b == null || f == null) return;
-        if (bowlItem != bowl.m_41720_()) {
-            bowlItem = bowl.m_41720_();
+        if (bowlItem != bowl.getItem()) {
+            bowlItem = bowl.getItem();
             b.setVisual(BowlLook.bowl(bowlItem).withAnchor(ITEM_MIDDLE));
         }
-        if (foodItem != meal.m_41720_()) {
-            foodItem = meal.m_41720_();
+        if (foodItem != meal.getItem()) {
+            foodItem = meal.getItem();
             f.setVisual(BowlLook.soup(foodItem).withAnchor(ITEM_MIDDLE));
         }
-        if (bitsFor != meal.m_41720_()) {
-            bitsFor = meal.m_41720_();
+        if (bitsFor != meal.getItem()) {
+            bitsFor = meal.getItem();
             bitItems = BowlLook.itemsOf(st.level(), meal, BIT_COUNT);
             for (int i = 0; i < BIT_COUNT; i++) {
                 int k = i;
@@ -428,7 +428,7 @@ public final class BowlServe {
         roll = MathLite.lerp(k, roll, hovered ? MathLite.sin(clock * 9.0F) * 4.0F : MathLite.sin(clock * 1.7F) * 2.0F);
         pitch = MathLite.lerp(k, pitch, 0.0F);
         fill = 0.0F;
-        if (b != null) b.setTooltip(Component.m_237115_("handson_delight.pot.bowl_take"));
+        if (b != null) b.setTooltip(Component.translatable("handson_delight.pot.bowl_take"));
         show(st, true);
     }
 
@@ -452,7 +452,7 @@ public final class BowlServe {
     private void carry(StationView st, float dt, ItemStack meal) {
         NodeView b = st.node(BOWL).orElse(null);
         NodeView soup = st.node("broth").orElse(null);
-        if (b != null) b.setTooltip(full ? Component.m_237115_("handson_delight.pot.bowl_serve") : Component.m_237119_());
+        if (b != null) b.setTooltip(full ? Component.translatable("handson_delight.pot.bowl_serve") : Component.empty());
         Optional<Vector3f> aim = BowlLook.gripCursor(st, surface);
         boolean wasOver = over;
         over = aim.isPresent() && Math.abs(aim.get().x - 8.0F) < 3.6F && Math.abs(aim.get().z - 8.0F) < 3.6F;
@@ -574,12 +574,12 @@ public final class BowlServe {
         from.set(pos);
         fillFrom = fill;
         sweepRipple = 0.0F;
-        scoopAll = Screen.m_96638_();
+        scoopAll = Screen.hasShiftDown();
         sweepEnd.set(MathLite.clamp(pos.x, 5.5F, 10.5F), surface + DIP_LIFT - 0.2F, MathLite.clamp(pos.z - 1.8F, 5.0F, 11.0F));
         away.set(Bridge.point(st, surface + 6.0F, 0, 1).orElse(new Vector3f(8.0F, surface + 5.0F, -8.0F)));
         CompoundTag tag = new CompoundTag();
-        tag.m_128379_("from_inventory", true);
-        tag.m_128379_("all", scoopAll);
+        tag.putBoolean("from_inventory", true);
+        tag.putBoolean("all", scoopAll);
         st.sendAction("scoop", tag);
         held = false;
         byClick = false;
@@ -652,9 +652,9 @@ public final class BowlServe {
 
     /** The player's bowl for this pot's dish, or nothing. */
     private static ItemStack containerFor(StationView st, LocalPlayer player) {
-        if (!(st.level().m_7702_(st.pos()) instanceof KitchenPot pot)) return ItemStack.f_41583_;
-        int slot = PotLogic.containerSlot(pot, player.m_150109_());
-        return slot < 0 ? ItemStack.f_41583_ : player.m_150109_().m_8020_(slot);
+        if (!(st.level().getBlockEntity(st.pos()) instanceof KitchenPot pot)) return ItemStack.EMPTY;
+        int slot = PotLogic.containerSlot(pot, player.getInventory());
+        return slot < 0 ? ItemStack.EMPTY : player.getInventory().getItem(slot);
     }
 
     @SuppressWarnings("unchecked")

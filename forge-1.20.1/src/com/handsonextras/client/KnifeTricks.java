@@ -60,8 +60,8 @@ public final class KnifeTricks {
 
         boolean r = false;
         try {
-            Minecraft mc = Minecraft.m_91087_();
-            r = mc.f_91080_ != null && Keys.down(Keys.TRICK);
+            Minecraft mc = Minecraft.getInstance();
+            r = mc.screen != null && Keys.down(Keys.TRICK);
         } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
         boolean pressed = r && !rWas;
         rWas = r;
@@ -201,8 +201,8 @@ public final class KnifeTricks {
     private static Field fOver;
     private static void swipe(Object board, StationView s, long now) {
         try {
-            Minecraft mc = Minecraft.m_91087_();
-            long win = mc.m_91268_().m_85439_();
+            Minecraft mc = Minecraft.getInstance();
+            long win = mc.getWindow().getWindow();
             double[] x = new double[1], y = new double[1];
             GLFW.glfwGetCursorPos(win, x, y);
             float dt = lastMoveNs == 0L ? 0.016F : Math.max(0.001F, Math.min(0.1F, (now - lastMoveNs) / 1.0e9F));
@@ -210,7 +210,7 @@ public final class KnifeTricks {
             if (Double.isNaN(lastMX)) { lastMX = x[0]; lastMY = y[0]; return; }
             double mdx = x[0] - lastMX, mdy = y[0] - lastMY, d = Math.hypot(mdx, mdy);
             lastMX = x[0]; lastMY = y[0];
-            int winH = Math.max(1, mc.m_91268_().m_85444_());
+            int winH = Math.max(1, mc.getWindow().getScreenHeight());
             float speed = (float) (d / winH / dt);                     // screen heights a second
             speedAvg += (speed - speedAvg) * Math.min(1.0F, dt * 25.0F);
             // a cut is a real chop: the knife brought DOWN (the way its sharp edge faces), quickly, onto the line.
@@ -421,15 +421,15 @@ public final class KnifeTricks {
     public static void drawHeld(GuiGraphics g, Minecraft mc, float hx, float hy) {
         if (!live()) {
             long nn = System.nanoTime(); float ldt = labelNs == 0L ? 0.016F : Math.min(0.1F, (nn - labelNs) / 1.0e9F); labelNs = nn;
-            drawLabel(g, mc, hx, hy - g.m_280206_() * 0.08F, ldt);
+            drawLabel(g, mc, hx, hy - g.guiHeight() * 0.08F, ldt);
             sharpT = -1.0F;
             return;
         }
         drawSharpen(g, mc);
         ItemStack knife;
-        try { knife = mc.f_91074_.f_36096_.m_142621_(); } catch (Throwable e) { com.handsonextras.HO.oops(e); return; }
-        if (knife == null || knife.m_41619_()) return;
-        float W = g.m_280182_(), H = g.m_280206_();
+        try { knife = mc.player.containerMenu.getCarried(); } catch (Throwable e) { com.handsonextras.HO.oops(e); return; }
+        if (knife == null || knife.isEmpty()) return;
+        float W = g.guiWidth(), H = g.guiHeight();
         { long nn = System.nanoTime(); float ldt = labelNs == 0L ? 0.016F : Math.min(0.1F, (nn - labelNs) / 1.0e9F); labelNs = nn; drawLabel(g, mc, hx, hy - H * 0.16F, ldt); }
         // across your fist (like you'd hold it to cut): turned round from your forearm
         float ux = Float.isNaN(finUX) ? hx - W * 0.92F : finUX, uy = Float.isNaN(finUX) ? hy - H - 30.0F : finUY;
@@ -544,7 +544,7 @@ public final class KnifeTricks {
     private static final float SHARP_IN = 0.35F, SHARP_OUT = 0.35F;
     private static final int STROKES = 5;
     private static final java.util.List<float[]> sparks = new java.util.ArrayList<>();   // x, y, vx, vy, age, life, colour
-    private static ItemStack flint = ItemStack.f_41583_;
+    private static ItemStack flint = ItemStack.EMPTY;
 
     private static float doneT = -1.0F, passT = -1.0F, hintT, nextScrape;
     private static int strokesDone, strokesNeeded = 6, passDir;
@@ -626,7 +626,7 @@ public final class KnifeTricks {
         }
         if (!ready || trick != NONE || now < sharpAgainNs || chopT < chopDur()) return;
         try {
-            ItemStack k = Minecraft.m_91087_().f_91074_.f_36096_.m_142621_();
+            ItemStack k = Minecraft.getInstance().player.containerMenu.getCarried();
             if (com.handsonextras.KnifeWear.wear(k) < com.handsonextras.KnifeWear.DULL) return;
         } catch (Throwable t) { com.handsonextras.HO.oops(t); return; }
         sharpT = 0.0F; doneT = -1.0F; strokesDone = 0; passT = -1.0F; passDir = 0; hintT = 99.0F;
@@ -660,23 +660,23 @@ public final class KnifeTricks {
     /** (drawHeld) the flint in your left hand, and the sparks. */
     private static void drawSharpen(GuiGraphics g, Minecraft mc) {
         float dt = 0.016F;
-        PoseStack ps = g.m_280168_();
+        PoseStack ps = g.pose();
         if (sharpT >= 0.0F) {
-            float H = g.m_280206_();
+            float H = g.guiHeight();
             float[] f = flintAt();
-            if (flint.m_41619_()) {
+            if (flint.isEmpty()) {
                 net.minecraft.world.item.Item fi = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new ResourceLocation("minecraft", "flint"));
                 if (fi != null) flint = new ItemStack(fi);
             }
             try { HandCursor.leftArm(g, mc, f[0] - H * 0.02F, f[1] + H * 0.05F, 0.0F, 1.0F); } catch (Throwable t) { com.handsonextras.HO.oops(t); }
             float sc = H * 0.11F / 16.0F;
-            ps.m_85836_();
-            ps.m_252880_(f[0], f[1], 360.0F);                            // (in your left fist, over the arm)
-            ps.m_252781_(new Quaternionf().rotationZ((float) Math.toRadians(-20.0)));
-            ps.m_85841_(sc, sc, 1.0F);
-            ps.m_252880_(-8.0F, -12.0F, 0.0F);
-            g.m_280480_(flint, 0, 0);
-            ps.m_85849_();
+            ps.pushPose();
+            ps.translate(f[0], f[1], 360.0F);                            // (in your left fist, over the arm)
+            ps.mulPose(new Quaternionf().rotationZ((float) Math.toRadians(-20.0)));
+            ps.scale(sc, sc, 1.0F);
+            ps.translate(-8.0F, -12.0F, 0.0F);
+            g.renderItem(flint, 0, 0);
+            ps.popPose();
             if (sparkBurst) {
                 sparkBurst = false;
                 float[] h = sharpHand();
@@ -690,10 +690,10 @@ public final class KnifeTricks {
         }
         if (sharpT >= SHARP_IN && doneT < 0.0F) {                        // the guide along the edge
             float[] e = edge();
-            float H2 = g.m_280206_();
+            float H2 = g.guiHeight();
             int n = 24;
-            ps.m_85836_();
-            ps.m_252880_(0.0F, 0.0F, 355.0F);
+            ps.pushPose();
+            ps.translate(0.0F, 0.0F, 355.0F);
             for (int i = 0; i <= n; i++) {
                 if (i % 2 == 1) continue;                                // (dashed)
                 float u = i / (float) n;
@@ -702,13 +702,13 @@ public final class KnifeTricks {
                         : u <= passFrom && u >= passFrom - passFrom * passT);
                 int col = lit ? 0xF0FFD27A : flintOn ? 0x90FFFFFF : 0x60FFFFFF;
                 int sz = Math.max(1, Math.round(H2 * 0.006F));
-                g.m_280509_(Math.round(x) - sz, Math.round(y) - sz, Math.round(x) + sz, Math.round(y) + sz, col);
+                g.fill(Math.round(x) - sz, Math.round(y) - sz, Math.round(x) + sz, Math.round(y) + sz, col);
             }
-            ps.m_85849_();
+            ps.popPose();
         }
         if (sparks.isEmpty()) return;
-        ps.m_85836_();
-        ps.m_252880_(0.0F, 0.0F, 640.0F);
+        ps.pushPose();
+        ps.translate(0.0F, 0.0F, 640.0F);
         for (java.util.Iterator<float[]> it = sparks.iterator(); it.hasNext(); ) {
             float[] p = it.next();
             p[4] += dt;
@@ -716,9 +716,9 @@ public final class KnifeTricks {
             p[3] += 500.0F * dt; p[0] += p[2] * dt; p[1] += p[3] * dt;
             float a = 1.0F - p[4] / p[5];
             int x = Math.round(p[0]), y = Math.round(p[1]);
-            g.m_280509_(x, y, x + 2, y + 2, (Math.round(a * 255.0F) << 24) | (Float.floatToRawIntBits(p[6]) & 0xFFFFFF));
+            g.fill(x, y, x + 2, y + 2, (Math.round(a * 255.0F) << 24) | (Float.floatToRawIntBits(p[6]) & 0xFFFFFF));
         }
-        ps.m_85849_();
+        ps.popPose();
     }
 
     // ---------------------------------------------------------------- a dull knife, and chopping in rhythm
@@ -773,7 +773,7 @@ public final class KnifeTricks {
                 sfx("block.wood.hit", 0.16F, 1.25F + 0.10F * Math.min(6, combo));
                 if (combo >= 3) showLabel("x" + combo, 0xFFF2D18A);
             }
-            ItemStack knife = Minecraft.m_91087_().f_91074_.f_36096_.m_142621_();
+            ItemStack knife = Minecraft.getInstance().player.containerMenu.getCarried();
             int need = com.handsonextras.KnifeWear.extraChops(knife);
             Object item = fShown.get(board);
             if (mark != glMark || item != glItem) { glMark = mark; glItem = item; glCount = 0; }
@@ -787,7 +787,7 @@ public final class KnifeTricks {
             glCount = 0; glMark = -1;
             if (need > 0) sfx("block.wood.hit", 0.3F, 0.6F);                       // (even the cut that goes through sounds blunt)
             finishPending = true; finishItem = item; finishNs = now;
-            try { BoardJuice.cut(board, s, item instanceof ItemStack it ? it : ItemStack.f_41583_); } catch (Throwable t) { com.handsonextras.HO.oops(t); }
+            try { BoardJuice.cut(board, s, item instanceof ItemStack it ? it : ItemStack.EMPTY); } catch (Throwable t) { com.handsonextras.HO.oops(t); }
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
         return false;
     }
@@ -821,12 +821,12 @@ public final class KnifeTricks {
         if (labelT > 0.9F || label.isEmpty()) return;
         float a = labelT < 0.6F ? 1.0F : 1.0F - (labelT - 0.6F) / 0.3F;
         int al = Math.max(8, Math.min(255, Math.round(a * 255.0F)));
-        int w = mc.f_91062_.m_92895_(label);
-        PoseStack ps = g.m_280168_();
-        ps.m_85836_();
-        ps.m_252880_(0.0F, -labelT * 14.0F, 650.0F);                               // (drifting up)
-        g.m_280056_(mc.f_91062_, label, Math.round(x - w / 2.0F), Math.round(y), (al << 24) | (labelColor & 0xFFFFFF), true);
-        ps.m_85849_();
+        int w = mc.font.width(label);
+        PoseStack ps = g.pose();
+        ps.pushPose();
+        ps.translate(0.0F, -labelT * 14.0F, 650.0F);                               // (drifting up)
+        g.drawString(mc.font, label, Math.round(x - w / 2.0F), Math.round(y), (al << 24) | (labelColor & 0xFFFFFF), true);
+        ps.popPose();
     }
     private static long labelNs;
 
@@ -840,14 +840,14 @@ public final class KnifeTricks {
         if (len < 2.0F) return;
         float ang = (float) Math.atan2(vy, vx) - (float) Math.atan2(-11.0, 11.0);
         float sc = len / 15.556F;
-        PoseStack ps = g.m_280168_();
-        ps.m_85836_();
-        ps.m_252880_(x0, y0, z);
-        ps.m_252781_(new Quaternionf().rotationZ(ang));
-        ps.m_85841_(sc, sc, 1.0F);
-        ps.m_252880_(-2.5F, -13.5F, 0.0F);
-        g.m_280480_(it, 0, 0);
-        ps.m_85849_();
+        PoseStack ps = g.pose();
+        ps.pushPose();
+        ps.translate(x0, y0, z);
+        ps.mulPose(new Quaternionf().rotationZ(ang));
+        ps.scale(sc, sc, 1.0F);
+        ps.translate(-2.5F, -13.5F, 0.0F);
+        g.renderItem(it, 0, 0);
+        ps.popPose();
     }
 
     private static void start(int k) { trick = k; t = 0.0F; caught = false; sounded = false; fumble = false; fumbleStep = 0; }
@@ -863,8 +863,8 @@ public final class KnifeTricks {
             if (holdingKnife()) return false;
             if (mTool == null) { mTool = board.getClass().getDeclaredMethod("tool", StationView.class); mTool.setAccessible(true); }
             Object t = ((java.util.Optional<?>) mTool.invoke(board, s)).orElse(null);
-            ItemStack carried = Minecraft.m_91087_().f_91074_.f_36096_.m_142621_();
-            boolean bare = carried == null || carried.m_41619_();
+            ItemStack carried = Minecraft.getInstance().player.containerMenu.getCarried();
+            boolean bare = carried == null || carried.isEmpty();
             boolean knifeTool = t instanceof ItemStack ts && com.handsonextras.KnifeWear.isKnife(ts);
             if (!knifeTool) return false;                                      // (other tools: as Hands-On does)
             if (!gateSaid) { gateSaid = true; com.handsonextras.HO.warn("knife gate: no knife in hand, cut stopped"); }
@@ -878,10 +878,10 @@ public final class KnifeTricks {
     static boolean isKnifeHeld() { return holdingKnife(); }
     private static boolean holdingKnife() {
         try {
-            ItemStack c = Minecraft.m_91087_().f_91074_.f_36096_.m_142621_();
-            if (c == null || c.m_41619_()) return false;
-            ResourceLocation k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(c.m_41720_());
-            return k != null && (k.m_135815_().contains("knife") || k.m_135815_().contains("cleaver"));
+            ItemStack c = Minecraft.getInstance().player.containerMenu.getCarried();
+            if (c == null || c.isEmpty()) return false;
+            ResourceLocation k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(c.getItem());
+            return k != null && (k.getPath().contains("knife") || k.getPath().contains("cleaver"));
         } catch (Throwable e) { com.handsonextras.HO.oops(e); return false; }
     }
 
@@ -894,7 +894,7 @@ public final class KnifeTricks {
     private static void sfx(String id, float vol, float pitch) {
         if (st == null) return;
         try {
-            net.minecraft.sounds.SoundEvent e = net.minecraft.sounds.SoundEvent.m_262824_(new ResourceLocation("minecraft", id));
+            net.minecraft.sounds.SoundEvent e = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(new ResourceLocation("minecraft", id));
             st.playSound(e, null, vol, pitch * (0.95F + R.nextFloat() * 0.1F));
         } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
     }

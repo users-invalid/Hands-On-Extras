@@ -20,20 +20,20 @@ public abstract class TooltipOverHandMixin {
             target = "Lnet/minecraft/client/gui/GuiGraphics;m_280557_(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;II)V", remap = false),
             remap = false, require = 0)
     private void hod$tip(GuiGraphics g, Font font, Component c, int x, int y) { com.handsonextras.HO.live("TooltipOverHandMixin.hod$tip");
-        if (!HandCursor.holdTooltip(font, c, null, x, y)) g.m_280557_(font, c, x, y);
+        if (!HandCursor.holdTooltip(font, c, null, x, y)) g.renderTooltip(font, c, x, y);
     }
 
     @Redirect(method = "renderScreen", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/GuiGraphics;m_280245_(Lnet/minecraft/client/gui/Font;Ljava/util/List;II)V", remap = false),
             remap = false, require = 0)
     private void hod$tips(GuiGraphics g, Font font, List<Component> l, int x, int y) { com.handsonextras.HO.live("TooltipOverHandMixin.hod$tips");
-        if (!HandCursor.holdTooltip(font, null, l, x, y)) g.m_280245_(font, l, x, y);
+        if (!HandCursor.holdTooltip(font, null, l, x, y)) g.renderComponentTooltip(font, l, x, y);
     }
 
     @Redirect(method = "renderScreen", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/GuiGraphics;m_280153_(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;II)V", remap = false),
             remap = false, require = 0)
     private void hod$tipItem(GuiGraphics g, Font font, net.minecraft.world.item.ItemStack s, int x, int y) { com.handsonextras.HO.live("TooltipOverHandMixin.hod$tipItem");
-        if (!HandCursor.holdTooltipItem(font, s, x, y)) g.m_280153_(font, s, x, y);
+        if (!HandCursor.holdTooltipItem(font, s, x, y)) g.renderTooltip(font, s, x, y);
     }
 }

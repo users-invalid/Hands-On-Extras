@@ -44,9 +44,9 @@ public final class ChopStore extends SavedData {
     }
 
     private ItemStack[] at(BlockPos pos) {
-        return blocks.computeIfAbsent(pos.m_121878_(), k -> {
+        return blocks.computeIfAbsent(pos.asLong(), k -> {
             ItemStack[] a = new ItemStack[SIZE];
-            java.util.Arrays.fill(a, ItemStack.f_41583_);
+            java.util.Arrays.fill(a, ItemStack.EMPTY);
             return a;
         });
     }
@@ -55,7 +55,7 @@ public final class ChopStore extends SavedData {
     static void bind(StationContext ctx) {
         try {
             Level level = ctx.level();
-            if (level == null || level.f_46443_) return;
+            if (level == null || level.isClientSide) return;
             ChopStore store = of(level);
             BlockPos pos = ctx.pos();
             StationState st = ctx.state();
@@ -68,62 +68,62 @@ public final class ChopStore extends SavedData {
     private SlotStorage slots(BlockPos pos, int from, int count) {
         return new SlotStorage() {
             @Override public int size() { return count; }
-            @Override public ItemStack get(int i) { ItemStack s = at(pos)[from + i]; return s == null ? ItemStack.f_41583_ : s; }
+            @Override public ItemStack get(int i) { ItemStack s = at(pos)[from + i]; return s == null ? ItemStack.EMPTY : s; }
             @Override public void set(int i, ItemStack s) {
-                at(pos)[from + i] = s == null || s.m_41619_() ? ItemStack.f_41583_ : s.m_41777_();
+                at(pos)[from + i] = s == null || s.isEmpty() ? ItemStack.EMPTY : s.copy();
                 ChopShow.show(level, pos, at(pos));                                      // out in the world too
                 tidy(pos);
-                m_77762_();                                                              // setDirty
+                setDirty();                                                              // setDirty
             }
         };
     }
 
     private void tidy(BlockPos pos) {
-        ItemStack[] a = blocks.get(pos.m_121878_());
+        ItemStack[] a = blocks.get(pos.asLong());
         if (a == null) return;
-        for (ItemStack s : a) if (s != null && !s.m_41619_()) return;
-        blocks.remove(pos.m_121878_());
+        for (ItemStack s : a) if (s != null && !s.isEmpty()) return;
+        blocks.remove(pos.asLong());
     }
 
     /** The chopping block was broken: what lay on it drops. */
     static void broken(Level level, BlockPos pos) {
         try {
-            if (level == null || level.f_46443_) return;
+            if (level == null || level.isClientSide) return;
             ChopStore store = of(level);
-            ItemStack[] a = store.blocks.remove(pos.m_121878_());
+            ItemStack[] a = store.blocks.remove(pos.asLong());
             ChopShow.show(level, pos, null);                                             // (nothing shown there now)
             if (a == null) return;
-            for (int i = 0; i < a.length; i++) { ItemStack s = a[i]; if (i >= 5 && i < 17 && s != null && s.m_41783_() != null && s.m_41783_().m_128471_("hoxPic")) continue;   // (the axe in the log is only a picture of yours)
-                if (s != null && !s.m_41619_()) net.minecraft.world.level.block.Block.m_49840_(level, pos, s.m_41777_()); }
-            store.m_77762_();
+            for (int i = 0; i < a.length; i++) { ItemStack s = a[i]; if (i >= 5 && i < 17 && s != null && s.getTag() != null && s.getTag().getBoolean("hoxPic")) continue;   // (the axe in the log is only a picture of yours)
+                if (s != null && !s.isEmpty()) net.minecraft.world.level.block.Block.popResource(level, pos, s.copy()); }
+            store.setDirty();
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
     }
 
     @Override
-    public CompoundTag m_7176_(CompoundTag tag) {                                            // save
+    public CompoundTag save(CompoundTag tag) {                                            // save
         ListTag list = new ListTag();
         for (Map.Entry<Long, ItemStack[]> e : blocks.entrySet()) {
             CompoundTag b = new CompoundTag();
-            b.m_128356_("pos", e.getKey());
+            b.putLong("pos", e.getKey());
             for (int i = 0; i < SIZE; i++) {
                 ItemStack s = e.getValue()[i];
-                if (s != null && !s.m_41619_()) b.m_128365_("s" + i, s.m_41739_(new CompoundTag()));
+                if (s != null && !s.isEmpty()) b.put("s" + i, s.save(new CompoundTag()));
             }
             list.add(b);
         }
-        tag.m_128365_("blocks", list);
+        tag.put("blocks", list);
         return tag;
     }
 
     static ChopStore load(CompoundTag tag) {
         ChopStore store = new ChopStore();
         try {
-            ListTag list = tag.m_128437_("blocks", 10);
+            ListTag list = tag.getList("blocks", 10);
             for (int n = 0; n < list.size(); n++) {
-                CompoundTag b = list.m_128728_(n);
+                CompoundTag b = list.getCompound(n);
                 ItemStack[] a = new ItemStack[SIZE];
-                for (int i = 0; i < SIZE; i++) a[i] = b.m_128441_("s" + i) ? ItemStack.m_41712_(b.m_128469_("s" + i)) : ItemStack.f_41583_;
-                store.blocks.put(b.m_128454_("pos"), a);
+                for (int i = 0; i < SIZE; i++) a[i] = b.contains("s" + i) ? ItemStack.of(b.getCompound("s" + i)) : ItemStack.EMPTY;
+                store.blocks.put(b.getLong("pos"), a);
             }
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
         return store;

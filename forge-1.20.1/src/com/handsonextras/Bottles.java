@@ -24,8 +24,8 @@ public final class Bottles {
     private static final java.util.Map<Item, Boolean> known = new java.util.concurrent.ConcurrentHashMap<>();
 
     public static boolean bottled(ItemStack stack) {
-        if (stack == null || stack.m_41619_()) return false;
-        Item item = stack.m_41720_();
+        if (stack == null || stack.isEmpty()) return false;
+        Item item = stack.getItem();
         if (item == null) return false;
         Boolean b = known.get(item);
         if (b == null) { b = check(stack, item); known.put(item, b); }
@@ -34,8 +34,8 @@ public final class Bottles {
 
     /** A bucket of something to pour (Extra Delight's caramel, chocolate, ...): leaves an empty bucket behind. */
     public static boolean bucketed(ItemStack stack) {
-        if (stack == null || stack.m_41619_()) return false;
-        Item item = stack.m_41720_();
+        if (stack == null || stack.isEmpty()) return false;
+        Item item = stack.getItem();
         Boolean b = knownBucket.get(item);
         if (b == null) {
             b = false;
@@ -45,7 +45,7 @@ public final class Bottles {
                 if (k.startsWith("extradelight:") && k.endsWith("_fluid_bucket")) b = true;
                 else if (!"minecraft:bucket".equals(k)) {
                     ItemStack left = stack.getCraftingRemainingItem();
-                    ResourceLocation lk = left == null || left.m_41619_() ? null : ForgeRegistries.ITEMS.getKey(left.m_41720_());
+                    ResourceLocation lk = left == null || left.isEmpty() ? null : ForgeRegistries.ITEMS.getKey(left.getItem());
                     b = lk != null && "minecraft:bucket".equals(lk.toString());
                 }
             } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
@@ -59,8 +59,8 @@ public final class Bottles {
         try {
             if (item instanceof PotionItem) return true;
             ItemStack left = stack.getCraftingRemainingItem();
-            if (left == null || left.m_41619_()) return false;
-            ResourceLocation key = ForgeRegistries.ITEMS.getKey(left.m_41720_());
+            if (left == null || left.isEmpty()) return false;
+            ResourceLocation key = ForgeRegistries.ITEMS.getKey(left.getItem());
             return key != null && "minecraft:glass_bottle".equals(key.toString());
         } catch (Throwable t) { com.handsonextras.HO.oops(t);
             return false;

@@ -95,7 +95,7 @@ public final class HandCursor {
 
     private static net.minecraft.sounds.SoundEvent sound(String id) {
         try {
-            return net.minecraft.sounds.SoundEvent.m_262824_(new ResourceLocation("minecraft", id));
+            return net.minecraft.sounds.SoundEvent.createVariableRangeEvent(new ResourceLocation("minecraft", id));
         } catch (Throwable t) { com.handsonextras.HO.oops(t);
             return null;
         }
@@ -136,12 +136,12 @@ public final class HandCursor {
     }
     private static void takeOne(StationView st, int slot, LocalPlayer player) {
         try {
-            ItemStack stack = player.m_150109_().f_35974_.get(slot);
-            int n = stack == null ? 0 : stack.m_41613_();
+            ItemStack stack = player.getInventory().items.get(slot);
+            int n = stack == null ? 0 : stack.getCount();
             if (n <= 1) { st.takeFromInventory(slot); return; }
             if (menuStation(st)) {                                     // (a station run through the vanilla menu: plain clicks)
                 int empty = -1;
-                for (int i = 0; i < 36; i++) if (i != slot && player.m_150109_().f_35974_.get(i).m_41619_()) { empty = i; break; }
+                for (int i = 0; i < 36; i++) if (i != slot && player.getInventory().items.get(i).isEmpty()) { empty = i; break; }
                 if (empty < 0) { st.takeFromInventory(slot); return; }
                 menuClick(st, slot, 0); menuClick(st, empty, 1); menuClick(st, slot, 0); menuClick(st, empty, 0);
                 return;
@@ -249,7 +249,7 @@ public final class HandCursor {
         MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, net.minecraftforge.client.event.RenderGuiEvent.Post.class, SpearLook::onGui);   // spearfishing: the hint
         try {                                                     // Hands On Extras: the chopping block's close-up
             com.pockyl.diegesis.api.client.DiegesisClient.registerBehavior(com.handsonextras.station.ChopStation.ID, v -> new ChopBlock.Behavior());
-            MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, TickEvent.ClientTickEvent.class, e -> { if (e.phase == TickEvent.Phase.END) ChopBlock.clientTick(Minecraft.m_91087_()); });   // (once a tick: Forge sends it at the start and the end)
+            MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, TickEvent.ClientTickEvent.class, e -> { if (e.phase == TickEvent.Phase.END) ChopBlock.clientTick(Minecraft.getInstance()); });   // (once a tick: Forge sends it at the start and the end)
         } catch (Throwable t) { com.handsonextras.HO.oops(t); com.handsonextras.HO.warn("[HOD-CHOP] client: " + t); }
     }
 
@@ -316,8 +316,8 @@ public final class HandCursor {
         try {
             if (e.phase != TickEvent.Phase.END) return;                // (once a tick: Forge sends it at the start and the end)
             if (lastStation == null) return;
-            Minecraft mc = Minecraft.m_91087_();
-            if (mc.f_91080_ != null && mc.f_91080_.getClass().getName().equals(FOCUS)) return;
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.screen != null && mc.screen.getClass().getName().equals(FOCUS)) return;
             Pop lp = pop;
             if (lp != null) callOff(lp);                           // walked away mid-pour: it's over
             clearStreams(lastStation);                             // (and no pour left hanging in the air)
@@ -421,7 +421,7 @@ public final class HandCursor {
             StationView st = station();
             if (st == null) return;
             { Pop pp = pop; if (pp != null && !pp.pail && !pp.away && pp.station == st) { e.setCanceled(true); return; } }   // (a bottle being poured: no clicks on the station till it's put away)
-            LocalPlayer player = Minecraft.m_91087_().f_91074_;
+            LocalPlayer player = Minecraft.getInstance().player;
             double x = e.getMouseX(), y = e.getMouseY();
             // the finished dish on the board: picked up and carried (like the soup bowl), not taken straight away
             if (setupFor == st && e.getButton() == 0) { setupClick(st, x, y); e.setCanceled(true); return; }   // (setting up the bag: clicks are for that)
@@ -463,29 +463,29 @@ public final class HandCursor {
                 }
                 int i = slotAt(x, y);
                 if (i >= 0) {
-                    ItemStack held = player == null ? null : player.f_36096_.m_142621_();
-                    boolean putting = held != null && !held.m_41619_();
+                    ItemStack held = player == null ? null : player.containerMenu.getCarried();
+                    boolean putting = held != null && !held.isEmpty();
                     int inv = slots.get(page * PER_PAGE + i);
                     if (com.handsonextras.forge.PackReach.isEntry(inv)) {   // food in a backpack
                         if (putting) st.putAwayCarried();          // (goes back to your inventory)
                         else { com.handsonextras.forge.PackReach.take(inv); lastAsk = 0; }
                     } else if (putting) st.takeFromInventory(inv); // holding food: it goes back into that slot
-                    else if (net.minecraft.client.gui.screens.Screen.m_96638_()) st.takeFromInventory(inv);   // Shift: the whole stack (batch)
+                    else if (net.minecraft.client.gui.screens.Screen.hasShiftDown()) st.takeFromInventory(inv);   // Shift: the whole stack (batch)
                     else takeOne(st, inv, player);                 // empty hand: take just one piece
                     bagSound(st, putting ? S_STUFF : S_TAKE, 0.7F, putting ? 1.1F : 1.2F);
                     e.setCanceled(true);
                     return;
                 }
                 // anywhere else on the open screen: put back what you hold, and never click through to the pot
-                ItemStack held2 = player == null ? null : player.f_36096_.m_142621_();
-                if (held2 != null && !held2.m_41619_()) { st.putAwayCarried(); bagSound(st, S_STUFF, 0.8F, 1.0F); }
+                ItemStack held2 = player == null ? null : player.containerMenu.getCarried();
+                if (held2 != null && !held2.isEmpty()) { st.putAwayCarried(); bagSound(st, S_STUFF, 0.8F, 1.0F); }
                 e.setCanceled(true);
                 return;
             }
             // put food back: left-click the closed bag while something is on the cursor
             if (player != null && hovered(st, "bag")) {
-                ItemStack carried = player.f_36096_.m_142621_();
-                if (carried != null && !carried.m_41619_()) {
+                ItemStack carried = player.containerMenu.getCarried();
+                if (carried != null && !carried.isEmpty()) {
                     st.putAwayCarried();
                     bagSound(st, S_STUFF, 0.8F, 1.0F);
                     wobble = 1.0F;
@@ -543,7 +543,7 @@ public final class HandCursor {
         long t0 = System.nanoTime();
         laps.clear(); lapAt = t0;
         onRender0(e);
-        try { Mastery.drawOver(e.getGuiGraphics(), Minecraft.m_91087_(), e.getScreen()); } catch (Throwable t) { com.handsonextras.HO.oops(t); }   // (the Mastery panel over a station's close-up too)
+        try { Mastery.drawOver(e.getGuiGraphics(), Minecraft.getInstance(), e.getScreen()); } catch (Throwable t) { com.handsonextras.HO.oops(t); }   // (the Mastery panel over a station's close-up too)
         long tEnd = System.nanoTime();
         if (stationSeen != 0L && tEnd - stationSeen < 250_000_000L && !laps.isEmpty()) {   // (at a station: an average every 5 s, for finding lag)
             if (sumStart == 0L) sumStart = tEnd;
@@ -564,8 +564,8 @@ public final class HandCursor {
     }
     private static void onRender0(ScreenEvent.Render.Post e) {
         try {
-            Minecraft mc = Minecraft.m_91087_();
-            long win = mc.m_91268_().m_85439_();
+            Minecraft mc = Minecraft.getInstance();
+            long win = mc.getWindow().getWindow();
             pourStillHere();                                           // left the board (or moved to the pot): its pour ends now
             if (!kitchen(e)) {
                 if (hidden) {
@@ -581,7 +581,7 @@ public final class HandCursor {
 
             GuiGraphics g = e.getGuiGraphics();
             int mx = e.getMouseX(), my = e.getMouseY();
-            guiW = g.m_280182_(); guiH = g.m_280206_(); mouseGX = mx; mouseGY = my;
+            guiW = g.guiWidth(); guiH = g.guiHeight(); mouseGX = mx; mouseGY = my;
             frameNo++;
             StationView st = station();
             try { BoardBowl.notAt(st); } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }   // (a board you've left keeps no bowl in the air)
@@ -622,7 +622,7 @@ public final class HandCursor {
                 // let go: put the real cursor where the hand is, so nothing jumps
                 if (softLock) returning = System.nanoTime();          // (its own mod moved it: the hand eases back to the mouse)
                 else if (!Float.isNaN(handX)) {
-                    double scale = mc.m_91268_().m_85449_();
+                    double scale = mc.getWindow().getGuiScale();
                     putMouse(win, handX * scale, handY * scale);
                 }
                 lockedTo = null;
@@ -643,15 +643,15 @@ public final class HandCursor {
             handY += (ty - handY) * k;
             if (lockedTo != null && !softLock) {
                 // holding the ladle: the real mouse stays right under the hand (the ladle reads how far you move)
-                double scale = mc.m_91268_().m_85449_();
+                double scale = mc.getWindow().getGuiScale();
                 putMouse(win, handX * scale, handY * scale);
             }
             lap("hand");
             if (st != null) com.handsonextras.HO.hookReport();
             if (st != null) LiquidTick.tick(mc);               // (soup and board liquids: their pictures keep moving)
-            boolean atBoard = st != null && mc.f_91080_ != null && mc.f_91080_.getClass().getName().equals(FOCUS) && focusedSafe(st) && isBoard(st);
+            boolean atBoard = st != null && mc.screen != null && mc.screen.getClass().getName().equals(FOCUS) && focusedSafe(st) && isBoard(st);
             if (atBoard) try {                                   // the secret egg (R with an egg over the board)
-                float gw = g.m_280182_(), gh = g.m_280206_();
+                float gw = g.guiWidth(), gh = g.guiHeight();
                 BoardEgg.frame(st, mc, mx, my, gw, gh);
                 BoardKelp.frame(st, mc, mx, my, gw, gh);                // (and the kelp: the same, with kelp)
                 boolean kelpOn = BoardKelp.active();
@@ -659,16 +659,16 @@ public final class HandCursor {
                 float[] eh = kelpOn ? BoardKelp.hand(sx0, sy0, gw, gh) : BoardEgg.active() ? BoardEgg.hand(sx0, sy0, gw, gh) : null;
                 if (eh != null) {
                     handX = eh[0]; handY = eh[1]; grip = eh[2];
-                    double scale = mc.m_91268_().m_85449_();          // your mouse stays put till it's over (no wandering off unseen)
+                    double scale = mc.getWindow().getGuiScale();          // your mouse stays put till it's over (no wandering off unseen)
                     putMouse(win, sx0 * scale, sy0 * scale);
                 }
                 BoardEgg.drawUnder(g, handX, handY, gh);
                 BoardKelp.drawUnder(g, handX, handY, gh);
             } catch (Throwable t) { com.handsonextras.HO.oops(t); } else try { BoardEgg.away(); BoardKelp.away(); } catch (Throwable t) { com.handsonextras.HO.oops(t); }
             lap("liquids/egg/kelp");
-            boolean atStation = st != null && mc.f_91080_ != null && mc.f_91080_.getClass().getName().equals(FOCUS);   // (not "focused": the stove never says so)
-            if (!panSaid && st != null) { panSaid = true; com.handsonextras.HO.debug("[HOD-PAN] hand drawn at a station: focus=" + (mc.f_91080_ == null ? "none" : mc.f_91080_.getClass().getSimpleName()) + " board=" + atBoard + " focused=" + focusedSafe(st)); }
-            { String ps = (st == null ? "no station" : st.getClass().getSimpleName() + "/" + (behavior(st) == null ? "null" : behavior(st).getClass().getSimpleName())) + " screen=" + (mc.f_91080_ == null ? "none" : mc.f_91080_.getClass().getSimpleName()) + " board=" + atBoard;
+            boolean atStation = st != null && mc.screen != null && mc.screen.getClass().getName().equals(FOCUS);   // (not "focused": the stove never says so)
+            if (!panSaid && st != null) { panSaid = true; com.handsonextras.HO.debug("[HOD-PAN] hand drawn at a station: focus=" + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName()) + " board=" + atBoard + " focused=" + focusedSafe(st)); }
+            { String ps = (st == null ? "no station" : st.getClass().getSimpleName() + "/" + (behavior(st) == null ? "null" : behavior(st).getClass().getSimpleName())) + " screen=" + (mc.screen == null ? "none" : mc.screen.getClass().getSimpleName()) + " board=" + atBoard;
               if (!ps.equals(panWhere)) { panWhere = ps; com.handsonextras.HO.debug("[HOD-PAN] now: " + ps); } }
             if (atStation && !atBoard) try { PanSalt.frame(st, behavior(st), g, mc); } catch (Throwable t) { com.handsonextras.HO.oops(t); if (panErr++ < 3) { com.handsonextras.HO.debug("[HOD-PAN] failed: " + t); t.printStackTrace(System.out); } }   // the pan: a pinch of salt on done meat
             else try { PanSalt.away(); } catch (Throwable t) { com.handsonextras.HO.oops(t); }
@@ -679,9 +679,9 @@ public final class HandCursor {
             float chopDY = 0.0F;                                  // (at the board: the knife in your hand, chopping with you)
             float[] knifeSh = null;
             float chopDX = 0.0F;
-            if (atBoard) try { chopDY = KnifeTricks.armDY(g.m_280206_()); chopDX = KnifeTricks.armDX(g.m_280206_()); knifeSh = KnifeTricks.shoulder(handX + chopDX, handY + chopDY, g.m_280182_(), g.m_280206_(), dt); } catch (Throwable t) { com.handsonextras.HO.oops(t); }
+            if (atBoard) try { chopDY = KnifeTricks.armDY(g.guiHeight()); chopDX = KnifeTricks.armDX(g.guiHeight()); knifeSh = KnifeTricks.shoulder(handX + chopDX, handY + chopDY, g.guiWidth(), g.guiHeight(), dt); } catch (Throwable t) { com.handsonextras.HO.oops(t); }
             boolean chopHere = st != null && !atBoard && ChopBlock.isChop(st);
-            if (chopHere) try { chopDY += ChopBlock.armDY(g.m_280206_()); float[] pin = ChopBlock.pin(handX, handY + chopDY, g.m_280206_()); chopDX += pin[0]; chopDY += pin[1]; ChopBlock.draw(g, mc, st, handX + chopDX, handY + chopDY); } catch (Throwable t) { com.handsonextras.HO.oops(t); if (chopErr++ < 3) com.handsonextras.HO.warn("[HOD-CHOP] draw: " + t); }
+            if (chopHere) try { chopDY += ChopBlock.armDY(g.guiHeight()); float[] pin = ChopBlock.pin(handX, handY + chopDY, g.guiHeight()); chopDX += pin[0]; chopDY += pin[1]; ChopBlock.draw(g, mc, st, handX + chopDX, handY + chopDY); } catch (Throwable t) { com.handsonextras.HO.oops(t); if (chopErr++ < 3) com.handsonextras.HO.warn("[HOD-CHOP] draw: " + t); }
             else try { ChopBlock.away(); } catch (Throwable t) { com.handsonextras.HO.oops(t); }
             if (st != null) try { float[] ap = AnvilHammer.frame(g, mc, st, handX, handY); if (ap != null) { chopDX += ap[0]; chopDY += ap[1]; } } catch (Throwable t) { com.handsonextras.HO.oops(t); }   // (the anvil's hammer: your hand on its handle)
             lap("knife/chop block");
@@ -698,7 +698,7 @@ public final class HandCursor {
             else dot(g, Math.round(handX), Math.round(handY));
             lap("cut hint/dot");
             drawHeldTooltip(g);
-            if (atBoard) try { BoardEgg.drawOver(g, g.m_280182_(), g.m_280206_()); BoardKelp.drawOver(g, g.m_280182_(), g.m_280206_()); } catch (Throwable t) { com.handsonextras.HO.oops(t); }
+            if (atBoard) try { BoardEgg.drawOver(g, g.guiWidth(), g.guiHeight()); BoardKelp.drawOver(g, g.guiWidth(), g.guiHeight()); } catch (Throwable t) { com.handsonextras.HO.oops(t); }
             if (atBoard) try { BoardSlice.drawGui(g, mc); } catch (Throwable t) { com.handsonextras.HO.oops(t); }   // (your left hand taking the fillet)
             if (atBoard) try { BoardHint.draw(g, mc, secretBusy()); } catch (Throwable t) { com.handsonextras.HO.oops(t); }   // "Press R ..."
             lap("tooltip/slice/hints");
@@ -736,13 +736,13 @@ public final class HandCursor {
     private static void drawHeldTooltip(GuiGraphics g) {
         if (tipFont == null) return;
         try {
-            PoseStack ps = g.m_280168_();
-            ps.m_85836_();
-            ps.m_252880_(0.0F, 0.0F, 600.0F);          // above the arm
-            if (tipOne != null) g.m_280557_(tipFont, tipOne, tipX, tipY);
-            else if (tipMany != null) g.m_280245_(tipFont, tipMany, tipX, tipY);
-            else if (tipStack != null) g.m_280153_(tipFont, tipStack, tipX, tipY);
-            ps.m_85849_();
+            PoseStack ps = g.pose();
+            ps.pushPose();
+            ps.translate(0.0F, 0.0F, 600.0F);          // above the arm
+            if (tipOne != null) g.renderTooltip(tipFont, tipOne, tipX, tipY);
+            else if (tipMany != null) g.renderComponentTooltip(tipFont, tipMany, tipX, tipY);
+            else if (tipStack != null) g.renderTooltip(tipFont, tipStack, tipX, tipY);
+            ps.popPose();
         } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored);
         } finally { tipFont = null; tipOne = null; tipMany = null; tipStack = null; tipLines = null; }
     }
@@ -764,7 +764,7 @@ public final class HandCursor {
     /** (the bag's list) like cookable, but an item not checked yet waits its turn (a few a frame): null for now.
      *  (Checking everything you carry the moment the bag opened was a 40 ms hitch.) */
     private static Boolean cookableSoon(StationView st, ItemStack s) {
-        if (st == cookableFor && !cookableKnown.containsKey(s.m_41720_())) {
+        if (st == cookableFor && !cookableKnown.containsKey(s.getItem())) {
             if (frameNo != newFrame) { newFrame = frameNo; newBudget = 8; }
             if (newBudget <= 0) { cookPending = true; return null; }
             newBudget--;
@@ -775,13 +775,13 @@ public final class HandCursor {
         if (st != cookableFor) { cookableKnown.clear(); cookableWhen.clear(); cookableFor = st; stationUsable = null; stationUsableTried = false; }
         long nowC = System.nanoTime();                          // what a station takes changes (a bowl once the soup's done): rechecked, a few a frame
         if (frameNo != cookFrame) { cookFrame = frameNo; cookBudget = 3; }
-        net.minecraft.world.item.Item itC = s.m_41720_();
+        net.minecraft.world.item.Item itC = s.getItem();
         Long when = cookableWhen.get(itC);
         if (when != null && nowC - when > 1_500_000_000L && cookBudget > 0) {   // (stale: checked again, but never everything at once: that was the lag)
             cookBudget--;
             cookableKnown.put(itC, cookableNow(st, s)); cookableWhen.put(itC, nowC);
         }
-        net.minecraft.world.item.Item item = s.m_41720_();
+        net.minecraft.world.item.Item item = s.getItem();
         Boolean known = cookableKnown.get(item);
         if (known == null) { known = cookableNow(st, s); cookableKnown.put(item, known); cookableWhen.put(item, nowC); }
         return known;
@@ -1034,32 +1034,32 @@ public final class HandCursor {
     }
     private static void drawSetup(GuiGraphics g, Minecraft mc) {
         try {
-            {   Font fw = mc.f_91062_;
-                String k2; try { k2 = Keys.BAGSET.m_90863_().getString(); } catch (Throwable ex) { k2 = "B"; }
+            {   Font fw = mc.font;
+                String k2; try { k2 = Keys.BAGSET.getTranslatedKeyMessage().getString(); } catch (Throwable ex) { k2 = "B"; }
                 int w = 0;
                 for (String l : new String[]{"Set up your bag for this station", "Drag the bag to where you want it.", "Use - and + to change its size.", "Done saves it. Press " + k2 + " to reset it."})
-                    w = Math.max(w, fw.m_92895_(l));
+                    w = Math.max(w, fw.width(l));
                 SW = Math.max(290, w + 16); }
             int[] p = setupBox(guiW);
             int x = p[0], y = p[1];
-            g.m_280509_(x, y, x + SW, y + SH, 0xE0201A14);
-            g.m_280509_(x, y, x + SW, y + 1, 0xFFC8A060); g.m_280509_(x, y + SH - 1, x + SW, y + SH, 0xFFC8A060);
-            g.m_280509_(x, y, x + 1, y + SH, 0xFFC8A060); g.m_280509_(x + SW - 1, y, x + SW, y + SH, 0xFFC8A060);
-            Font font = mc.f_91062_;
-            g.m_280056_(font, "Set up your bag for this station", x + 8, y + 6, 0xFFFFE0A0, false);
-            String k; try { k = Keys.BAGSET.m_90863_().getString(); } catch (Throwable ex) { k = "B"; }
-                        g.m_280056_(font, "Drag the bag to where you want it.", x + 8, y + 19, 0xFFE0E0E0, false);
-                        g.m_280056_(font, "Use - and + to change its size.", x + 8, y + 31, 0xFFE0E0E0, false);
-                        g.m_280056_(font, "Done saves it. Press " + k + " to reset it.", x + 8, y + 43, 0xFFFFC060, false);
-            g.m_280056_(font, "Size: " + Math.round(setupScale * 100) + "%", x + 156, y + SH - 18, 0xFFFFE0A0, false);
+            g.fill(x, y, x + SW, y + SH, 0xE0201A14);
+            g.fill(x, y, x + SW, y + 1, 0xFFC8A060); g.fill(x, y + SH - 1, x + SW, y + SH, 0xFFC8A060);
+            g.fill(x, y, x + 1, y + SH, 0xFFC8A060); g.fill(x + SW - 1, y, x + SW, y + SH, 0xFFC8A060);
+            Font font = mc.font;
+            g.drawString(font, "Set up your bag for this station", x + 8, y + 6, 0xFFFFE0A0, false);
+            String k; try { k = Keys.BAGSET.getTranslatedKeyMessage().getString(); } catch (Throwable ex) { k = "B"; }
+                        g.drawString(font, "Drag the bag to where you want it.", x + 8, y + 19, 0xFFE0E0E0, false);
+                        g.drawString(font, "Use - and + to change its size.", x + 8, y + 31, 0xFFE0E0E0, false);
+                        g.drawString(font, "Done saves it. Press " + k + " to reset it.", x + 8, y + 43, 0xFFFFC060, false);
+            g.drawString(font, "Size: " + Math.round(setupScale * 100) + "%", x + 156, y + SH - 18, 0xFFFFE0A0, false);
             int ry = y + SH - 22;
             String[] lab = {"-", "+", bagOpen ? "Close bag" : "Open bag", "Done"};
             int[][] bx = {{x + 8, x + 38}, {x + 44, x + 74}, {x + 80, x + 150}, {x + SW - 70, x + SW - 8}};
             for (int i = 0; i < 4; i++) {
-                g.m_280509_(bx[i][0], ry, bx[i][1], ry + 16, 0xFF5A4630);
-                g.m_280509_(bx[i][0] + 1, ry + 1, bx[i][1] - 1, ry + 15, 0xFF8A6C48);
-                int w = font.m_92895_(lab[i]);
-                g.m_280056_(font, lab[i], (bx[i][0] + bx[i][1]) / 2 - w / 2, ry + 4, 0xFFFFFFFF, false);
+                g.fill(bx[i][0], ry, bx[i][1], ry + 16, 0xFF5A4630);
+                g.fill(bx[i][0] + 1, ry + 1, bx[i][1] - 1, ry + 15, 0xFF8A6C48);
+                int w = font.width(lab[i]);
+                g.drawString(font, lab[i], (bx[i][0] + bx[i][1]) / 2 - w / 2, ry + 4, 0xFFFFFFFF, false);
             }
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
     }
@@ -1086,8 +1086,8 @@ public final class HandCursor {
     private static boolean cookableNow(StationView st, ItemStack s) {
         if (vanilla(st)) return true;
         try {
-            net.minecraft.resources.ResourceLocation id = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.m_41720_());
-            String p = id == null ? "" : id.m_135815_();
+            net.minecraft.resources.ResourceLocation id = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.getItem());
+            String p = id == null ? "" : id.getPath();
             if ((p.contains("knife") || p.contains("cleaver")) && !com.handsonextras.KnifeWear.isKnife(s)) return false;   // (knife blocks, racks...: only Farmer's Delight's knives)
         } catch (Throwable ignored) { }
         try {
@@ -1129,13 +1129,13 @@ public final class HandCursor {
 
     /** The real click point: a small dot at the fingertip, always on top. */
     private static void dot(GuiGraphics g, int x, int y) {
-        PoseStack ps = g.m_280168_();
-        ps.m_85836_();
-        ps.m_252880_(0.0F, 0.0F, 800.0F);
-        g.m_280509_(x - 2, y - 1, x + 3, y + 2, 0xCC1A1A1A);
-        g.m_280509_(x - 1, y - 2, x + 2, y + 3, 0xCC1A1A1A);
-        g.m_280509_(x - 1, y - 1, x + 2, y + 2, 0xFFFFFFFF);
-        ps.m_85849_();
+        PoseStack ps = g.pose();
+        ps.pushPose();
+        ps.translate(0.0F, 0.0F, 800.0F);
+        g.fill(x - 2, y - 1, x + 3, y + 2, 0xCC1A1A1A);
+        g.fill(x - 1, y - 2, x + 2, y + 3, 0xCC1A1A1A);
+        g.fill(x - 1, y - 1, x + 2, y + 2, 0xFFFFFFFF);
+        ps.popPose();
     }
 
     /** Replaces StationView.cursorOn(...) in PotBehavior.moveSpoon(): the ladle follows how far the mouse MOVES
@@ -1175,7 +1175,7 @@ public final class HandCursor {
             lastSpoon = now;
             if (m != null && Math.abs(m[0] - lastRawX) < 0.75 && Math.abs(m[1] - lastRawY) < 0.75) { m[0] = lastRawX; m[1] = lastRawY; }   // less than a pixel: not a move
             if (m != null && (m[0] != lastRawX || m[1] != lastRawY) && guiW > 0 && guiH > 0) {
-                double sc = Minecraft.m_91087_().m_91268_().m_85449_();
+                double sc = Minecraft.getInstance().getWindow().getGuiScale();
                 float fx0 = (float) (lastRawX / sc / guiW), fy0 = (float) (lastRawY / sc / guiH);
                 float fx1 = (float) (m[0] / sc / guiW), fy1 = (float) (m[1] / sc / guiH);
                 Optional<Vector3f> p0 = st.screenOn(fx0, fy0, y), p1 = st.screenOn(fx1, fy1, y);
@@ -1210,7 +1210,7 @@ public final class HandCursor {
 
     private static Object mouseHandler() throws Exception {
         if (fMouse == null) fMouse = field(Minecraft.class, "f_91067_", "mouseHandler", null);
-        return fMouse.get(Minecraft.m_91087_());
+        return fMouse.get(Minecraft.getInstance());
     }
 
     private static java.lang.reflect.Field field(Class<?> c, String srg, String name, Class<?> type) throws Exception {
@@ -1223,7 +1223,7 @@ public final class HandCursor {
     /** The real mouse position in window pixels, straight from GLFW (always current, even right after a warp). */
     private static double[] rawMouse() {
         try {
-            long win = Minecraft.m_91087_().m_91268_().m_85439_();
+            long win = Minecraft.getInstance().getWindow().getWindow();
             double[] x = new double[1], y = new double[1];
             GLFW.glfwGetCursorPos(win, x, y);
             return new double[]{x[0], y[0]};
@@ -1377,7 +1377,7 @@ public final class HandCursor {
             }
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
         Vector3f p = n.sceneMatrix().transformPosition(local);
-        return toScreen(st, "grip:" + id, p.x, p.y, p.z, g.m_280182_(), g.m_280206_());
+        return toScreen(st, "grip:" + id, p.x, p.y, p.z, g.guiWidth(), g.guiHeight());
     }
 
     private static float[] heldPoint(StationView st, String id, GuiGraphics g) {
@@ -1385,7 +1385,7 @@ public final class HandCursor {
         if (n == null) return null;
         Matrix4fc m = n.sceneMatrix();
         Vector3f p = "ladle".equals(id) ? m.transformPosition(new Vector3f(4.6F, 14.0F, 0.0F)) : m.transformPosition(new Vector3f(0.0F, 0.0F, 0.0F));
-        float[] s = toScreen(st, id, p.x, p.y, p.z, g.m_280182_(), g.m_280206_());
+        float[] s = toScreen(st, id, p.x, p.y, p.z, g.guiWidth(), g.guiHeight());
         if (!loggedLock) {
             loggedLock = true;
             com.handsonextras.HO.debug("[HOD-HAND] holding " + id + " at scene " + p.x + "," + p.y + "," + p.z + " -> screen " + (s == null ? "none" : s[0] + "," + s[1]));
@@ -1458,12 +1458,12 @@ public final class HandCursor {
     private static void arm(GuiGraphics g, Minecraft mc, float mx, float my, boolean left, float grip) {
         if (left && pop != null && !corkArm) return;                      // (a bottle or bucket out: no other left arm (the sandwich's bread...); only the cork's)
         if (left && !sandwichLeft) leftOtherAt = System.nanoTime();   // (your left arm busy with something else: the sandwich's waiting slice steps aside)
-        LocalPlayer player = mc.f_91074_;
+        LocalPlayer player = mc.player;
         if (player == null) return;
-        EntityRenderer<?> r = mc.m_91290_().m_114382_(player);
+        EntityRenderer<?> r = mc.getEntityRenderDispatcher().getRenderer(player);
         if (!(r instanceof PlayerRenderer pr)) return;
 
-        float sw = g.m_280182_(), sh = g.m_280206_();
+        float sw = g.guiWidth(), sh = g.guiHeight();
         boolean full = com.handsonextras.Config.fullArms();             // (full arms: a long, slimmer arm reaching in from the bottom corner, stretching to wherever your hand goes)
         float fullW0 = Math.max(36.0F, sh * 0.17F);                     // (as thick as your normal arm)
         float ax = full ? (left ? sw * 0.13F : sw * 0.87F) : (left ? sw * 0.08F : sw * 0.92F), ay = full ? sh + fullW0 * 0.9F : sh + 30.0F;
@@ -1497,38 +1497,38 @@ public final class HandCursor {
             l = length / 12.0F * 16.0F;
         }
 
-        PoseStack ps = g.m_280168_();
+        PoseStack ps = g.pose();
         for (int seg = segs - 1; seg >= 0; seg--) {                 // (the part of the arm nearest the hand last: it covers the joint)
         float offS = segStep * seg;
         float lS = l;
-        ps.m_85836_();
-        ps.m_252880_(mx + segUx * offS, my + segUy * offS, Float.isNaN(armZ) ? 400.0F : armZ);
-        ps.m_252781_(new Quaternionf().rotationZ(theta));
+        ps.pushPose();
+        ps.translate(mx + segUx * offS, my + segUy * offS, Float.isNaN(armZ) ? 400.0F : armZ);
+        ps.mulPose(new Quaternionf().rotationZ(theta));
         if (!Float.isNaN(armZ) && armZSlope != 0.0F) {
             // the arm comes toward you along its length (nearer = higher on the screen's depth): a shear, z += slope * y
-            ps.m_252931_(new org.joml.Matrix4f(1, 0, 0, 0, 0, 1, armZSlope, 0, 0, 0, 1, 0, 0, 0, 0, 1));
+            ps.mulPose(new org.joml.Matrix4f(1, 0, 0, 0, 0, 1, armZSlope, 0, 0, 0, 1, 0, 0, 0, 0, 1));
         }
-        ps.m_252781_(new Quaternionf().rotateY((left ? -1.0F : 1.0F) * (grip * 0.6F + (full ? 0.6F : 0.0F)) + (left ? 0.0F : armRoll)));
-        ps.m_85841_(w, lS, -w);   // (depth mirrored: the screen's own y-flip turned the arm inside out, so its far, unlit inside showed through and it looked dark)
-        ps.m_252781_(new Quaternionf().rotationZ((float) Math.PI));
-        boolean slim = "slim".equals(player.m_108564_());
+        ps.mulPose(new Quaternionf().rotateY((left ? -1.0F : 1.0F) * (grip * 0.6F + (full ? 0.6F : 0.0F)) + (left ? 0.0F : armRoll)));
+        ps.scale(w, lS, -w);   // (depth mirrored: the screen's own y-flip turned the arm inside out, so its far, unlit inside showed through and it looked dark)
+        ps.mulPose(new Quaternionf().rotationZ((float) Math.PI));
+        boolean slim = "slim".equals(player.getSkin());
         // the middle of the fingertip edge; Minecraft tilts the arm 0.1 rad (idle sway) around its shoulder pivot (-5, 2)
         // (the left arm is the mirror image: pivot (5, 2), swayed the other way)
         float side = left ? -1.0F : 1.0F;
         float cx = (slim ? -0.5F : -1.0F) * side, cy = 10.0F, c = (float) Math.cos(0.1 * side), s = (float) Math.sin(0.1 * side);
         float hx = -(-5.0F * side + cx * c - cy * s), hy = 2.0F + cx * s + cy * c;
-        ps.m_252880_(hx / 16.0F, -hy / 16.0F, 0.0F);
-        if (full) { Lighting.m_84931_(); if (left) mirrorLightsOld(); } else Lighting.m_84930_();   // (as it was: the left arm lit as the right arm's mirror image)
+        ps.translate(hx / 16.0F, -hy / 16.0F, 0.0F);
+        if (full) { Lighting.setupFor3DItems(); if (left) mirrorLightsOld(); } else Lighting.setupForFlatItems();   // (as it was: the left arm lit as the right arm's mirror image)
         // (the game's own item lights, the same on 1.20.1 and 1.21.1; the arm's stretch is now done the 1.20.1 way on both, which was the real difference)
-        if (seg == 0 && !left && AnvilHammer.held()) AnvilHammer.inHand(ps, g.m_280091_(), slim);   // the hammer, in your own hand
-        g.m_280262_();
+        if (seg == 0 && !left && AnvilHammer.held()) AnvilHammer.inHand(ps, g.bufferSource(), slim);   // the hammer, in your own hand
+        g.flush();
         if (!full) ArmStretch.off();
-        if (left) pr.m_117813_(ps, Shade.wrap(g.m_280091_()), 0xF000F0, player);   // (shaded our own way: by how each face of the arm faces you)
-        else pr.m_117770_(ps, Shade.wrap(g.m_280091_()), 0xF000F0, player);
-        g.m_280262_();
+        if (left) pr.renderLeftHand(ps, Shade.wrap(g.bufferSource()), 0xF000F0, player);   // (shaded our own way: by how each face of the arm faces you)
+        else pr.renderRightHand(ps, Shade.wrap(g.bufferSource()), 0xF000F0, player);
+        g.flush();
         ArmStretch.off();
-        Lighting.m_84931_();
-        ps.m_85849_();
+        Lighting.setupFor3DItems();
+        ps.popPose();
         }
     }
 
@@ -1577,7 +1577,7 @@ public final class HandCursor {
                             && Math.abs(cur[1].x + 0.2F) < 1e-4F && Math.abs(cur[1].z + 0.6F) < 1e-4F) { found = m; break; }
                 } catch (Throwable ignored) { }
             }
-            Lighting.m_84931_();   // (the game's own lights back)
+            Lighting.setupFor3DItems();   // (the game's own lights back)
             com.handsonextras.HO.warn("[HOD-ARM] light setter: " + (found == null ? "none" : found.getName()));
             return found;
         } catch (Throwable t) { com.handsonextras.HO.oops(t); return null; }
@@ -1626,7 +1626,7 @@ public final class HandCursor {
     private static void bag(GuiGraphics g, Minecraft mc, StationView st, float dt, int mx, int my) {
         NodeView bag = node(st, "bag");
         if (bag == null) return;
-        LocalPlayer player = mc.f_91074_;
+        LocalPlayer player = mc.player;
         if (player == null) return;
         if (preparedFor != st) { hideNodes(st, false); preparedFor = st; bagVisible = false; bagLook = -1; bagFit = 1.0F; bagShownScale = 0.0F; }
         if (!bagVisible) { bag.setVisible(true); bag.setEnabled(true); bag.setOnTop(true); bagVisible = true; }   // (drawn over the world: never into a wall)
@@ -1634,7 +1634,7 @@ public final class HandCursor {
         if (bagHov != bagOutlined || outlineFor != bag) { bag.setOutlined(bagHov); bagOutlined = bagHov; outlineFor = bag; }
         frame++;
 
-        Inventory inv = player.m_150109_();
+        Inventory inv = player.getInventory();
         if (openT < 0.05F) slots.clear();                 // closed: start fresh next time
         if (openT < 0.05F) lastAsk = 0;                   // ask about backpacks as soon as it opens
         if (openT >= 0.05F && (slots.isEmpty() || frame % 6 == 0 || cookPending)) { cookPending = false; refreshSlots(st, inv); }
@@ -1650,9 +1650,9 @@ public final class HandCursor {
 
     /** The food an entry shows. */
     private static ItemStack entryStack(Inventory inv, int e) {
-        if (!com.handsonextras.forge.PackReach.isEntry(e)) return inv.f_35974_.get(e);
+        if (!com.handsonextras.forge.PackReach.isEntry(e)) return inv.items.get(e);
         ItemStack s = com.handsonextras.forge.PackReach.FOUND.get(e);
-        return s == null ? ItemStack.f_41583_ : s;
+        return s == null ? ItemStack.EMPTY : s;
     }
 
     private static void refreshSlots(StationView st, Inventory inv) {
@@ -1662,30 +1662,30 @@ public final class HandCursor {
         slots.removeIf(i -> {
             if (com.handsonextras.forge.PackReach.isEntry(i)) {   // gone from the backpack: drop it
                 ItemStack s = packs.get(i);
-                if (s == null || s.m_41619_()) return true;
+                if (s == null || s.isEmpty()) return true;
                 Boolean ok = cookableSoon(st, s); return ok != null && !ok;
             }
-            ItemStack s = inv.f_35974_.get(i);           // keep empty slots (you can put food back), drop non-food
-            if (s == null || s.m_41619_()) return false;
+            ItemStack s = inv.items.get(i);           // keep empty slots (you can put food back), drop non-food
+            if (s == null || s.isEmpty()) return false;
             Boolean ok = cookableSoon(st, s); return ok != null && !ok;
         });
         java.util.Set<Integer> have = new java.util.HashSet<>(slots);   // (a quick "is it there": this was a search of the whole list per item)
-        for (int i = 0; i < inv.f_35974_.size(); i++) {
-            ItemStack s = inv.f_35974_.get(i);
-            if (s != null && !s.m_41619_() && Boolean.TRUE.equals(cookableSoon(st, s)) && have.add(i)) slots.add(i);
+        for (int i = 0; i < inv.items.size(); i++) {
+            ItemStack s = inv.items.get(i);
+            if (s != null && !s.isEmpty() && Boolean.TRUE.equals(cookableSoon(st, s)) && have.add(i)) slots.add(i);
         }
         List<Integer> fromPacks = new ArrayList<>(packs.keySet());
         java.util.Collections.sort(fromPacks);
         for (int e : fromPacks) {
             ItemStack s = packs.get(e);
-            if (s != null && !s.m_41619_() && Boolean.TRUE.equals(cookableSoon(st, s)) && have.add(e)) slots.add(e);
+            if (s != null && !s.isEmpty() && Boolean.TRUE.equals(cookableSoon(st, s)) && have.add(e)) slots.add(e);
         }
     }
 
     private static void bagBody(GuiGraphics g, Minecraft mc, StationView st, NodeView bag, Inventory inv, int mx, int my, float dt, int pages) {
 
         // where the bag is on screen; the food screen sits just left of it
-        float gw = g.m_280182_(), gh = g.m_280206_();
+        float gw = g.guiWidth(), gh = g.guiHeight();
         {   // (every frame: the camera may still be flying in even once the station is "focused", and the bag must keep its size the whole way)
             boolean camOk = camFrom(st);                       // where this station's camera is, worked out fresh this frame
             float[] pin = (setupFor == st || savedBag(st) != null) ? null : brewPin(st, bag);   // (a set-up bag is where you put it: the screen goes on its real mouth)                    // (the brewing stand turns its scene to you: its bag is held at one place on the screen)
@@ -1791,25 +1791,25 @@ public final class HandCursor {
 
     /** The six-slot food screen, grown out of the bag's mouth. */
     private static void panel(GuiGraphics g, Minecraft mc, Inventory inv, int mx, int my) {
-        Font font = mc.f_91062_;
+        Font font = mc.font;
         float t = Math.min(1.0F, openT);
         float back = 1.0F + 2.4F * (float) Math.pow(t - 1.0F, 3) + 1.4F * (float) Math.pow(t - 1.0F, 2);
         float sc = Math.max(0.0F, Math.min(1.06F, back));
         int x0 = Math.round(panelX), y0 = Math.round(panelY);
 
-        PoseStack ps = g.m_280168_();
-        ps.m_85836_();
-        ps.m_252880_(0.0F, 0.0F, 300.0F);
-        ps.m_252880_(panelX, panelY, 0.0F);                                // (sized to the screen: PS)
-        ps.m_85841_(PS, PS, 1.0F);
-        ps.m_252880_(-panelX, -panelY, 0.0F);
+        PoseStack ps = g.pose();
+        ps.pushPose();
+        ps.translate(0.0F, 0.0F, 300.0F);
+        ps.translate(panelX, panelY, 0.0F);                                // (sized to the screen: PS)
+        ps.scale(PS, PS, 1.0F);
+        ps.translate(-panelX, -panelY, 0.0F);
         float ox = panelX + PW / 2.0F, oy = panelY + PH / 2.0F;           // the sack opens out of the bag's mouth
-        ps.m_252880_(ox, oy, 0.0F);
-        ps.m_85841_(sc, sc, 1.0F);
-        ps.m_252880_(-ox, -oy, 0.0F);
+        ps.translate(ox, oy, 0.0F);
+        ps.scale(sc, sc, 1.0F);
+        ps.translate(-ox, -oy, 0.0F);
 
         // the open sack from above, with a round sheet of paper lying inside
-        g.m_280398_(BAG_TEX, x0, y0, 0, 0.0F, 0.0F, PW, PH, PW, PH);
+        g.blit(BAG_TEX, x0, y0, 0, 0.0F, 0.0F, PW, PH, PW, PH);
 
         int pcx = x0 + PCX, pcy = y0 + PCY;
         int hover = slotAt(mx, my);
@@ -1827,27 +1827,27 @@ public final class HandCursor {
             if (pop <= 0.0F) continue;
             float bounce = pop < 1.0F ? 1.0F + (float) Math.sin(pop * Math.PI) * 0.25F : 1.0F;
             ItemStack stack = entryStack(inv, slots.get(at));
-            if (stack != null && stack.m_41613_() > 64) {        // backpacks can hold more: show at most 64
-                stack = stack.m_41777_();
-                stack.m_41764_(64);
+            if (stack != null && stack.getCount() > 64) {        // backpacks can hold more: show at most 64
+                stack = stack.copy();
+                stack.setCount(64);
             }
-            if (stack == null || stack.m_41619_()) continue;
-            g.m_280509_(sx - 5, sy + 6, sx + 6, sy + 8, 0x30000000);       // its shadow on the paper
-            ps.m_85836_();
-            ps.m_252880_(sx, sy - (over ? 1.5F : 0.0F), 0.0F);
-            ps.m_85841_(pop * bounce, pop * bounce, 1.0F);
-            ps.m_252880_(-8.0F, -8.0F, 0.0F);
-            g.m_280480_(stack, 0, 0);
-            g.m_280370_(font, stack, 0, 0);
-            ps.m_85849_();
+            if (stack == null || stack.isEmpty()) continue;
+            g.fill(sx - 5, sy + 6, sx + 6, sy + 8, 0x30000000);       // its shadow on the paper
+            ps.pushPose();
+            ps.translate(sx, sy - (over ? 1.5F : 0.0F), 0.0F);
+            ps.scale(pop * bounce, pop * bounce, 1.0F);
+            ps.translate(-8.0F, -8.0F, 0.0F);
+            g.renderItem(stack, 0, 0);
+            g.renderItemDecorations(font, stack, 0, 0);
+            ps.popPose();
             if (over) tip = stack;
         }
         int pages = pages();
         if (slots.isEmpty()) {
-            g.m_280614_(font, Component.m_237113_("Empty"), pcx - 14, pcy - 4, 0xFF8A6A40, false);
+            g.drawString(font, Component.literal("Empty"), pcx - 14, pcy - 4, 0xFF8A6A40, false);
         } else {
             String label = (page + 1) + "/" + pages;
-            g.m_280614_(font, Component.m_237113_(label), pcx - font.m_92895_(label) / 2, pcy - 4, 0xFF6A4A26, false);
+            g.drawString(font, Component.literal(label), pcx - font.width(label) / 2, pcy - 4, 0xFF6A4A26, false);
         }
         // page arrows sit on the sack's rim, left and right
         int arrow = arrowAt(mx, my);
@@ -1858,13 +1858,13 @@ public final class HandCursor {
         drawArrow(g, pcx + ARROW_OUT - 3, ay + 1, 1, 0xC0201208);
         drawArrow(g, pcx - ARROW_OUT - 5, ay, -1, left);
         drawArrow(g, pcx + ARROW_OUT - 4, ay, 1, right);
-        ps.m_85849_();
+        ps.popPose();
 
         if (tip != null && openT > 0.9F) {
-            ps.m_85836_();
-            ps.m_252880_(0.0F, 0.0F, 400.0F);
-            g.m_280153_(font, tip, mx, my);
-            ps.m_85849_();
+            ps.pushPose();
+            ps.translate(0.0F, 0.0F, 400.0F);
+            g.renderTooltip(font, tip, mx, my);
+            ps.popPose();
         }
     }
 
@@ -1886,9 +1886,9 @@ public final class HandCursor {
         for (int dy = -r; dy <= r; dy++) {
             int w = (int) Math.round(Math.sqrt(Math.max(0, r * r - dy * dy)));
             int wi = (int) Math.round(Math.sqrt(Math.max(0, (r - 1) * (r - 1) - dy * dy)));
-            if (Math.abs(dy) >= r - 1) { g.m_280509_(cx - w, cy + dy, cx + w + 1, cy + dy + 1, col); continue; }
-            g.m_280509_(cx - w, cy + dy, cx - wi + 1, cy + dy + 1, col);
-            g.m_280509_(cx + wi, cy + dy, cx + w + 1, cy + dy + 1, col);
+            if (Math.abs(dy) >= r - 1) { g.fill(cx - w, cy + dy, cx + w + 1, cy + dy + 1, col); continue; }
+            g.fill(cx - w, cy + dy, cx - wi + 1, cy + dy + 1, col);
+            g.fill(cx + wi, cy + dy, cx + w + 1, cy + dy + 1, col);
         }
     }
 
@@ -1897,7 +1897,7 @@ public final class HandCursor {
         for (int dy = -ry; dy <= ry; dy++) {
             double f = 1.0 - (dy * dy) / (double) (ry * ry);
             int w = (int) Math.round(rx * Math.sqrt(Math.max(0.0, f)));
-            if (w > 0) g.m_280509_(cx - w, cy + dy, cx + w, cy + dy + 1, col);
+            if (w > 0) g.fill(cx - w, cy + dy, cx + w, cy + dy + 1, col);
         }
     }
 
@@ -1906,10 +1906,10 @@ public final class HandCursor {
         for (int i = 0; i < 5; i++) {
             int w = 5 - i;                                     // head
             int hx = dir > 0 ? x + 5 + i : x + 4 - i;
-            g.m_280509_(hx, y + 4 - (w - 1), hx + 1, y + 4 + w, col);
+            g.fill(hx, y + 4 - (w - 1), hx + 1, y + 4 + w, col);
         }
         int sx = dir > 0 ? x : x + 5;
-        g.m_280509_(sx, y + 3, sx + 5, y + 6, col);            // shaft
+        g.fill(sx, y + 3, sx + 5, y + 6, col);            // shaft
     }
 
     // ======================================================================================== bottles
@@ -2268,8 +2268,8 @@ public final class HandCursor {
 
     static Integer knownColor(ItemStack stack) {
         try {
-            if (stack != null && !stack.m_41619_()) {
-                ResourceLocation k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.m_41720_());
+            if (stack != null && !stack.isEmpty()) {
+                ResourceLocation k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem());
                 return k == null ? null : BUCKET_COLORS.get(k.toString());
             }
         } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
@@ -2279,8 +2279,8 @@ public final class HandCursor {
         Integer known = knownColor(stack);
         if (known != null) return 0xFF000000 | known;
         try {
-            if (stack != null && stack.m_41720_() instanceof net.minecraft.world.item.PotionItem)
-                return 0xFF000000 | net.minecraft.world.item.alchemy.PotionUtils.m_43575_(stack);
+            if (stack != null && stack.getItem() instanceof net.minecraft.world.item.PotionItem)
+                return 0xFF000000 | net.minecraft.world.item.alchemy.PotionUtils.getColor(stack);
         } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
         return com.handsonextras.HO.liquidColor(stack);
     }
@@ -2356,12 +2356,12 @@ public final class HandCursor {
                         rowMidX = mid.x; rowMidZ = mid.z; boardTop = (float) land.getAsDouble();
                     } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
                 }
-                lastPouredStack = full.m_41777_();
+                lastPouredStack = full.copy();
                 if (isPail) {
                     String model = "?";
                     try {
-                        var mm = Minecraft.m_91087_().m_91304_();
-                        model = mm.getModel(PAIL) == mm.m_119409_() ? "MISSING" : "loaded";
+                        var mm = Minecraft.getInstance().getModelManager();
+                        model = mm.getModel(PAIL) == mm.getMissingModel() ? "MISSING" : "loaded";
                     } catch (Throwable t) { com.handsonextras.HO.oops(t); model = "unknown (" + t + ")"; }
                     com.handsonextras.HO.debug("[HOD-BUCKET] pouring " + full + " colour=" + Integer.toHexString(color)
                             + " bottles=" + BoardBowl.rowBottles(st) + " bucket model " + model);
@@ -2546,8 +2546,8 @@ public final class HandCursor {
             if ((Boolean) mIsBucket.invoke(null, full)) return true;
         } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
         try {
-            ResourceLocation k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(full.m_41720_());
-            return k != null && k.m_135815_().endsWith("bucket");
+            ResourceLocation k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(full.getItem());
+            return k != null && k.getPath().endsWith("bucket");
         } catch (Throwable t) { com.handsonextras.HO.oops(t); return false; }
     }
 
@@ -2629,9 +2629,9 @@ public final class HandCursor {
             return false;
         }
         try {
-            float gw = g.m_280182_(), gh = g.m_280206_();
+            float gw = g.guiWidth(), gh = g.guiHeight();
             // the real mouse stays under the right hand (like the ladle); only how far it moves counts
-            double gsc = mc.m_91268_().m_85449_();
+            double gsc = mc.getWindow().getGuiScale();
             double[] raw = rawMouse();
             mouseDX = 0.0F;
             if (raw != null) {
@@ -2974,7 +2974,7 @@ public final class HandCursor {
                 if (copy) {
                     GuiPail.drawCopy(g, st, p.node, PAIL, (p.level <= 0 || p.emptySet) ? emptyBucket() : lastPouredStack, PAIL_ANCHOR,
                             Math.max(0.0F, Math.min(1.0F, 1.0F - pourShare)));             // drains as it pours
-                    g.m_280262_();
+                    g.flush();
                 }
                 arm(g, mc, rx, ry, false, 1.0F);
                 armZ = Float.NaN; armZSlope = 0.0F;
@@ -3022,16 +3022,16 @@ public final class HandCursor {
             armWidthOverride = Float.NaN;                                   // back to the normal arm for everything else
             double wantX = rx * gsc, wantY = ry * gsc;
             if (raw == null || Math.abs(raw[0] - wantX) > 1.5 || Math.abs(raw[1] - wantY) > 1.5)
-                putMouse(mc.m_91268_().m_85439_(), wantX, wantY);
+                putMouse(mc.getWindow().getWindow(), wantX, wantY);
             else { placedRawX = raw[0]; placedRawY = raw[1]; }
             bLastX = placedRawX; bLastY = placedRawY;
             if (p.stage == 2 && showHint) {
                 String hint = "\u2194 move the mouse to pour";
-                Font f = mc.f_91062_;
-                PoseStack ps = g.m_280168_();
-                ps.m_85836_(); ps.m_252880_(0.0F, 0.0F, 800.0F);
-                g.m_280614_(f, Component.m_237113_(hint), Math.round(sx - f.m_92895_(hint) / 2.0F), Math.round(sy + 24.0F), 0xFFFFF2D0, true);
-                ps.m_85849_();
+                Font f = mc.font;
+                PoseStack ps = g.pose();
+                ps.pushPose(); ps.translate(0.0F, 0.0F, 800.0F);
+                g.drawString(f, Component.literal(hint), Math.round(sx - f.width(hint) / 2.0F), Math.round(sy + 24.0F), 0xFFFFF2D0, true);
+                ps.popPose();
             }
             showHint = false;
             handX = rx; handY = ry;
@@ -3049,7 +3049,7 @@ public final class HandCursor {
     private static boolean corkHand(GuiGraphics g, Minecraft mc, StationView st) {
         try {
             if (st == null || !BoardBowl.corking() || Float.isNaN(rowMidX)) { corkHX = Float.NaN; corkFromX = Float.NaN; corkLast = 0L; corkLogB = -1; return false; }
-            float gw = g.m_280182_(), gh = g.m_280206_();
+            float gw = g.guiWidth(), gh = g.guiHeight();
             float t = BoardBowl.capTime();
             int n = BoardBowl.rowBottles0();
             float every = BoardBowl.CORK_EVERY;
@@ -3122,8 +3122,8 @@ public final class HandCursor {
             armShX = Float.NaN; armShY = Float.NaN;
             handX = corkHX; handY = corkHY;
             try {                                                            // the mouse stays under the hand: no looking away
-                double sc = mc.m_91268_().m_85449_();
-                putMouse(mc.m_91268_().m_85439_(), corkHX * sc, corkHY * sc);
+                double sc = mc.getWindow().getGuiScale();
+                putMouse(mc.getWindow().getWindow(), corkHX * sc, corkHY * sc);
             } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
             return true;
         } catch (Throwable e) { com.handsonextras.HO.oops(e); return false; }
@@ -3208,36 +3208,36 @@ public final class HandCursor {
         int alpha = Math.max(6, (int) (fade * 255));
         float bob = (float) Math.sin(since * 2.6F) * 1.5F;
 
-        Font f = mc.f_91062_;
+        Font f = mc.font;
         int need = BUCKET_BOTTLES, have = Math.max(0, Math.min(need, popupHave)), more = need - have;
         String title = "Not enough bottles!";
         String sub = "Put down " + more + " more " + (more == 1 ? "bottle" : "bottles") + " to pour";
-        int tw = f.m_92895_(title), sw = f.m_92895_(sub);
+        int tw = f.width(title), sw = f.width(sub);
         int iconsW = need * 20 - 2;
         int w = Math.max(Math.max(tw, sw), iconsW) + 28, hgt = 74;
-        float gw = g.m_280182_(), gh = g.m_280206_();
+        float gw = g.guiWidth(), gh = g.guiHeight();
         float cx = gw / 2.0F, cy = gh * 0.26F + bob + (1.0F - fade) * 8.0F;
 
-        PoseStack ps = g.m_280168_();
-        ps.m_85836_();
-        ps.m_252880_(cx, cy, 950.0F);
-        ps.m_85841_(scale, scale, 1.0F);
+        PoseStack ps = g.pose();
+        ps.pushPose();
+        ps.translate(cx, cy, 950.0F);
+        ps.scale(scale, scale, 1.0F);
         int x0 = -w / 2, y0 = -hgt / 2, x1 = x0 + w, y1 = y0 + hgt;
         int A = alpha << 24;
-        g.m_280509_(x0 + 3, y0 + 4, x1 + 3, y1 + 4, ((int) (alpha * 0.45F) << 24));               // shadow
-        g.m_280509_(x0 - 2, y0 - 2, x1 + 2, y1 + 2, A | 0x3B2414);                               // dark wood frame
-        g.m_280509_(x0, y0, x1, y1, A | 0xF1DFBC);                                               // parchment
-        g.m_280509_(x0 + 2, y0 + 2, x1 - 2, y0 + 3, A | 0xFFF3DA);                               // light top edge
-        g.m_280509_(x0 + 2, y1 - 3, x1 - 2, y1 - 2, A | 0xD9C29A);                               // shaded bottom edge
+        g.fill(x0 + 3, y0 + 4, x1 + 3, y1 + 4, ((int) (alpha * 0.45F) << 24));               // shadow
+        g.fill(x0 - 2, y0 - 2, x1 + 2, y1 + 2, A | 0x3B2414);                               // dark wood frame
+        g.fill(x0, y0, x1, y1, A | 0xF1DFBC);                                               // parchment
+        g.fill(x0 + 2, y0 + 2, x1 - 2, y0 + 3, A | 0xFFF3DA);                               // light top edge
+        g.fill(x0 + 2, y1 - 3, x1 - 2, y1 - 2, A | 0xD9C29A);                               // shaded bottom edge
         int gold = A | 0xE0B04A, goldD = A | 0x9C6E1E;
         for (int[] k : new int[][]{{x0 - 3, y0 - 3}, {x1 - 3, y0 - 3}, {x0 - 3, y1 - 3}, {x1 - 3, y1 - 3}}) {   // gold corners
-            g.m_280509_(k[0], k[1], k[0] + 6, k[1] + 6, goldD);
-            g.m_280509_(k[0] + 1, k[1] + 1, k[0] + 5, k[1] + 5, gold);
+            g.fill(k[0], k[1], k[0] + 6, k[1] + 6, goldD);
+            g.fill(k[0] + 1, k[1] + 1, k[0] + 5, k[1] + 5, gold);
         }
-        g.m_280509_(x0 + 10, y0 + 19, x1 - 10, y0 + 20, A | 0xC9AE7E);                          // rule under the title
+        g.fill(x0 + 10, y0 + 19, x1 - 10, y0 + 20, A | 0xC9AE7E);                          // rule under the title
         // title (bold: drawn twice), and the line under the bottles
-        g.m_280614_(f, Component.m_237113_(title), -tw / 2, y0 + 7, A | 0x7A2E12, false);
-        g.m_280614_(f, Component.m_237113_(title), -tw / 2 + 1, y0 + 7, A | 0x7A2E12, false);
+        g.drawString(f, Component.literal(title), -tw / 2, y0 + 7, A | 0x7A2E12, false);
+        g.drawString(f, Component.literal(title), -tw / 2 + 1, y0 + 7, A | 0x7A2E12, false);
         // the four bottles: the ones on the board solid, the ones still missing faded out, each with a little pop
         if (popupBottle == null) {
             try {
@@ -3248,32 +3248,32 @@ public final class HandCursor {
         int ix = -iconsW / 2, iy = y0 + 26;
         for (int i = 0; i < need; i++) {
             int bx = ix + i * 20;
-            g.m_280509_(bx - 1, iy - 1, bx + 17, iy + 17, A | (i < have ? 0xC9E3B0 : 0xE2CDA6));    // a slot: green if it's down
+            g.fill(bx - 1, iy - 1, bx + 17, iy + 17, A | (i < have ? 0xC9E3B0 : 0xE2CDA6));    // a slot: green if it's down
             if (popupBottle != null) {
                 float pi = Math.max(0.0F, Math.min(1.0F, (since - 0.18F - i * 0.06F) / 0.18F));   // each bottle pops in after the card
-                ps.m_85836_();
-                ps.m_252880_(bx + 8, iy + 8, 0.0F);
+                ps.pushPose();
+                ps.translate(bx + 8, iy + 8, 0.0F);
                 float s0 = 0.4F + 0.6F * pi;
-                ps.m_85841_(s0, s0, 1.0F);
-                ps.m_252880_(-8, -8, 0.0F);
-                g.m_280480_(popupBottle, 0, 0);
-                ps.m_85849_();
+                ps.scale(s0, s0, 1.0F);
+                ps.translate(-8, -8, 0.0F);
+                g.renderItem(popupBottle, 0, 0);
+                ps.popPose();
                 if (i >= have) {                                                                // still missing: faded (over the item)
-                    ps.m_85836_(); ps.m_252880_(0.0F, 0.0F, 300.0F);
-                    g.m_280509_(bx - 1, iy - 1, bx + 17, iy + 17, ((int) (alpha * 0.62F) << 24) | 0xF1DFBC);
-                    ps.m_85849_();
+                    ps.pushPose(); ps.translate(0.0F, 0.0F, 300.0F);
+                    g.fill(bx - 1, iy - 1, bx + 17, iy + 17, ((int) (alpha * 0.62F) << 24) | 0xF1DFBC);
+                    ps.popPose();
                 }
             }
             if (i >= have) {                                                                    // a little "+" on the missing ones
-                ps.m_85836_(); ps.m_252880_(0.0F, 0.0F, 310.0F);
-                g.m_280509_(bx + 11, iy + 2, bx + 16, iy + 3, A | 0x9C6E1E);
-                g.m_280509_(bx + 13, iy, bx + 14, iy + 5, A | 0x9C6E1E);
-                ps.m_85849_();
+                ps.pushPose(); ps.translate(0.0F, 0.0F, 310.0F);
+                g.fill(bx + 11, iy + 2, bx + 16, iy + 3, A | 0x9C6E1E);
+                g.fill(bx + 13, iy, bx + 14, iy + 5, A | 0x9C6E1E);
+                ps.popPose();
             }
         }
-        ps.m_252880_(0.0F, 0.0F, 320.0F);
-        g.m_280614_(f, Component.m_237113_(sub), -sw / 2, y1 - 14, A | 0x4A321E, false);
-        ps.m_85849_();
+        ps.translate(0.0F, 0.0F, 320.0F);
+        g.drawString(f, Component.literal(sub), -sw / 2, y1 - 14, A | 0x4A321E, false);
+        ps.popPose();
     }
     private static float armT = 5.8F;                                       // the arm's thickness, in bucket pixels
     private static int lastCb = -1;
@@ -3372,13 +3372,13 @@ public final class HandCursor {
             if (fImpact == null) { fImpact = stroke.getClass().getDeclaredField("impact"); fImpact.setAccessible(true); }
             float impact = fImpact.getFloat(stroke);
             if (age >= impact || impact <= 0.0F) { cutPinned = false; cutHint = false; return age + dt; }   // lifting: by itself
-            Minecraft mc = Minecraft.m_91087_();
-            long win = mc.m_91268_().m_85439_();
+            Minecraft mc = Minecraft.getInstance();
+            long win = mc.getWindow().getWindow();
             double[] raw = rawMouse();
             if (raw == null) return age + dt;
             if (!cutPinned || cutStroke != stroke) { cutPinned = true; cutStroke = stroke; cutPinX = raw[0]; cutPinY = raw[1]; }
             cutSeen = System.nanoTime();
-            double sc = mc.m_91268_().m_85449_();
+            double sc = mc.getWindow().getGuiScale();
             float dy = (float) ((raw[1] - cutPinY) / sc);                 // gui pixels moved down since last frame
             if (Math.abs(raw[0] - cutPinX) > 0.75 || Math.abs(raw[1] - cutPinY) > 0.75) putMouse(win, cutPinX, cutPinY);
             // (the pin stays where it was set: it used to take the last spot the mouse was put anywhere, (0, 0) if it never
@@ -3399,10 +3399,10 @@ public final class HandCursor {
     private static void cutHint(GuiGraphics g, Minecraft mc, float x, float y) {
         if (!cutHint || System.nanoTime() - cutSeen > 200_000_000L) return;
         String hint = "\u2193 drag down to cut";
-        Font f = mc.f_91062_;
-        PoseStack ps = g.m_280168_();
-        ps.m_85836_(); ps.m_252880_(0.0F, 0.0F, 800.0F);
-        g.m_280614_(f, Component.m_237113_(hint), Math.round(x - f.m_92895_(hint) / 2.0F), Math.round(y + 18.0F), 0xFFFFF2D0, true);
-        ps.m_85849_();
+        Font f = mc.font;
+        PoseStack ps = g.pose();
+        ps.pushPose(); ps.translate(0.0F, 0.0F, 800.0F);
+        g.drawString(f, Component.literal(hint), Math.round(x - f.width(hint) / 2.0F), Math.round(y + 18.0F), 0xFFFFF2D0, true);
+        ps.popPose();
     }
 }

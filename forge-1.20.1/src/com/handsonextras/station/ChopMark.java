@@ -16,16 +16,16 @@ public final class ChopMark {
     public static final String NAME = "hox_chopblock", TAG = "hox_chopmark";
 
     private static net.minecraft.world.phys.AABB box(BlockPos pos) {
-        return new net.minecraft.world.phys.AABB(pos.m_123341_(), pos.m_123342_(), pos.m_123343_(), pos.m_123341_() + 1, pos.m_123342_() + 1, pos.m_123343_() + 1);
+        return new net.minecraft.world.phys.AABB(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1);
     }
 
     /** Is the log at pos a carved chopping block? (on either side: the marker's name is sent to everyone) */
     public static boolean marked(Object level, BlockPos pos) {
         try {
             if (!(level instanceof Level lv) || pos == null) return false;
-            for (Object o : lv.m_45976_(Entity.class, box(pos))) {
+            for (Object o : lv.getEntitiesOfClass(Entity.class, box(pos))) {
                 Entity e = (Entity) o;
-                net.minecraft.network.chat.Component n = e.m_7770_();
+                net.minecraft.network.chat.Component n = e.getCustomName();
                 if (n != null && NAME.equals(n.getString())) return true;
             }
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
@@ -35,15 +35,15 @@ public final class ChopMark {
     /** (server) marks the log at pos as a chopping block. */
     public static void mark(Level level, BlockPos pos) {
         try {
-            if (level == null || level.f_46443_ || marked(level, pos)) return;
+            if (level == null || level.isClientSide || marked(level, pos)) return;
             CompoundTag t = new CompoundTag();
-            t.m_128359_("id", "minecraft:item_display");
-            t.m_128359_("CustomName", "{\"text\":\"" + NAME + "\"}");
+            t.putString("id", "minecraft:item_display");
+            t.putString("CustomName", "{\"text\":\"" + NAME + "\"}");
             ListTag p = new ListTag();
-            for (double d : new double[]{pos.m_123341_() + 0.5, pos.m_123342_() + 0.5, pos.m_123343_() + 0.5}) p.add((net.minecraft.nbt.Tag) (Object) net.minecraft.nbt.DoubleTag.m_128500_(d));
-            t.m_128365_("Pos", p);
-            ListTag tags = new ListTag(); tags.add((net.minecraft.nbt.Tag) (Object) net.minecraft.nbt.StringTag.m_129297_(TAG)); t.m_128365_("Tags", tags);
-            Entity e = net.minecraft.world.entity.EntityType.m_20645_(t, level, en -> en);
+            for (double d : new double[]{pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5}) p.add((net.minecraft.nbt.Tag) (Object) net.minecraft.nbt.DoubleTag.valueOf(d));
+            t.put("Pos", p);
+            ListTag tags = new ListTag(); tags.add((net.minecraft.nbt.Tag) (Object) net.minecraft.nbt.StringTag.valueOf(TAG)); t.put("Tags", tags);
+            Entity e = net.minecraft.world.entity.EntityType.loadEntityRecursive(t, level, en -> en);
             if (e == null) return;
             for (String n : new String[]{"addFreshEntity", "m_7967_"})
                 try { level.getClass().getMethod(n, Entity.class).invoke(level, e); break; } catch (NoSuchMethodException ignored) { }
@@ -53,10 +53,10 @@ public final class ChopMark {
     /** (server) the log was broken: no chopping block there any more. */
     public static void unmark(Level level, BlockPos pos) {
         try {
-            if (level == null || level.f_46443_) return;
-            for (Object o : level.m_45976_(Entity.class, box(pos))) {
+            if (level == null || level.isClientSide) return;
+            for (Object o : level.getEntitiesOfClass(Entity.class, box(pos))) {
                 Entity e = (Entity) o;
-                if (e.m_19880_().contains(TAG)) e.m_146870_();
+                if (e.getTags().contains(TAG)) e.discard();
             }
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
     }

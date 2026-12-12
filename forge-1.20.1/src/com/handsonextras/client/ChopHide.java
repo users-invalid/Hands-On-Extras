@@ -9,7 +9,7 @@ public final class ChopHide {
         net.minecraft.core.BlockPos p = at;
         if (System.nanoTime() - seenAt > 400_000_000L) return false;
         if (p == null || e == null || !(ChopOut.isDisplay(e.getClass()) || e.getClass().getSimpleName().equals("BlockDisplay"))) return false;
-        double x = e.m_20185_(), y = e.m_20186_(), z = e.m_20189_();
-        return x >= p.m_123341_() && x < p.m_123341_() + 1 && z >= p.m_123343_() - 0.5 && z < p.m_123343_() + 1.5 && y >= p.m_123342_() + 0.5 && y < p.m_123342_() + 3.5;
+        double x = e.getX(), y = e.getY(), z = e.getZ();
+        return x >= p.getX() && x < p.getX() + 1 && z >= p.getZ() - 0.5 && z < p.getZ() + 1.5 && y >= p.getY() + 0.5 && y < p.getY() + 3.5;
     }
 }

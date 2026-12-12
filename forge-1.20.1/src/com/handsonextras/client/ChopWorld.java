@@ -41,28 +41,28 @@ public final class ChopWorld {
                     (float) ax[0], (float) ax[1], (float) ax[2], 0.0F,
                     (float) ay[0], (float) ay[1], (float) ay[2], 0.0F,
                     (float) az[0], (float) az[1], (float) az[2], 0.0F,
-                    (float) (o.f_82479_ - cam.f_82479_), (float) (o.f_82480_ - cam.f_82480_), (float) (o.f_82481_ - cam.f_82481_), 1.0F);
+                    (float) (o.x - cam.x), (float) (o.y - cam.y), (float) (o.z - cam.z), 1.0F);
             int light = 0xF000F0;
             try {
                 net.minecraft.core.BlockPos bp = (net.minecraft.core.BlockPos) mPos.invoke(station);
-                int a = net.minecraft.client.renderer.LevelRenderer.m_109541_((net.minecraft.world.level.BlockAndTintGetter) (Object) level, bp);
-                int b = net.minecraft.client.renderer.LevelRenderer.m_109541_((net.minecraft.world.level.BlockAndTintGetter) (Object) level, bp.m_7494_());
+                int a = net.minecraft.client.renderer.LevelRenderer.getLightColor((net.minecraft.world.level.BlockAndTintGetter) (Object) level, bp);
+                int b = net.minecraft.client.renderer.LevelRenderer.getLightColor((net.minecraft.world.level.BlockAndTintGetter) (Object) level, bp.above());
                 light = Math.max(a & 0xFFFF, b & 0xFFFF) | (Math.max(a >>> 16, b >>> 16) << 16);
             } catch (Throwable ignored) { }
-            ps.m_85836_();
-            ps.m_85850_().m_252922_().mul(m);
+            ps.pushPose();
+            ps.last().pose().mul(m);
             try {
                 if (xc != 0.0F) { float rc = (float) Math.cos(Math.toRadians(xc)), sn = (float) Math.sin(Math.toRadians(xc)); m2(ps).translate(8.0F, 0.0F, 8.0F).mul(new org.joml.Matrix4f(rc, 0.0F, -sn, 0.0F, 0.0F, 1.0F, 0.0F, 0.0F, sn, 0.0F, rc, 0.0F, 0.0F, 0.0F, 0.0F, 1.0F)).translate(-8.0F, 0.0F, -8.0F); }   // (the cut runs its own way)
                 if (focused) Axe3D.drawWorld(ps, buf, axe, wa[0], wa[1], wa[2], wa[3], 0.8F, light, 40.0F, wa[5]);
                 else if (where == 0) Axe3D.drawWorld(ps, buf, axe, 8.0F, 32.0F, 8.0F, 3.0F, 0.8F, light);
                 else Axe3D.drawWorld(ps, buf, axe, 8.0F, 21.0F, where == 1 ? 13.0F : 3.0F, 1.5F, 0.8F, light);
-            } finally { ps.m_85849_(); }
+            } finally { ps.popPose(); }
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
     }
     private static double[] sub(net.minecraft.world.phys.Vec3 a, net.minecraft.world.phys.Vec3 b) {
-        return new double[]{a.f_82479_ - b.f_82479_, a.f_82480_ - b.f_82480_, a.f_82481_ - b.f_82481_};
+        return new double[]{a.x - b.x, a.y - b.y, a.z - b.z};
     }
-    private static org.joml.Matrix4f m2(com.mojang.blaze3d.vertex.PoseStack ps) { return ps.m_85850_().m_252922_(); }
+    private static org.joml.Matrix4f m2(com.mojang.blaze3d.vertex.PoseStack ps) { return ps.last().pose(); }
     private static final java.util.Map<Object, Boolean> IS_CHOP = new java.util.WeakHashMap<>();
     private static java.lang.reflect.Method mId;
     private static String idOf(Object type) {

@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(targets = "com.pockyl.handson_delight.client.ItemVoxels", remap = false)
 public abstract class ItemVoxelsMixin {
-    @Unique private static ItemStack hox$reading = ItemStack.f_41583_;
+    @Unique private static ItemStack hox$reading = ItemStack.EMPTY;
     @Unique private static BakedModel hox$model;
 
     @org.spongepowered.asm.mixin.Shadow(remap = false)
@@ -36,7 +36,7 @@ public abstract class ItemVoxelsMixin {
         TextureAtlasSprite s = flatTexture(item);
         if (s != null) return s;
         if (item instanceof net.minecraft.world.item.BlockItem) return null;   // blocks: exactly Hands-On's own way (its block spot, cut lines and all)
-        try { if (hox$model != null) return hox$model.m_6160_(); } catch (Throwable t) { com.handsonextras.HO.oops(t); }
+        try { if (hox$model != null) return hox$model.getParticleIcon(); } catch (Throwable t) { com.handsonextras.HO.oops(t); }
         return null;
     }
 
@@ -45,10 +45,10 @@ public abstract class ItemVoxelsMixin {
                     target = "Lnet/minecraft/client/resources/model/BakedModel;m_6160_()Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;"))
     private static TextureAtlasSprite hox$picture(BakedModel model) {
         try {
-            BakedModel was = com.handsonextras.forge.EdBuckets.original(hox$reading.m_41720_());
-            if (was != null) return was.m_6160_();                         // our 3D bucket: its flat picture
+            BakedModel was = com.handsonextras.forge.EdBuckets.original(hox$reading.getItem());
+            if (was != null) return was.getParticleIcon();                         // our 3D bucket: its flat picture
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
-        return model.m_6160_();
+        return model.getParticleIcon();
     }
 
     @Redirect(method = "read", remap = false, require = 0,
@@ -56,8 +56,8 @@ public abstract class ItemVoxelsMixin {
                     target = "Lnet/minecraft/client/resources/model/BakedModel;m_7539_()Z"))
     private static boolean hox$is3d(BakedModel model) {
         try {
-            if (com.handsonextras.forge.EdBuckets.original(hox$reading.m_41720_()) != null) return false;   // read the flat picture
+            if (com.handsonextras.forge.EdBuckets.original(hox$reading.getItem()) != null) return false;   // read the flat picture
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
-        return model.m_7539_();
+        return model.isGui3d();
     }
 }

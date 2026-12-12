@@ -216,7 +216,7 @@ public final class Recipes {
         }
         return null;
     }
-    private static Item item(ItemStack s) { return s == null || s.m_41619_() ? null : s.m_41720_(); }
-    private static boolean gear(ItemStack s) { return s.m_41763_(); }   // (damageable: a tool, not food)
+    private static Item item(ItemStack s) { return s == null || s.isEmpty() ? null : s.getItem(); }
+    private static boolean gear(ItemStack s) { return s.isDamageableItem(); }   // (damageable: a tool, not food)
     private static Object id(Item i) { return net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(i); }
 }

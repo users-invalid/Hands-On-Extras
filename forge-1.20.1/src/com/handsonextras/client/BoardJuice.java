@@ -46,10 +46,10 @@ public final class BoardJuice {
 
     static int juiceOf(ItemStack s) {
         try {
-            if (s == null || s.m_41619_()) return 0;
-            ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.m_41720_());
+            if (s == null || s.isEmpty()) return 0;
+            ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.getItem());
             if (k == null) return 0;
-            String p = k.m_135815_();
+            String p = k.getPath();
             if (p.contains("seed") || p.contains("juice") || p.contains("jam") || p.contains("pie") || p.contains("block") && !p.contains("melon")) return 0;
             for (String[] j : JUICY) if (p.contains(j[0])) return Integer.parseInt(j[1], 16);
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
@@ -57,7 +57,7 @@ public final class BoardJuice {
     }
 
     private static long key(StationView s) {
-        try { return s.pos().m_121878_(); } catch (Throwable t) { com.handsonextras.HO.oops(t); return 0L; }
+        try { return s.pos().asLong(); } catch (Throwable t) { com.handsonextras.HO.oops(t); return 0L; }
     }
 
     private static Field2 knife;
@@ -139,8 +139,8 @@ public final class BoardJuice {
             if (button != 0) return false;
             List<Stain> list = boards.get(key(s));
             if (list == null || list.isEmpty()) return false;
-            ItemStack carried = Minecraft.m_91087_().f_91074_.f_36096_.m_142621_();
-            if (carried != null && !carried.m_41619_()) return false;        // (an empty hand wipes)
+            ItemStack carried = Minecraft.getInstance().player.containerMenu.getCarried();
+            if (carried != null && !carried.isEmpty()) return false;        // (an empty hand wipes)
             Object b = s.getClass().getMethod("behavior").invoke(s);
             if (mOverItem == null) { mOverItem = b.getClass().getDeclaredMethod("overItem", StationView.class); mOverItem.setAccessible(true); }
             if (((java.util.Optional<?>) mOverItem.invoke(b, s)).isPresent()) return false;   // (on the food: that's taking it)
@@ -160,7 +160,7 @@ public final class BoardJuice {
     }
 
     private static void sfx(StationView s, String id, float vol, float pitch) {
-        try { s.playSound(net.minecraft.sounds.SoundEvent.m_262824_(new ResourceLocation("minecraft", id)), null, vol, pitch * (0.95F + R.nextFloat() * 0.1F)); }
+        try { s.playSound(net.minecraft.sounds.SoundEvent.createVariableRangeEvent(new ResourceLocation("minecraft", id)), null, vol, pitch * (0.95F + R.nextFloat() * 0.1F)); }
         catch (Throwable t) { com.handsonextras.HO.oops(t); }
     }
 }

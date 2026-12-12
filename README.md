@@ -77,10 +77,10 @@ Build them piece by piece, then slam the sandwich together. 3D bread can be turn
 ## Repository layout
 
 ```
-forge-1.20.1/       Forge 1.20.1 version (SRG names)
+forge-1.20.1/       Forge 1.20.1 version (Gradle, Mojang names)
   src/              Java code, including the mixins
   resources/        textures, models, sounds, data, mod metadata
-neoforge-1.21.1/    NeoForge 1.21.1 version (Mojang names)
+neoforge-1.21.1/    NeoForge 1.21.1 version (Gradle, Mojang names)
   src/
   resources/
 ```

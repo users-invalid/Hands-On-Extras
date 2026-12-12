@@ -50,7 +50,7 @@ public final class PailRig implements NodePainter {
     // ---- what HandCursor sets each frame
     volatile boolean active;
     StationView st;
-    ItemStack stack = ItemStack.f_41583_;
+    ItemStack stack = ItemStack.EMPTY;
     float px, py, pz, scale = 0.36F, tilt;                                 // the bucket's middle in the scene, its size, how far over (0..1)
     private long logAt, whyAt;
     /** When it last really drew something (HandCursor falls back to the plain bucket and flat arm if it doesn't). */
@@ -67,7 +67,7 @@ public final class PailRig implements NodePainter {
         calls++;
         if (!active || st == null) { why(active ? "no station" : "not on"); return; }
         try {
-            Minecraft mc = Minecraft.m_91087_();
+            Minecraft mc = Minecraft.getInstance();
             double[][] B = frame(mc);
             if (B == null) { why("no camera frame (toWorld)"); return; }
             double s = scale;
@@ -78,28 +78,28 @@ public final class PailRig implements NodePainter {
             double[][] Lb = mul(B, mul(R, mul(YAW, Pm)));
             double[] off = add(sub(G0, C), mulv(R, add(sub(C, G0), mulv(YAW, new double[]{0, 0, 2.5}))));
             double[] Tb = add(new double[]{px, py, pz}, scl(mulv(B, off), s));
-            ps.m_85836_();
-            ps.m_252880_((float) Tb[0], (float) Tb[1], (float) Tb[2]);
-            ps.m_252781_(quat(Lb));
-            ps.m_85841_((float) (16 * s), (float) (16 * s), (float) (16 * s));
-            mc.m_91291_().m_269128_(stack, ItemDisplayContext.NONE, light, 655360, ps, buffers, mc.f_91073_, 0);
-            ps.m_85849_();
+            ps.pushPose();
+            ps.translate((float) Tb[0], (float) Tb[1], (float) Tb[2]);
+            ps.mulPose(quat(Lb));
+            ps.scale((float) (16 * s), (float) (16 * s), (float) (16 * s));
+            mc.getItemRenderer().renderStatic(stack, ItemDisplayContext.NONE, light, 655360, ps, buffers, mc.level, 0);
+            ps.popPose();
 
             // your arm: the player model's right arm, its fingertip end at G0, running back along the arm
-            LocalPlayer player = mc.f_91074_;
-            EntityRenderer<?> r = player == null ? null : mc.m_91290_().m_114382_(player);
+            LocalPlayer player = mc.player;
+            EntityRenderer<?> r = player == null ? null : mc.getEntityRenderDispatcher().getRenderer(player);
             if (r instanceof PlayerRenderer pr) {
                 double k = W / 4.0, kl = 60.0 / 12.0;                      // 4 px thick -> 5.8; 12 px long -> 60 (as in the preview)
                 double[][] Ry180 = {{-1, 0, 0}, {0, 1, 0}, {0, 0, -1}};    // its palm side (+x) toward the bucket (-x)
                 double[][] Qa = mul(B, mul(mul(R, A0), Ry180));
                 double[] Ta = add(new double[]{px, py, pz}, scl(mulv(B, sub(G0, C)), s));
-                ps.m_85836_();
-                ps.m_252880_((float) Ta[0], (float) Ta[1], (float) Ta[2]);
-                ps.m_252781_(quat(Qa));
-                ps.m_85841_((float) (s * k * 16), (float) (s * kl * 16), (float) (s * k * 16));
-                ps.m_252880_(6.0F / 16.0F, -12.0F / 16.0F, 0.0F);         // the fingertip end's middle to here
-                pr.m_117770_(ps, buffers, light, player);
-                ps.m_85849_();
+                ps.pushPose();
+                ps.translate((float) Ta[0], (float) Ta[1], (float) Ta[2]);
+                ps.mulPose(quat(Qa));
+                ps.scale((float) (s * k * 16), (float) (s * kl * 16), (float) (s * k * 16));
+                ps.translate(6.0F / 16.0F, -12.0F / 16.0F, 0.0F);         // the fingertip end's middle to here
+                pr.renderRightHand(ps, buffers, light, player);
+                ps.popPose();
             }
             drewAt = System.nanoTime();
             if (System.nanoTime() - logAt > 2_000_000_000L) {
@@ -114,7 +114,7 @@ public final class PailRig implements NodePainter {
     /** Where it pours from: the lowest corner of the rim, in the scene (null if unknown). */
     float[] lip() {
         try {
-            double[][] B = frame(Minecraft.m_91087_());
+            double[][] B = frame(Minecraft.getInstance());
             if (B == null) return null;
             double[][] R = rax(U, END * tilt);
             double[] best = null;
@@ -135,7 +135,7 @@ public final class PailRig implements NodePainter {
         try {
             PailRig r = INSTANCE;
             r.st = st;
-            double[][] B = r.frame(Minecraft.m_91087_());
+            double[][] B = r.frame(Minecraft.getInstance());
             if (B == null) return null;
             double[][] R = rax(U, END * tilt);
             double[] best = null;
@@ -155,7 +155,7 @@ public final class PailRig implements NodePainter {
         try {
             PailRig r = INSTANCE;
             r.st = st;
-            double[][] B = r.frame(Minecraft.m_91087_());
+            double[][] B = r.frame(Minecraft.getInstance());
             if (B == null) return null;
             double[][] R = rax(U, END * tilt);
             float[][] out = new float[4][];
@@ -174,7 +174,7 @@ public final class PailRig implements NodePainter {
     /** Where your fingertips are, in the scene. */
     float[] grip() {
         try {
-            double[][] B = frame(Minecraft.m_91087_());
+            double[][] B = frame(Minecraft.getInstance());
             if (B == null) return null;
             double[] w = add(new double[]{px, py, pz}, scl(mulv(B, sub(G0, C)), scale));
             return new float[]{(float) w[0], (float) w[1], (float) w[2]};
@@ -190,7 +190,7 @@ public final class PailRig implements NodePainter {
         try {
             PailRig r = INSTANCE;
             r.st = st;
-            double[][] B = r.frame(Minecraft.m_91087_());
+            double[][] B = r.frame(Minecraft.getInstance());
             if (B == null) { poseWhy("no camera frame: " + r.frameWhy); return null; }
             double[][] R = rax(U, END * tilt);
             double[][] Pm = {{1, 0, 0}, {0, 0, -1}, {0, 1, 0}};
@@ -217,15 +217,15 @@ public final class PailRig implements NodePainter {
 
     /** The preview's axes in the scene: right, away from you (flat), up. Columns of the matrix. */
     private double[][] frame(Minecraft mc) {
-        Camera cam = mc.f_91063_.m_109153_();
-        Vector3f look = cam.m_253058_(), up = cam.m_253028_();
+        Camera cam = mc.gameRenderer.getMainCamera();
+        Vector3f look = cam.getLookVector(), up = cam.getUpVector();
         double[] rw = {look.y * up.z - look.z * up.y, look.z * up.x - look.x * up.z, look.x * up.y - look.y * up.x};   // world right
         Vec3 o = st.toWorld(0, 0, 0), ex = st.toWorld(16, 0, 0), ey = st.toWorld(0, 16, 0), ez = st.toWorld(0, 0, 16);
         if (o == null || ex == null || ey == null || ez == null) { frameWhy = "toWorld gave nothing"; return null; }
         double[][] s2w = {
-                {(ex.f_82479_ - o.f_82479_) / 16, (ey.f_82479_ - o.f_82479_) / 16, (ez.f_82479_ - o.f_82479_) / 16},
-                {(ex.f_82480_ - o.f_82480_) / 16, (ey.f_82480_ - o.f_82480_) / 16, (ez.f_82480_ - o.f_82480_) / 16},
-                {(ex.f_82481_ - o.f_82481_) / 16, (ey.f_82481_ - o.f_82481_) / 16, (ez.f_82481_ - o.f_82481_) / 16}};
+                {(ex.x - o.x) / 16, (ey.x - o.x) / 16, (ez.x - o.x) / 16},
+                {(ex.y - o.y) / 16, (ey.y - o.y) / 16, (ez.y - o.y) / 16},
+                {(ex.z - o.z) / 16, (ey.z - o.z) / 16, (ez.z - o.z) / 16}};
         double[][] w2s = inv(s2w);
         if (w2s == null) { frameWhy = "scene->world can't be inverted"; return null; }
         double[] r = mulv(w2s, rw);

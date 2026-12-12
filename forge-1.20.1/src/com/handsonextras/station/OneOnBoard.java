@@ -57,8 +57,8 @@ public final class OneOnBoard {
         return false;
     }
     private static String path(ItemStack s) {
-        if (s == null || s.m_41619_()) return null;
-        try { ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.m_41720_()); return k == null ? null : k.m_135815_(); }
+        if (s == null || s.isEmpty()) return null;
+        try { ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.getItem()); return k == null ? null : k.getPath(); }
         catch (Throwable t) { com.handsonextras.HO.oops(t); return null; }
     }
 }

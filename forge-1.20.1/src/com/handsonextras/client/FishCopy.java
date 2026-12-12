@@ -31,9 +31,9 @@ final class FishCopy {
             copies.put(fish, c);
         }
         try {
-            org.joml.Matrix4f m = pose.m_85850_().m_252922_();
+            org.joml.Matrix4f m = pose.last().pose();
             for (Part part : c.parts) {
-                com.mojang.blaze3d.vertex.VertexConsumer vc = buffers.m_6299_((net.minecraft.client.renderer.RenderType) part.type);
+                com.mojang.blaze3d.vertex.VertexConsumer vc = buffers.getBuffer((net.minecraft.client.renderer.RenderType) part.type);
                 for (float[] q : part.v) {
                     // laid out our way: its longest side across, the next along the spear, the thinnest toward you, its middle at 0
                     org.joml.Vector3f p = new org.joml.Vector3f((q[c.axis[0]] - c.mid[c.axis[0]]) * c.sign[0], (q[c.axis[1]] - c.mid[c.axis[1]]) * c.sign[1], (q[c.axis[2]] - c.mid[c.axis[2]]) * c.sign[2]);
@@ -42,7 +42,7 @@ final class FishCopy {
                     m.transformDirection(n);
                     float nl = n.length();
                     if (nl > 1e-6F) { n.x /= nl; n.y /= nl; n.z /= nl; }
-                    vc.m_5954_(p.x, p.y, p.z, q[3], q[4], q[5], q[6], q[7], q[8], 655360, light, n.x, n.y, n.z);
+                    vc.vertex(p.x, p.y, p.z, q[3], q[4], q[5], q[6], q[7], q[8], 655360, light, n.x, n.y, n.z);
                 }
             }
             return true;

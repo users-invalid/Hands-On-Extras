@@ -20,25 +20,25 @@ public final class LogSplit3D {
     static void draw(GuiGraphics g, ItemStack log, float x, float y, float S, float open) {
         try {
             textures(log);
-            com.mojang.blaze3d.vertex.PoseStack ps = g.m_280168_();
-            org.joml.Matrix4f pose = ps.m_85850_().m_252922_();
-            net.minecraft.client.renderer.MultiBufferSource buf = g.m_280091_();
-            com.mojang.blaze3d.vertex.VertexConsumer vc = buf.m_6299_(net.minecraft.client.renderer.Sheets.m_110790_());
-            com.mojang.blaze3d.platform.Lighting.m_84931_();
+            com.mojang.blaze3d.vertex.PoseStack ps = g.pose();
+            org.joml.Matrix4f pose = ps.last().pose();
+            net.minecraft.client.renderer.MultiBufferSource buf = g.bufferSource();
+            com.mojang.blaze3d.vertex.VertexConsumer vc = buf.getBuffer(net.minecraft.client.renderer.Sheets.solidBlockSheet());
+            com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
             for (int side = -1; side <= 1; side += 2)
                 new Half(side, open * (float) Math.toRadians(80.0) * side, open * 1.5F * side, x, y, S).box(vc, pose);
-            g.m_280262_();
+            g.flush();
         } catch (Throwable e) { com.handsonextras.HO.oops(e);
             if (!said) { said = true; com.handsonextras.HO.warn("[HOD-CHOP] 3D log failed: " + e); }
         }
     }
 
     private static void textures(ItemStack log) throws Exception {
-        ResourceLocation k = ForgeRegistries.ITEMS.getKey(log.m_41720_());
+        ResourceLocation k = ForgeRegistries.ITEMS.getKey(log.getItem());
         String key = String.valueOf(k);
         if (key.equals(texFor) && sprSide != null) return;
         texFor = key;
-        String ns = k.m_135827_(), p = k.m_135815_();
+        String ns = k.getNamespace(), p = k.getPath();
         boolean stripped = p.startsWith("stripped_");
         String rest = stripped ? p.substring(9) : p, base = rest, kind = "log";
         for (String end : new String[]{"_log", "_wood", "_stem", "_hyphae"}) if (rest.endsWith(end)) { base = rest.substring(0, rest.length() - end.length()); kind = end.substring(1); break; }
@@ -53,7 +53,7 @@ public final class LogSplit3D {
         }
     }
     private static Object sprite(String ns, String path) throws Exception {
-        Object mc = Minecraft.m_91087_();
+        Object mc = Minecraft.getInstance();
         java.lang.reflect.Method m = null;
         for (java.lang.reflect.Method k : mc.getClass().getMethods()) if (k.getName().equals("m_91258_")) { m = k; break; }
         @SuppressWarnings("unchecked")
@@ -101,8 +101,8 @@ public final class LogSplit3D {
             float U0 = u0 + (u1 - u0) * uA, U1 = u0 + (u1 - u0) * uB, V0 = v0 + (v1 - v0) * vA, V1 = v0 + (v1 - v0) * vB;
             float[][] p = {a, b, c, d}, uv = {{U0, V0}, {U1, V0}, {U1, V1}, {U0, V1}};
             org.joml.Vector3f v = new org.joml.Vector3f();
-            for (int k = 0; k < 4; k++) { v.set(p[k][0], p[k][1], p[k][2]); pose.transformPosition(v); vc.m_5954_(v.x, v.y, v.z, sh, sh, sh, 1.0F, uv[k][0], uv[k][1], 655360, 0xF000F0, 0.0F, 1.0F, 0.0F); }
-            for (int k = 3; k >= 0; k--) { v.set(p[k][0], p[k][1], p[k][2]); pose.transformPosition(v); vc.m_5954_(v.x, v.y, v.z, sh, sh, sh, 1.0F, uv[k][0], uv[k][1], 655360, 0xF000F0, 0.0F, 1.0F, 0.0F); }
+            for (int k = 0; k < 4; k++) { v.set(p[k][0], p[k][1], p[k][2]); pose.transformPosition(v); vc.vertex(v.x, v.y, v.z, sh, sh, sh, 1.0F, uv[k][0], uv[k][1], 655360, 0xF000F0, 0.0F, 1.0F, 0.0F); }
+            for (int k = 3; k >= 0; k--) { v.set(p[k][0], p[k][1], p[k][2]); pose.transformPosition(v); vc.vertex(v.x, v.y, v.z, sh, sh, sh, 1.0F, uv[k][0], uv[k][1], 655360, 0xF000F0, 0.0F, 1.0F, 0.0F); }
         }
     }
 }

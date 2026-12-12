@@ -23,13 +23,13 @@ public final class Keys {
     }
     /** The key it's set to (GLFW code). */
     public static int code(KeyMapping k) {
-        try { return k.getKey().m_84873_(); } catch (Throwable t) { return k == FISH ? 71 : 82; }
+        try { return k.getKey().getValue(); } catch (Throwable t) { return k == FISH ? 71 : 82; }
     }
     /** Is it held right now (polled, so it works with any screen open: the kitchen's own screens too). */
     public static boolean down(KeyMapping k) {
         int c = code(k);
         if (c < 0) return false;
-        try { return org.lwjgl.glfw.GLFW.glfwGetKey(net.minecraft.client.Minecraft.m_91087_().m_91268_().m_85439_(), c) == 1; } catch (Throwable t) { return false; }
+        try { return org.lwjgl.glfw.GLFW.glfwGetKey(net.minecraft.client.Minecraft.getInstance().getWindow().getWindow(), c) == 1; } catch (Throwable t) { return false; }
     }
     /** Its name, for hints ("R", "G", ...). */
     public static String name(KeyMapping k) {
@@ -42,6 +42,6 @@ public final class Keys {
     }
     /** The left mouse button is held right now. */
     public static boolean leftMouse() {
-        try { return org.lwjgl.glfw.GLFW.glfwGetMouseButton(net.minecraft.client.Minecraft.m_91087_().m_91268_().m_85439_(), 0) == 1; } catch (Throwable t) { return false; }
+        try { return org.lwjgl.glfw.GLFW.glfwGetMouseButton(net.minecraft.client.Minecraft.getInstance().getWindow().getWindow(), 0) == 1; } catch (Throwable t) { return false; }
     }
 }

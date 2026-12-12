@@ -83,11 +83,11 @@ public final class BoardStick {
     }
 
     static boolean isStick(ItemStack s) {
-        if (s == null || s.m_41619_()) return false;
+        if (s == null || s.isEmpty()) return false;
         try {
-            ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.m_41720_());
-            String n = k == null ? "" : k.m_135815_();
-            if (s.m_41720_().m_41472_()) return false;          // a finished dish on a stick (barbecue_stick ...) is food, not a stick
+            ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.getItem());
+            String n = k == null ? "" : k.getPath();
+            if (s.getItem().isEdible()) return false;          // a finished dish on a stick (barbecue_stick ...) is food, not a stick
             return n.equals("stick") || n.contains("skewer") || n.endsWith("_stick") && !n.contains("butter") && !n.contains("cinnamon");
         } catch (Throwable t) { com.handsonextras.HO.oops(t); return false; }
     }
@@ -136,18 +136,18 @@ public final class BoardStick {
         }
         if (now) {                                       // what you're holding (the last thing put on)
             try {
-                ItemStack c = Minecraft.m_91087_().f_91074_.f_36095_.m_142621_();
-                if (c != null && !c.m_41619_() && !isStick(c)) { lastHeld = c.m_41720_(); lastHeldAt = System.nanoTime(); }
+                ItemStack c = Minecraft.getInstance().player.inventoryMenu.getCarried();
+                if (c != null && !c.isEmpty() && !isStick(c)) { lastHeld = c.getItem(); lastHeldAt = System.nanoTime(); }
             } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
         }
         boolean pending = !now && dish == null && System.nanoTime() < pendingUntil;
-        if (pending && shown != null && !shown.m_41619_() && !isStick(shown)) {
-            dish = shown.m_41777_(); dishFly = -1.0F; flipT = 0.0F; pendingUntil = 0L;
-            com.handsonextras.HO.debug("[HOD-STICK] made " + ForgeRegistries.ITEMS.getKey(dish.m_41720_()) + ": in your left hand (click it to put it in the bag)");
+        if (pending && shown != null && !shown.isEmpty() && !isStick(shown)) {
+            dish = shown.copy(); dishFly = -1.0F; flipT = 0.0F; pendingUntil = 0L;
+            com.handsonextras.HO.debug("[HOD-STICK] made " + ForgeRegistries.ITEMS.getKey(dish.getItem()) + ": in your left hand (click it to put it in the bag)");
         }
         if (now || pending || dish != null) hideBoardDish(s);    // (while skewering the board shows nothing of its own)
         if (dish != null) {
-            boolean still = shown != null && !shown.m_41619_() && shown.m_41720_() == dish.m_41720_();
+            boolean still = shown != null && !shown.isEmpty() && shown.getItem() == dish.getItem();
             if (!still && dishFly < 0.0F) { dish = null; downT = 0.0F; emptyHand(); }   // taken some other way
             
         }
@@ -164,22 +164,22 @@ public final class BoardStick {
         } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
         if (!now && count == 0) {                            // a stick taken from the bag: straight into your left hand
             try {
-                ItemStack carried = Minecraft.m_91087_().f_91074_.f_36095_.m_142621_();
+                ItemStack carried = Minecraft.getInstance().player.inventoryMenu.getCarried();
                 if (isStick(carried) && System.nanoTime() - placedAt > 800_000_000L) {
                     placedAt = System.nanoTime();
                     CompoundTag t = new CompoundTag();
-                    t.m_128379_("one", true);
+                    t.putBoolean("one", true);
                     s.sendAction("place", t);
                     com.handsonextras.HO.debug("[HOD-STICK] took a stick from the bag: it pops into your left hand");
                 }
             } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
         }
         if (!now) return;
-        stick = layers[0].m_41720_();
+        stick = layers[0].getItem();
         int n = 0;
         // a whole dish on the stick: made straight away (no click needed)
         StringBuilder rk = new StringBuilder();
-        for (int i = 0; i < count; i++) rk.append(ForgeRegistries.ITEMS.getKey(layers[i].m_41720_())).append(';');
+        for (int i = 0; i < count; i++) rk.append(ForgeRegistries.ITEMS.getKey(layers[i].getItem())).append(';');
         if (!rk.toString().equals(readyKey)) {
             readyKey = rk.toString();
             try {
@@ -187,7 +187,7 @@ public final class BoardStick {
                         .getMethod("dishOf", java.util.List.class, net.minecraft.world.level.Level.class, ResourceLocation.class);
                 java.util.List<ItemStack> l = new java.util.ArrayList<>();
                 for (int i = 0; i < count; i++) l.add(layers[i]);
-                Object o = mDishOf.invoke(null, l, Minecraft.m_91087_().f_91073_, null);
+                Object o = mDishOf.invoke(null, l, Minecraft.getInstance().level, null);
                 if (o instanceof Optional<?> op && op.isPresent()) {
                     s.sendAction("assemble", new CompoundTag());
                     com.handsonextras.HO.debug("[HOD-STICK] the skewer's complete: making it");
@@ -195,7 +195,7 @@ public final class BoardStick {
             } catch (Throwable t) { com.handsonextras.HO.oops(t); com.handsonextras.HO.warn("[HOD-STICK] dish check: " + t); }
         }
         Item[] board = new Item[9];
-        for (int i = 1; i < count && i < 9; i++) board[n++] = layers[i].m_41720_();
+        for (int i = 1; i < count && i < 9; i++) board[n++] = layers[i].getItem();
         // what you stabbed shows on the stick straight away; the board catches up a moment later (and then it's the
         // same piece, carrying on where it is, never popping off and back on)
         boolean waiting = n < foodCount && System.nanoTime() - stabAt < 1_500_000_000L;
@@ -225,7 +225,7 @@ public final class BoardStick {
         if (!HandCursor.isBoardSt(s) || System.nanoTime() - frameAt > 400_000_000L) return;   // (not at the board any more)
         boolean pend = !up && dish == null && System.nanoTime() < pendingUntil;
         if (!up && downT >= 1.0F && dish == null && !pend) return;
-        float gw = g.m_280182_(), gh = g.m_280206_();
+        float gw = g.guiWidth(), gh = g.guiHeight();
         popT = Math.min(1.0F, popT + dt / 0.55F);
         if (!up && dish == null && !pend) downT = Math.min(1.0F, downT + dt / 0.4F);
         if (dish != null && dishFly >= 0.0F) {
@@ -353,16 +353,16 @@ public final class BoardStick {
             float pos = Math.max(at, stabAtPos[i]) + (at - Math.max(at, stabAtPos[i])) * k;   // from where it went on, down to its place
             float px = bx + (tx - bx) * pos, py = by + (ty - by) * pos;
             float sz = gh * HELD;                                    // as big as it was in your hand: it doesn't shrink
-            PoseStack ps = g.m_280168_();
-            ps.m_85836_();
-            ps.m_252880_(px, py, 160.0F + i);
+            PoseStack ps = g.pose();
+            ps.pushPose();
+            ps.translate(px, py, 160.0F + i);
             float stickAng = (float) Math.toDegrees(Math.atan2(ty - by, tx - bx));
             float tilt = stickAng + 90.0F + (i % 2 == 0 ? -28.0F : 24.0F) - 45.0F;   // run through, sideways and a bit askew
-            ps.m_252781_(new Quaternionf().rotationZ((float) Math.toRadians(tilt)));
-            ps.m_85841_(sz / 16.0F, sz / 16.0F, 1.0F);
-            ps.m_252880_(-8.0F, -8.0F, 0.0F);
-            g.m_280480_(new ItemStack(foods[i]), 0, 0);
-            ps.m_85849_();
+            ps.mulPose(new Quaternionf().rotationZ((float) Math.toRadians(tilt)));
+            ps.scale(sz / 16.0F, sz / 16.0F, 1.0F);
+            ps.translate(-8.0F, -8.0F, 0.0F);
+            g.renderItem(new ItemStack(foods[i]), 0, 0);
+            ps.popPose();
         }
         HandCursor.leftArm(g, mc, gx + 2.0F, hy + 2.0F, flipT >= 0.0F && flipT < 1.0F ? armTw : 0.0F);   // the left hand, holding it
         stickTipX = rtx; stickTipY = rty; stickBaseX = rbx; stickBaseY = rby;
@@ -372,28 +372,28 @@ public final class BoardStick {
     /** Before your right hand: the food you're holding, as big as you'd hold it, its lower part in your fist. */
     static void drawHeldUnder(GuiGraphics g, Minecraft mc, StationView s, float hx, float hy) {
         if (!HandCursor.isBoardSt(s) || !up || popT < 1.0F) return;
-        ItemStack carried = ItemStack.f_41583_;
-        try { carried = mc.f_91074_.f_36095_.m_142621_(); } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
-        if (carried == null || carried.m_41619_() || isStick(carried)) return;
-        float gh = g.m_280206_();
+        ItemStack carried = ItemStack.EMPTY;
+        try { carried = mc.player.inventoryMenu.getCarried(); } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
+        if (carried == null || carried.isEmpty() || isStick(carried)) return;
+        float gh = g.guiHeight();
         float size = gh * HELD;                                     // the size you hold food at in first person
         boolean overTip = !Float.isNaN(stickTipX) && Math.abs(hx - stickTipX) < 26.0F && hy < stickTipY + 8.0F && hy > stickTipY - 70.0F;
-        PoseStack ps = g.m_280168_();
-        ps.m_85836_();
-        ps.m_252880_(hx - size * 0.12F, hy - size * 0.30F, 150.0F);
-        ps.m_252781_(new Quaternionf().rotationZ((float) Math.toRadians(overTip ? 0 : -20)));
-        ps.m_85841_(size / 16.0F, size / 16.0F, 1.0F);
-        ps.m_252880_(-8.0F, -8.0F, 0.0F);
-        g.m_280480_(carried, 0, 0);
-        ps.m_85849_();
+        PoseStack ps = g.pose();
+        ps.pushPose();
+        ps.translate(hx - size * 0.12F, hy - size * 0.30F, 150.0F);
+        ps.mulPose(new Quaternionf().rotationZ((float) Math.toRadians(overTip ? 0 : -20)));
+        ps.scale(size / 16.0F, size / 16.0F, 1.0F);
+        ps.translate(-8.0F, -8.0F, 0.0F);
+        g.renderItem(carried, 0, 0);
+        ps.popPose();
     }
 
     /** After your right hand: the stab onto the stick. */
     static void drawHeld(GuiGraphics g, Minecraft mc, StationView s, float hx, float hy) {
         if (!HandCursor.isBoardSt(s) || !up || popT < 1.0F) { armed = false; return; }
-        ItemStack carried = ItemStack.f_41583_;
-        try { carried = mc.f_91074_.f_36095_.m_142621_(); } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
-        if (carried == null || carried.m_41619_() || isStick(carried)) { armed = false; return; }
+        ItemStack carried = ItemStack.EMPTY;
+        try { carried = mc.player.inventoryMenu.getCarried(); } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
+        if (carried == null || carried.isEmpty() || isStick(carried)) { armed = false; return; }
         boolean overTip = !Float.isNaN(stickTipX) && Math.abs(hx - stickTipX) < 26.0F && hy < stickTipY + 8.0F && hy > stickTipY - 70.0F;
         // the stab: over the tip, then down past it
         // the stab: the food on the stick's upper part, pushed down (no clicking)
@@ -401,20 +401,20 @@ public final class BoardStick {
         float along = l2 > 0 ? ((hx - stickBaseX) * vx + (hy - stickBaseY) * vy) / l2 : 0.0F;
         float ca = Math.max(0.0F, Math.min(1.0F, along));
         float dist = (float) Math.hypot(hx - (stickBaseX + vx * ca), hy - (stickBaseY + vy * ca));
-        float gh = g.m_280206_();
+        float gh = g.guiHeight();
         boolean onStick = along > 0.45F && along < 1.15F && dist < Math.max(18.0F, gh * 0.06F);
         float down = Float.isNaN(lastHy) ? 0.0F : hy - lastHy;
         lastHy = hy;
         if (onStick && down > Math.max(1.5F, gh * 0.006F) && System.nanoTime() - stabAt > 350_000_000L) {
             stabAtPos[Math.min(8, foodCount)] = Math.min(1.0F, along);
-            if (foodCount < 9) { foods[foodCount] = carried.m_41720_(); slide[foodCount] = 0.0F; foodCount++; }   // on it now
-            lastHeld = carried.m_41720_(); lastHeldAt = System.nanoTime();
+            if (foodCount < 9) { foods[foodCount] = carried.getItem(); slide[foodCount] = 0.0F; foodCount++; }   // on it now
+            lastHeld = carried.getItem(); lastHeldAt = System.nanoTime();
             stabAt = System.nanoTime();
             try {
                 CompoundTag t = new CompoundTag();
-                t.m_128379_("one", true);
+                t.putBoolean("one", true);
                 s.sendAction("place", t);
-                com.handsonextras.HO.debug("[HOD-STICK] stabbed " + ForgeRegistries.ITEMS.getKey(carried.m_41720_()) + " onto the stick");
+                com.handsonextras.HO.debug("[HOD-STICK] stabbed " + ForgeRegistries.ITEMS.getKey(carried.getItem()) + " onto the stick");
             } catch (Throwable ex) { com.handsonextras.HO.oops(ex); com.handsonextras.HO.warn("[HOD-STICK] stab failed: " + ex); }
         }
     }
@@ -426,19 +426,19 @@ public final class BoardStick {
         if (len < 2.0F) return;
         float ang = (float) Math.atan2(vy, vx) - (float) Math.atan2(-11.0, 11.0);
         float sc = len / 15.556F;
-        PoseStack ps = g.m_280168_();
-        ps.m_85836_();
-        ps.m_252880_(x0, y0, z);
-        ps.m_252781_(new Quaternionf().rotationZ(ang));
-        ps.m_85841_(sc, sc, 1.0F);
-        ps.m_252880_(-2.5F, -13.5F, 0.0F);
-        g.m_280480_(it, 0, 0);
-        ps.m_85849_();
+        PoseStack ps = g.pose();
+        ps.pushPose();
+        ps.translate(x0, y0, z);
+        ps.mulPose(new Quaternionf().rotationZ(ang));
+        ps.scale(sc, sc, 1.0F);
+        ps.translate(-2.5F, -13.5F, 0.0F);
+        g.renderItem(it, 0, 0);
+        ps.popPose();
     }
     private static float[] rot(float x, float y, float c, float s) { return new float[]{x * c - y * s, x * s + y * c}; }
     private static void sfx(StationView s, String id, float vol, float pitch) {
         try {
-            net.minecraft.sounds.SoundEvent e = net.minecraft.sounds.SoundEvent.m_262824_(new ResourceLocation("minecraft", id));
+            net.minecraft.sounds.SoundEvent e = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(new ResourceLocation("minecraft", id));
             s.playSound(e, null, Math.max(0.03F, vol * 0.55F), pitch * (0.95F + (float) Math.random() * 0.1F));
         } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
     }

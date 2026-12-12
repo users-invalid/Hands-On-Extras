@@ -61,7 +61,7 @@ public abstract class PotServeMixin {
     private void hox$offer(StationView st, CallbackInfo ci) { com.handsonextras.HO.live("PotServeMixin.hox$offer");
         BowlServe s = hox$serve();
         if (!hox$bowlMeal(st)) return;                                   // (served in a bottle, or in nothing: Hands-On's own way, no bowl of ours)
-        if (s != null && s.takesOver()) { this.offered = ItemStack.f_41583_; BowlServe.hideOffer(st); ci.cancel(); }
+        if (s != null && s.takesOver()) { this.offered = ItemStack.EMPTY; BowlServe.hideOffer(st); ci.cancel(); }
     }
 
     @Inject(method = "frame", remap = false, require = 0,

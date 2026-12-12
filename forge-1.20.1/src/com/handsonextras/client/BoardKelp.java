@@ -25,12 +25,12 @@ public final class BoardKelp {
     private static float t, startMX, startMY;
     private static long lastNs;
     private static StationView st;
-    private static ItemStack kelp = ItemStack.f_41583_;
+    private static ItemStack kelp = ItemStack.EMPTY;
     private static final Random R = new Random();
     private static final ItemStack FLINT = flint();
     private static ItemStack flint() {
         try { return new ItemStack(net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new ResourceLocation("minecraft", "flint_and_steel"))); }
-        catch (Throwable e) { com.handsonextras.HO.oops(e); return ItemStack.f_41583_; }
+        catch (Throwable e) { com.handsonextras.HO.oops(e); return ItemStack.EMPTY; }
     }
 
     // the board on the screen: screen = o + ax * x + az * z (board px from its middle)
@@ -68,14 +68,14 @@ public final class BoardKelp {
         long now = System.nanoTime();
         float dt = lastNs == 0L ? 0.016F : Math.min(0.1F, (now - lastNs) / 1.0e9F);
         lastNs = now;
-        boolean r = GLFW.glfwGetKey(mc.m_91268_().m_85439_(), 80) == 1;   // (P)
+        boolean r = GLFW.glfwGetKey(mc.getWindow().getWindow(), 80) == 1;   // (P)
         boolean pressed = r && !rWas;
         rWas = r;
         if (!on) {
             if (!pressed) return;
             try { if (BoardStick.active() || BoardSandwich.active() || BoardEgg.active()) return; } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
             ItemStack c;
-            try { c = mc.f_91074_.f_36096_.m_142621_(); } catch (Throwable e) { com.handsonextras.HO.oops(e); return; }
+            try { c = mc.player.containerMenu.getCarried(); } catch (Throwable e) { com.handsonextras.HO.oops(e); return; }
             if (!isKelp(c)) return;
             if (!overBoard(s, mouseX / W, mouseY / H)) return;
             if (!start(s, c)) return;
@@ -145,7 +145,7 @@ public final class BoardKelp {
         hidden.clear();
         used = sheetSnd = scoopSnd = rollSnd = pickSnd = lit = in1 = out1 = in2 = out2 = false;
         nextGrind = T_IN;
-        t = 0.0F; st = s; kelp = c.m_41777_(); on = true;
+        t = 0.0F; st = s; kelp = c.copy(); on = true;
         try { s.setCarriedHidden(true); } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
         com.handsonextras.HO.debug("[HOD-KELP] ...it's just seaweed");
         return true;
@@ -276,10 +276,10 @@ public final class BoardKelp {
     /** (HandCursor) the flakes, the sheet, the roll, the left hand: under your right arm. */
     static void drawUnder(GuiGraphics g, float handX, float handY, float H) {
         if (!on) return;
-        float W = g.m_280182_();
-        com.mojang.blaze3d.vertex.PoseStack ps = g.m_280168_();
-        ps.m_85836_();
-        ps.m_252880_(0.0F, 0.0F, 330.0F);
+        float W = g.guiWidth();
+        com.mojang.blaze3d.vertex.PoseStack ps = g.pose();
+        ps.pushPose();
+        ps.translate(0.0F, 0.0F, 330.0F);
         // the sheet, laid down; it rolls up across its width
         if (t >= T_SHEET1 - 0.1F && t < T_ROLL1) {
             float appear = smooth((t - T_SHEET1 + 0.1F) / 0.2F);
@@ -329,17 +329,17 @@ public final class BoardKelp {
                 glow *= 0.85F + 0.15F * (float) Math.sin(t * 23.0);
                 int r = 255, gg = Math.round(90 + 110 * glow), b = 30;
                 float tipW = th * 1.1F;
-                ps.m_85836_(); ps.m_252880_(0.0F, 0.0F, th + 8.0F);        // (in front of the roll's end)
+                ps.pushPose(); ps.translate(0.0F, 0.0F, th + 8.0F);        // (in front of the roll's end)
                 square(g, e[2], e[3], Math.max(2, Math.round(tipW)), 0xFF000000 | (r << 16) | (gg << 8) | b);
                 square(g, e[2], e[3], Math.max(1, Math.round(tipW * 0.5F)), 0xFFFFF4C0);
-                ps.m_85849_();
+                ps.popPose();
                 if (R.nextFloat() < 0.35F) smoke.add(new float[]{e[2], e[3], (R.nextFloat() - 0.5F) * 12.0F, -25.0F - R.nextFloat() * 20.0F,
                         0.0F, 1.0F + R.nextFloat(), H * 0.008F, 190 + R.nextInt(40)});   // a wisp from the tip
             }
         }
-        ps.m_85849_();
+        ps.popPose();
         // the little bit of kelp in your fist while you grind it (smaller and smaller)
-        if (t < T_CRUSH1 && !kelp.m_41619_()) {
+        if (t < T_CRUSH1 && !kelp.isEmpty()) {
             float size = H * 0.12F * (1.0F - 0.75F * smooth((t - T_IN) / (T_CRUSH1 - T_IN)));
             item(g, kelp, handX - size * 0.12F, handY - size * 0.30F, size, 150.0F);
         }
@@ -347,12 +347,12 @@ public final class BoardKelp {
         float[] lh = leftHand(W, H);
         if (lh != null) {
             if (t >= T_LIGHT0) item(g, FLINT, lh[0] + H * 0.03F, lh[1] - H * 0.04F, H * 0.11F, 150.0F);
-            HandCursor.leftArm(g, Minecraft.m_91087_(), lh[0], lh[1], 0.0F, lh[2]);
+            HandCursor.leftArm(g, Minecraft.getInstance(), lh[0], lh[1], 0.0F, lh[2]);
             if (t >= T_SPARK && t < T_SPARK + 0.35F && R.nextFloat() < 0.8F) {   // sparks
                 float[] e = rollEnds(W, H);
-                ps.m_85836_(); ps.m_252880_(0.0F, 0.0F, 420.0F);
+                ps.pushPose(); ps.translate(0.0F, 0.0F, 420.0F);
                 for (int k = 0; k < 3; k++) square(g, e[2] + (R.nextFloat() - 0.5F) * 14.0F, e[3] + (R.nextFloat() - 0.5F) * 10.0F, 2, 0xFFFFD040);
-                ps.m_85849_();
+                ps.popPose();
             }
         }
     }
@@ -360,9 +360,9 @@ public final class BoardKelp {
     /** (HandCursor) over everything: the smoke, and the haze after. */
     static void drawOver(GuiGraphics g, float W, float H) {
         if (!on) return;
-        com.mojang.blaze3d.vertex.PoseStack ps = g.m_280168_();
-        ps.m_85836_();
-        ps.m_252880_(0.0F, 0.0F, 600.0F);
+        com.mojang.blaze3d.vertex.PoseStack ps = g.pose();
+        ps.pushPose();
+        ps.translate(0.0F, 0.0F, 600.0F);
         float dt = 0.016F;
         for (java.util.Iterator<float[]> it = smoke.iterator(); it.hasNext(); ) {
             float[] c = it.next();
@@ -381,9 +381,9 @@ public final class BoardKelp {
             float amt = Math.min(1.0F, k / 0.8F) * (1.0F - smooth((t - T_LOWER0) / (T_END - T_LOWER0)));
             float pulse = 0.08F + 0.04F * (float) Math.sin(k * 3.0);
             int al = Math.round(amt * pulse * 255.0F);
-            if (al > 0) g.m_280509_(0, 0, Math.round(W), Math.round(H), (al << 24) | 0x7FB060);
+            if (al > 0) g.fill(0, 0, Math.round(W), Math.round(H), (al << 24) | 0x7FB060);
         }
-        ps.m_85849_();
+        ps.popPose();
     }
 
     // ---------------------------------------------------------------- the kelp's own colours and texture
@@ -477,14 +477,14 @@ public final class BoardKelp {
                 float k = i / (float) steps;
                 int col = shade(texAt(k, around), lightK);
                 float x = x0 + dx * k + nx * o, y = y0 + dy * k + ny * o;
-                g.m_280509_(Math.round(x), Math.round(y), Math.round(x) + 2, Math.round(y) + 2, 0xFF000000 | col);
+                g.fill(Math.round(x), Math.round(y), Math.round(x) + 2, Math.round(y) + 2, 0xFF000000 | col);
             }
         }
         for (float o = -r; o <= r; o += 0.7F)                            // the near end: a darker round end
             for (float q = -r * 0.5F; q <= r * 0.5F; q += 0.7F) {
                 if ((o * o) / (r * r) + (q * q) / (r * r * 0.25F) > 1.0F) continue;
                 float x = x0 + nx * o + ax * q, y = y0 + ny * o + ay * q;
-                g.m_280509_(Math.round(x), Math.round(y), Math.round(x) + 1, Math.round(y) + 1, 0xFF000000 | shade(DARK, 0.8F));
+                g.fill(Math.round(x), Math.round(y), Math.round(x) + 1, Math.round(y) + 1, 0xFF000000 | shade(DARK, 0.8F));
             }
     }
 
@@ -498,7 +498,7 @@ public final class BoardKelp {
 
     private static void square(GuiGraphics g, float x, float y, int w, int col) {
         int x0 = Math.round(x - w / 2.0F), y0 = Math.round(y - w / 2.0F);
-        g.m_280509_(x0, y0, x0 + w, y0 + w, col);
+        g.fill(x0, y0, x0 + w, y0 + w, col);
     }
     /** A thick line (the roll): squares along it, a lighter stripe down its middle. */
     private static void line(GuiGraphics g, float x0, float y0, float x1, float y1, float th, int col, int edge) {
@@ -512,19 +512,19 @@ public final class BoardKelp {
         }
     }
     private static void item(GuiGraphics g, ItemStack s, float x, float y, float size, float z) {
-        com.mojang.blaze3d.vertex.PoseStack ps = g.m_280168_();
-        ps.m_85836_();
-        ps.m_252880_(x, y, z);
-        ps.m_85841_(size / 16.0F, size / 16.0F, 1.0F);
-        ps.m_252880_(-8.0F, -8.0F, 0.0F);
-        g.m_280480_(s, 0, 0);
-        ps.m_85849_();
+        com.mojang.blaze3d.vertex.PoseStack ps = g.pose();
+        ps.pushPose();
+        ps.translate(x, y, z);
+        ps.scale(size / 16.0F, size / 16.0F, 1.0F);
+        ps.translate(-8.0F, -8.0F, 0.0F);
+        g.renderItem(s, 0, 0);
+        ps.popPose();
     }
 
     private static void sfx(String id, float vol, float pitch) {
         if (st == null) return;
         try {
-            net.minecraft.sounds.SoundEvent e = net.minecraft.sounds.SoundEvent.m_262824_(new ResourceLocation("minecraft", id));
+            net.minecraft.sounds.SoundEvent e = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(new ResourceLocation("minecraft", id));
             st.playSound(e, null, Math.max(0.03F, vol * 0.55F), pitch * (0.95F + R.nextFloat() * 0.1F));
         } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
     }

@@ -19,7 +19,7 @@ public abstract class BoardLogicMixin {
     @org.spongepowered.asm.mixin.injection.Inject(method = "onCustomAction", at = @At(value = "HEAD", remap = false), cancellable = true, remap = false, require = 0)
     private void hox$sharpen(StationContext ctx, Player p, String action, net.minecraft.nbt.CompoundTag tag, org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
         if (action != null && !action.startsWith("hox_") && BoardHold.pourPending(this, ctx, p)) { ci.cancel(); return; }   // (a sauce still being poured: the board takes no clicks at all until it's poured and put away)
-        if ("hox_3d".equals(action)) { BoardHold.mode(this, ctx, p, tag == null || tag.m_128471_("on"), tag == null || !tag.m_128471_("nobuckets"), tag == null || !tag.m_128471_("nobread")); ci.cancel(); return; }
+        if ("hox_3d".equals(action)) { BoardHold.mode(this, ctx, p, tag == null || tag.getBoolean("on"), tag == null || !tag.getBoolean("nobuckets"), tag == null || !tag.getBoolean("nobread")); ci.cancel(); return; }
         if ("hox_pouring".equals(action)) { BoardHold.pouringNow(this); ci.cancel(); return; }
         if ("assemble".equals(action) && BoardHold.slamGate(this, ctx, p)) { ci.cancel(); return; }   // (Hands-On's own "assemble" after its pour: a whole sandwich still waits for your click)
         if ("hox_slam".equals(action)) { BoardHold.slam(this, ctx, p); ci.cancel(); return; }
@@ -50,5 +50,5 @@ public abstract class BoardLogicMixin {
     /** Loaves and whole fish go on the board one at a time (OneOnBoard). */
     @Redirect(method = "place", remap = false, require = 0,
             at = @At(value = "INVOKE", remap = false, target = "Lnet/minecraft/world/item/ItemStack;m_41741_()I"))
-    private int hox$oneLoaf(net.minecraft.world.item.ItemStack s) { return com.handsonextras.station.OneOnBoard.maxOnBoard(s, s.m_41741_()); }
+    private int hox$oneLoaf(net.minecraft.world.item.ItemStack s) { return com.handsonextras.station.OneOnBoard.maxOnBoard(s, s.getMaxStackSize()); }
 }

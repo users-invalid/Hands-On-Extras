@@ -33,7 +33,7 @@ public final class KnifeWear {
     public static boolean isKnife(ItemStack s) {
         // only what Farmer's Delight counts as a knife (its knives tag): not knife blocks, knife racks...
         try {
-            if (s == null || s.m_41619_()) return false;
+            if (s == null || s.isEmpty()) return false;
             Boolean tagged = Tags.knife(s);
             if (tagged != null) return tagged;
             return byName(s);                                      // (tags not readable: by its name)
@@ -41,14 +41,14 @@ public final class KnifeWear {
     }
     private static boolean byName(ItemStack s) {
         try {
-            if (s == null || s.m_41619_()) return false;
-            ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.m_41720_());
-            return k != null && (k.m_135815_().contains("knife") || k.m_135815_().contains("cleaver")) && !k.m_135815_().contains("block") && !k.m_135815_().contains("rack");
+            if (s == null || s.isEmpty()) return false;
+            ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.getItem());
+            return k != null && (k.getPath().contains("knife") || k.getPath().contains("cleaver")) && !k.getPath().contains("block") && !k.getPath().contains("rack");
         } catch (Throwable t) { HO.oops(t); return false; }
     }
 
     public static int wear(ItemStack s) {
-        try { net.minecraft.nbt.CompoundTag t = s == null ? null : s.m_41783_(); return t == null ? 0 : Math.max(0, t.m_128451_(TAG)); }
+        try { net.minecraft.nbt.CompoundTag t = s == null ? null : s.getTag(); return t == null ? 0 : Math.max(0, t.getInt(TAG)); }
         catch (Throwable t) { HO.oops(t); return 0; }
     }
 
@@ -61,29 +61,29 @@ public final class KnifeWear {
 
     private static void setWear(ItemStack s, int w) {
         w = Math.max(0, Math.min(MAX, w));
-        if (w == 0) { net.minecraft.nbt.CompoundTag t = s.m_41783_(); if (t != null) t.m_128473_(TAG); }
-        else s.m_41784_().m_128405_(TAG, w);
+        if (w == 0) { net.minecraft.nbt.CompoundTag t = s.getTag(); if (t != null) t.remove(TAG); }
+        else s.getOrCreateTag().putInt(TAG, w);
     }
 
     /** (BoardLogicMixin, server) a cut on the board: the knife in hand wears. */
     public static void chopped(Player p) {
         try {
-            if (p == null || p.f_36096_ == null) return;
-            ItemStack k = p.f_36096_.m_142621_();
+            if (p == null || p.containerMenu == null) return;
+            ItemStack k = p.containerMenu.getCarried();
             if (!isKnife(k)) return;
             setWear(k, wear(k) + 1);
-            try { p.f_36096_.m_38946_(); } catch (Throwable t) { HO.oops(t); }   // (your hand's copy updated now)
+            try { p.containerMenu.broadcastChanges(); } catch (Throwable t) { HO.oops(t); }   // (your hand's copy updated now)
         } catch (Throwable t) { HO.oops(t); }
     }
 
     /** (BoardLogicMixin, server) sharpened on the flint at the board: the knife in hand is sharp again. */
     public static void sharpenCarried(Player p) {
         try {
-            if (p == null || p.f_36096_ == null) return;
-            ItemStack k = p.f_36096_.m_142621_();
+            if (p == null || p.containerMenu == null) return;
+            ItemStack k = p.containerMenu.getCarried();
             if (!isKnife(k)) { HO.debug("[HOD-KNIFE] sharpen: no knife in hand"); return; }
             setWear(k, 0);
-            try { p.f_36096_.m_38946_(); } catch (Throwable t) { HO.oops(t); }   // (sent to you now)
+            try { p.containerMenu.broadcastChanges(); } catch (Throwable t) { HO.oops(t); }   // (sent to you now)
             HO.debug("[HOD-KNIFE] sharpened");
         } catch (Throwable t) { HO.oops(t); }
     }
@@ -100,11 +100,11 @@ public final class KnifeWear {
                             if (e.getHand() != InteractionHand.MAIN_HAND || !isKnife(e.getItemStack())) return;
                             Level lv = e.getLevel(); BlockPos pos = e.getPos();
                             if (lv == null || pos == null) return;
-                            ResourceLocation b = ForgeRegistries.BLOCKS.getKey(lv.m_8055_(pos).m_60734_());
+                            ResourceLocation b = ForgeRegistries.BLOCKS.getKey(lv.getBlockState(pos).getBlock());
                             if (b == null || !b.toString().equals("minecraft:grindstone")) return;
                             e.setCanceled(true);
                             e.setCancellationResult(InteractionResult.SUCCESS);
-                            stroke(e.getEntity(), e.getItemStack(), lv, pos, pos.m_123341_() + 0.5, pos.m_123342_() + 1.02, pos.m_123343_() + 0.5, GRIND, null);
+                            stroke(e.getEntity(), e.getItemStack(), lv, pos, pos.getX() + 0.5, pos.getY() + 1.02, pos.getZ() + 0.5, GRIND, null);
                         } catch (Throwable t) { HO.oops(t); }
                     });
             net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGH, false,
@@ -112,15 +112,15 @@ public final class KnifeWear {
                         try {
                             Player p = e.getEntity();
                             if (p == null || e.getHand() != InteractionHand.MAIN_HAND || !isKnife(e.getItemStack())) return;
-                            ItemStack off = p.m_21206_();
-                            ResourceLocation ok = off == null || off.m_41619_() ? null : ForgeRegistries.ITEMS.getKey(off.m_41720_());
+                            ItemStack off = p.getOffhandItem();
+                            ResourceLocation ok = off == null || off.isEmpty() ? null : ForgeRegistries.ITEMS.getKey(off.getItem());
                             if (ok == null || !ok.toString().equals("minecraft:flint")) return;
                             e.setCanceled(true);
                             e.setCancellationResult(InteractionResult.SUCCESS);
                             double x = 0, y = 0, z = 0;
                             try {
-                                net.minecraft.world.phys.Vec3 eye = p.m_146892_();
-                                x = eye.f_82479_; y = eye.f_82480_ - 0.45; z = eye.f_82481_;
+                                net.minecraft.world.phys.Vec3 eye = p.getEyePosition();
+                                x = eye.x; y = eye.y - 0.45; z = eye.z;
                                 Object look = p.getClass().getMethod("m_20154_").invoke(p);    // (in front of you, where your hands are)
                                 java.lang.reflect.Field fx = look.getClass().getField("f_82479_"), fz = look.getClass().getField("f_82481_");
                                 x += fx.getDouble(look) * 0.55; z += fz.getDouble(look) * 0.55;
@@ -147,7 +147,7 @@ public final class KnifeWear {
         sound(lv, p, pos, grind ? "block.grindstone.use" : "item.flintandsteel.use", grind ? 0.8F : 0.8F, grind ? 1.4F : 1.3F);
         sound(lv, p, pos, "item.axe.scrape", 0.7F, grind ? 1.6F : 1.4F);
         if (grind) sound(lv, p, pos, "entity.player.attack.sweep", 0.3F, 1.9F);
-        if (lv.f_46443_) {                                                  // you: sparks off the edge
+        if (lv.isClientSide) {                                                  // you: sparks off the edge
             sparks(lv, x, y, z, w == 0 ? 3 : 9, flint != null);
             if (w > 0 && Math.max(0, w - amount) == 0) sound(lv, p, pos, "block.amethyst_block.chime", 1.0F, 1.6F);
             return;
@@ -155,10 +155,10 @@ public final class KnifeWear {
         if (w == 0) return;                                                 // (already sharp)
         int left = Math.max(0, w - amount);
         setWear(knife, left);
-        try { if (p.f_36096_ != null) p.f_36096_.m_38946_(); } catch (Throwable t) { HO.oops(t); }
+        try { if (p.containerMenu != null) p.containerMenu.broadcastChanges(); } catch (Throwable t) { HO.oops(t); }
         HO.debug("[HOD-KNIFE] stroke on the " + (flint == null ? "grindstone" : "flint") + ": wear " + w + " -> " + left);
         if (left == 0) sound(lv, p, pos, "block.amethyst_block.chime", 1.0F, 1.6F);   // sharp again: a little ring
-        if (flint != null && RNG.nextFloat() < 0.15F && !p.m_7500_()) flint.m_41774_(1);   // (flint wears too)
+        if (flint != null && RNG.nextFloat() < 0.15F && !p.isCreative()) flint.shrink(1);   // (flint wears too)
     }
 
     private static void sparks(Level lv, double x, double y, double z, int n, boolean small) {
@@ -170,13 +170,13 @@ public final class KnifeWear {
                 double vx = (r.nextDouble() - 0.5) * 0.35, vy = 0.08 + r.nextDouble() * 0.22, vz = (r.nextDouble() - 0.5) * 0.35;
                 Object o = (i % 3 == 2 && c != null) ? c : t;
                 if (o instanceof net.minecraft.core.particles.ParticleOptions po)
-                    lv.m_7106_(po, x + (r.nextDouble() - 0.5) * (small ? 0.1 : 0.3), y, z + (r.nextDouble() - 0.5) * (small ? 0.1 : 0.3), vx, vy, vz);
+                    lv.addParticle(po, x + (r.nextDouble() - 0.5) * (small ? 0.1 : 0.3), y, z + (r.nextDouble() - 0.5) * (small ? 0.1 : 0.3), vx, vy, vz);
             }
         } catch (Throwable t) { HO.oops(t); }
     }
 
     private static void sound(Level lv, Player p, BlockPos pos, String id, float vol, float pitch) {
-        try { lv.m_5594_(p, pos, SoundEvent.m_262824_(new ResourceLocation("minecraft", id)), SoundSource.PLAYERS, vol, pitch); }
+        try { lv.playSound(p, pos, SoundEvent.createVariableRangeEvent(new ResourceLocation("minecraft", id)), SoundSource.PLAYERS, vol, pitch); }
         catch (Throwable t) { HO.oops(t); }
     }
 
@@ -188,8 +188,8 @@ public final class KnifeWear {
             int w = wear(s);
             String line = w >= BLUNT ? "§cVery dull §8(two extra chops a cut)" : w >= DULL ? "§6Dull §8(an extra chop a cut)"
                     : w >= DULL / 2 ? "§eEdge: getting dull" : "§aEdge: sharp";
-            e.getToolTip().add(Component.m_237113_(line));
-            if (w >= DULL / 2) e.getToolTip().add(Component.m_237113_("§8Sharpen: right-click a grindstone, or flint in your other hand"));
+            e.getToolTip().add(Component.literal(line));
+            if (w >= DULL / 2) e.getToolTip().add(Component.literal("§8Sharpen: right-click a grindstone, or flint in your other hand"));
         } catch (Throwable t) { HO.oops(t); }
     }
 }

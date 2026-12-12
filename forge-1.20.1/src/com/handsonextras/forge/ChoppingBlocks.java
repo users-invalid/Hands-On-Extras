@@ -33,8 +33,8 @@ public final class ChoppingBlocks {
     static final List<RegistryObject<Block>> BLOCK_LIST = new ArrayList<>();
     /** The chopping block a log (or stem) carves into, or null. */
     public static Block forLog(ResourceLocation log) {
-        if (!log.m_135827_().equals("minecraft")) return null;
-        for (int i = 0; i < WOODS.length; i++) if (WOODS[i][1].equals(log.m_135815_())) return BLOCK_LIST.get(i).get();
+        if (!log.getNamespace().equals("minecraft")) return null;
+        for (int i = 0; i < WOODS.length; i++) if (WOODS[i][1].equals(log.getPath())) return BLOCK_LIST.get(i).get();
         return null;
     }
     /** All the chopping blocks (once registered). */
@@ -49,9 +49,9 @@ public final class ChoppingBlocks {
             for (String[] w : WOODS) {
                 String name = w[0] + "_chopping_block", log = w[1];
                 // (not a copy of the log's settings: the log's map colour asks for its axis, and a chopping block has none)
-                RegistryObject<Block> b = BLOCKS.register(name, () -> new Block(BlockBehaviour.Properties.m_284310_()
-                        .m_60978_(2.0F)                                              // as tough as a log
-                        .m_60918_(net.minecraft.world.level.block.SoundType.f_56736_)));  // and sounds like wood
+                RegistryObject<Block> b = BLOCKS.register(name, () -> new Block(BlockBehaviour.Properties.of()
+                        .strength(2.0F)                                              // as tough as a log
+                        .sound(net.minecraft.world.level.block.SoundType.WOOD)));  // and sounds like wood
                 BLOCK_LIST.add(b);
                 ITEM_LIST.add(ITEMS.register(name, () -> new BlockItem(b.get(), new Item.Properties())));
             }

@@ -31,7 +31,7 @@ public final class BoardSlice {
     private static final Random R = new Random();
     private static StationView st;
     private static boolean on;
-    private static ItemStack item = ItemStack.f_41583_;
+    private static ItemStack item = ItemStack.EMPTY;
     private static long lastNs;
     private static float finale = -1.0F, finaleLen = 0.4F;
     private static final float AX = 6.5F, AY = 1.01F, AZ = 8.0F; // where the board lays things (its "item" spot)
@@ -84,8 +84,8 @@ public final class BoardSlice {
     static boolean active() { return on; }
     static boolean isFish(ItemStack s) { return com.handsonextras.station.OneOnBoard.isFish(s); }
     private static String path(ItemStack s) {
-        if (s == null || s.m_41619_()) return null;
-        try { ResourceLocation k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.m_41720_()); return k == null ? null : k.m_135815_(); }
+        if (s == null || s.isEmpty()) return null;
+        try { ResourceLocation k = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(s.getItem()); return k == null ? null : k.getPath(); }
         catch (Throwable t) { com.handsonextras.HO.oops(t); return null; }
     }
 
@@ -103,12 +103,12 @@ public final class BoardSlice {
             fShown = c.getDeclaredField("shownItem"); fShown.setAccessible(true);
         }
         ItemStack shown = (ItemStack) fShown.get(board);
-        boolean ours = shown != null && !shown.m_41619_() && isFish(shown);
+        boolean ours = shown != null && !shown.isEmpty() && isFish(shown);
 
-        if (on && (!ours || shown.m_41720_() != item.m_41720_())) {          // it's done (or taken off)
+        if (on && (!ours || shown.getItem() != item.getItem())) {          // it's done (or taken off)
             if (finale < 0.0F && step == DONE) {
                 finale = 0.0F;
-                if (ours || (shown != null && !shown.m_41619_())) { try { s.sendAction("take", new net.minecraft.nbt.CompoundTag()); } catch (Throwable t) { com.handsonextras.HO.oops(t); } }   // the fillets: into your bag
+                if (ours || (shown != null && !shown.isEmpty())) { try { s.sendAction("take", new net.minecraft.nbt.CompoundTag()); } catch (Throwable t) { com.handsonextras.HO.oops(t); } }   // the fillets: into your bag
             }
             if (finale >= 0.0F) {
                 finale += dt;
@@ -123,8 +123,8 @@ public final class BoardSlice {
         bonesFrame(board, s, ours, dt);
         if (!ours) { if (anyFlakes()) flakes(s, dt); return; }
         if (!on) {
-            item = shown.m_41777_();
-            if (!build(shown)) { item = ItemStack.f_41583_; return; }
+            item = shown.copy();
+            if (!build(shown)) { item = ItemStack.EMPTY; return; }
             java.util.Arrays.fill(manual, false); autoTries = 0; manualFinish = false; autoCut = false; java.util.Arrays.fill(sliceTex, false); tossed = false; flipped = false; carrying = false; grabT = -1.0F; half = 0; halves = false; sliceAcc = 0.0F; on = true; scraped = 0.0F; rebuiltAt = 0.0F; stepPress = presses; step = SCALE; misses = 0; gutPull = 0.0F; filletPull = 0.0F;
             for (int k = 0; k < N; k++) used[k] = false;
             whole();
@@ -145,7 +145,7 @@ public final class BoardSlice {
         for (String id : manualFinish ? new String[]{"item", "item_block"} : new String[]{"item", "item_block", "marks"}) s.node(id).ifPresent(nd -> nd.setVisible(false));   // (our own lines instead of the board's)
     }
     private static void reset(StationView s) {
-        on = false; item = ItemStack.f_41583_; finale = -1.0F;
+        on = false; item = ItemStack.EMPTY; finale = -1.0F;
         for (int i = 0; i < N; i++) if (i != BONES) used[i] = false;
         if (s == null) return;
         for (int i = 0; i < N; i++) { if (i == BONES && bonesOn) continue; final int k = i; s.node("hox_sl_" + k).ifPresent(nd -> nd.setVisible(false)); }
@@ -211,8 +211,8 @@ public final class BoardSlice {
             fPending.setInt(board, fPending.getInt(board) + 1);
             fPendingSince.setFloat(board, fClock.getFloat(board));
             net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
-            tag.m_128405_("mark", m);
-            tag.m_128350_("at", fMidZ.getFloat(board) + fKnifeZ.getFloat(board));
+            tag.putInt("mark", m);
+            tag.putFloat("at", fMidZ.getFloat(board) + fKnifeZ.getFloat(board));
             s.sendAction("chop", tag);
             mRefresh.invoke(board, s);
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
@@ -406,8 +406,8 @@ public final class BoardSlice {
 
     private static void pollPress() {
         try {
-            Minecraft mc = Minecraft.m_91087_();
-            boolean down = org.lwjgl.glfw.GLFW.glfwGetMouseButton(mc.m_91268_().m_85439_(), 0) == 1;
+            Minecraft mc = Minecraft.getInstance();
+            boolean down = org.lwjgl.glfw.GLFW.glfwGetMouseButton(mc.getWindow().getWindow(), 0) == 1;
             boolean k = down && KnifeTricks.isKnifeHeld();
             if (k && !held) { presses++; held = true; }
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
@@ -452,12 +452,12 @@ public final class BoardSlice {
     private static int presses, stepPress = -1;
     private static void drag(float dt) {
         try {
-            Minecraft mc = Minecraft.m_91087_();
-            long win = mc.m_91268_().m_85439_();
+            Minecraft mc = Minecraft.getInstance();
+            long win = mc.getWindow().getWindow();
             boolean down = org.lwjgl.glfw.GLFW.glfwGetMouseButton(win, 0) == 1;
             double[] x = new double[1], y = new double[1];
             org.lwjgl.glfw.GLFW.glfwGetCursorPos(win, x, y);
-            float winH = Math.max(1, mc.m_91268_().m_85444_());
+            float winH = Math.max(1, mc.getWindow().getScreenHeight());
             float moved = Double.isNaN(lastMX) ? 0.0F : (float) (Math.hypot(x[0] - lastMX, y[0] - lastMY) / winH);
             lastMX = x[0]; lastMY = y[0];
             boolean knife = KnifeTricks.isKnifeHeld();
@@ -538,19 +538,19 @@ public final class BoardSlice {
     /** The fish's own fillet item (Farmer's Delight's raw salmon / cod slice, or a mod's fish_slice), if there is one. */
     private static ItemStack sliceItem() {
         try {
-            ResourceLocation key = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(item.m_41720_());
+            ResourceLocation key = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(item.getItem());
             if (key == null) return null;
-            String p = key.m_135815_();
+            String p = key.getPath();
             net.minecraft.world.item.Item cut = com.handsonextras.Recipes.cutOf(item);       // (whatever a knife on the board cuts this fish into: its own fillet, any mod)
-            if (cut != null && cut != item.m_41720_()) return new ItemStack(cut);
+            if (cut != null && cut != item.getItem()) return new ItemStack(cut);
             String[][] tries = {
                 {"farmersdelight", p.contains("salmon") ? "salmon_slice" : p.contains("cod") ? "cod_slice" : p + "_slice"},
-                {key.m_135827_(), p + "_slice"}, {key.m_135827_(), p + "_fillet"}, {key.m_135827_(), "raw_" + p + "_fillet"}
+                {key.getNamespace(), p + "_slice"}, {key.getNamespace(), p + "_fillet"}, {key.getNamespace(), "raw_" + p + "_fillet"}
             };   // (no salmon for other fish any more: with no fillet of its own a fish is cut in its own colours)
             for (String[] t : tries) {
                 String ns = t[0], name = t[1];
                 net.minecraft.world.item.Item it = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new ResourceLocation(ns, name));
-                if (it != null && !new ItemStack(it).m_41619_()) return new ItemStack(it);
+                if (it != null && !new ItemStack(it).isEmpty()) return new ItemStack(it);
             }
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
         return null;
@@ -876,8 +876,8 @@ public final class BoardSlice {
         n.moveTo(AX, AY, AZ, 0.0F);
         n.setVisible(true);
         try {
-            Minecraft mc = Minecraft.m_91087_();
-            boolean down = org.lwjgl.glfw.GLFW.glfwGetMouseButton(mc.m_91268_().m_85439_(), 0) == 1;
+            Minecraft mc = Minecraft.getInstance();
+            boolean down = org.lwjgl.glfw.GLFW.glfwGetMouseButton(mc.getWindow().getWindow(), 0) == 1;
             boolean press = down && !mouseWas;
             mouseWas = down;
             if (!press || boneAge < 0.4F) return;
@@ -958,7 +958,7 @@ public final class BoardSlice {
             for (int i = 0; i < w * h; i++) if (solid[i]) light.add(new int[]{i, lum(col[i])});
             light.sort((a, b) -> b[1] - a[1]);
             int nl = Math.max(1, light.size() / (fish ? 6 : 4));
-            Random rnd = new Random(stack.m_41720_().hashCode());
+            Random rnd = new Random(stack.getItem().hashCode());
             crumbSrc = new int[w * h];
             int l0 = light.get(0)[0], l1 = light.get(Math.min(light.size() - 1, Math.max(1, nl / 2)))[0];
             for (int i = 0; i < w * h; i++) crumbSrc[i] = l0;
@@ -1238,7 +1238,7 @@ public final class BoardSlice {
     private static void sfx(String id, float vol, float pitch) {
         if (st == null) return;
         try {
-            net.minecraft.sounds.SoundEvent e = net.minecraft.sounds.SoundEvent.m_262824_(new ResourceLocation("minecraft", id));
+            net.minecraft.sounds.SoundEvent e = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(new ResourceLocation("minecraft", id));
             st.playSound(e, null, Math.max(0.03F, vol * 0.55F), pitch * (0.92F + R.nextFloat() * 0.16F));
         } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
     }

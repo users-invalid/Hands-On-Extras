@@ -30,7 +30,7 @@ final class Shade {
     }
     static net.minecraft.client.renderer.MultiBufferSource wrap(net.minecraft.client.renderer.MultiBufferSource src) {
         readLight();
-        return rt -> wrapOne(src.m_6299_(rt));
+        return rt -> wrapOne(src.getBuffer(rt));
     }
     static com.mojang.blaze3d.vertex.VertexConsumer wrapOne(com.mojang.blaze3d.vertex.VertexConsumer to) {
         Class<?> vc = com.mojang.blaze3d.vertex.VertexConsumer.class;

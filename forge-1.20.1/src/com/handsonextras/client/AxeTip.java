@@ -17,10 +17,10 @@ public final class AxeTip {
     private static void tooltip(net.minecraftforge.event.entity.player.ItemTooltipEvent e) {
         try {
             ItemStack s = e.getItemStack();
-            if (s == null || s.m_41619_() || e.getToolTip() == null) return;
-            ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.m_41720_());
-            if (k == null || !k.m_135815_().endsWith("_axe") || k.m_135815_().endsWith("pickaxe")) return;
-            e.getToolTip().add(Component.m_237113_("§6Press §e" + Keys.name(Keys.CARVE) + "§6 at a log to make a chopping block"));
+            if (s == null || s.isEmpty() || e.getToolTip() == null) return;
+            ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.getItem());
+            if (k == null || !k.getPath().endsWith("_axe") || k.getPath().endsWith("pickaxe")) return;
+            e.getToolTip().add(Component.literal("§6Press §e" + Keys.name(Keys.CARVE) + "§6 at a log to make a chopping block"));
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
     }
 }

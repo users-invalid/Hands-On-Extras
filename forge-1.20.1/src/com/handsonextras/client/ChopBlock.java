@@ -51,8 +51,8 @@ public final class ChopBlock {
     private static float noT = 99.0F, noAxeT = 99.0F;
     private static boolean carryingLog() {
         try {
-            ItemStack c = Minecraft.m_91087_().f_91074_.f_36096_.m_142621_();
-            return c != null && !c.m_41619_() && com.handsonextras.station.ChopStation.isLog(c);
+            ItemStack c = Minecraft.getInstance().player.containerMenu.getCarried();
+            return c != null && !c.isEmpty() && com.handsonextras.station.ChopStation.isLog(c);
         } catch (Throwable t) { com.handsonextras.HO.oops(t); return false; }
     }
     /** Empty plank spots don't catch clicks (they sat over the block's top: a log couldn't be dropped onto it). */
@@ -61,7 +61,7 @@ public final class ChopBlock {
             StationState state = (StationState) s.state();
             for (int i = 0; i < 4; i++) {
                 ItemStack it = state.getItem(SlotRef.of("planks", i));
-                boolean full = it != null && !it.m_41619_();
+                boolean full = it != null && !it.isEmpty();
                 s.node("plank_" + i).ifPresent(n -> n.setEnabled(full));
             }
         } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
@@ -74,7 +74,7 @@ public final class ChopBlock {
     private static String shownModel = "";
     private static StationView shownAt;
     private static StationView st;
-    private static ItemStack axe = ItemStack.f_41583_, unusedLog = ItemStack.f_41583_;
+    private static ItemStack axe = ItemStack.EMPTY, unusedLog = ItemStack.EMPTY;
     private static final List<float[]> chips = new ArrayList<>();          // x, y, vx, vy, age, life, size, colour, floor (where it lands; NaN: it doesn't)
     /** A bad swing: the axe's stuck in the log. Hold the mouse and pull up to wrench it out (and the log splits as it comes). */
     private static boolean stuck;
@@ -83,7 +83,7 @@ public final class ChopBlock {
     private static int stuckWhich, swingsSinceStuck = 3;
     private static float[] stuckDir;                                   // the crack's line on screen {dx, dy} (the blade lies along it)
     private static int crackOn = -1;                                    // the log's crack shown: -1 none, 0 the whole log, 1 / 2 a laid half
-    private static ItemStack stuckLog = ItemStack.f_41583_;
+    private static ItemStack stuckLog = ItemStack.EMPTY;
     private static final float SPLIT_T = 0.35F;
 
     private static java.lang.reflect.Method mBeh; private static Class<?> mBehFor;
@@ -99,24 +99,24 @@ public final class ChopBlock {
         try {
             StationState state = (StationState) s.state();
             ItemStack it = state.getItem(SlotRef.of("wood", 0));
-            return it == null ? ItemStack.f_41583_ : it;
-        } catch (Throwable t) { com.handsonextras.HO.oops(t); return ItemStack.f_41583_; }
+            return it == null ? ItemStack.EMPTY : it;
+        } catch (Throwable t) { com.handsonextras.HO.oops(t); return ItemStack.EMPTY; }
     }
 
     /** The axe you carry (main hand first, then your inventory), else an iron one. */
     private static ItemStack yourAxe(Minecraft mc) {
         try {
-            ItemStack h = mc.f_91074_.m_21205_();
+            ItemStack h = mc.player.getMainHandItem();
             if (isAxe(h)) return h;
-            for (ItemStack it : mc.f_91074_.m_150109_().f_35974_) if (isAxe(it)) return it;
+            for (ItemStack it : mc.player.getInventory().items) if (isAxe(it)) return it;
         } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
-        return ItemStack.f_41583_;                                       // (no axe on you: none to pick up)
+        return ItemStack.EMPTY;                                       // (no axe on you: none to pick up)
     }
-    private static ItemStack fallback = ItemStack.f_41583_;
+    private static ItemStack fallback = ItemStack.EMPTY;
     private static boolean isAxe(ItemStack s) {
-        if (s == null || s.m_41619_()) return false;
-        ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.m_41720_());
-        return k != null && k.m_135815_().endsWith("_axe") && !k.m_135815_().endsWith("pickaxe");
+        if (s == null || s.isEmpty()) return false;
+        ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.getItem());
+        return k != null && k.getPath().endsWith("_axe") && !k.getPath().endsWith("pickaxe");
     }
 
     private static float[] restSpot(float W, float H) { return new float[]{W * 0.12F, H * 0.70F}; }
@@ -137,7 +137,7 @@ public final class ChopBlock {
         float W = HandCursor.guiW, H = HandCursor.guiH;
         float[] r = restSpot(W, H);
         boolean onRest = Math.hypot(x - r[0], y - r[1]) < H * 0.18F;
-        if (onRest && !holding && axe.m_41619_()) { sfx(s, "block.wood.hit", 0.5F, 1.5F); noAxeT = 0.0F; return true; }
+        if (onRest && !holding && axe.isEmpty()) { sfx(s, "block.wood.hit", 0.5F, 1.5F); noAxeT = 0.0F; return true; }
         if (onRest) {
             holding = !holding; armed = false;
             sfx(s, holding ? "item.armor.equip_iron" : "block.wood.place", 0.6F, holding ? 1.1F : 1.3F);
@@ -168,7 +168,7 @@ public final class ChopBlock {
             }
             if (pick >= 0) {
                 net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
-                t.m_128405_("half", pick);
+                t.putInt("half", pick);
                 s.sendAction(com.handsonextras.station.ChopStation.LAY, t);
                 sfx(s, "block.wood.place", 0.9F, 0.85F); sfx(s, "block.wood.fall", 0.6F, 0.9F);
                 return true;
@@ -183,7 +183,7 @@ public final class ChopBlock {
         long now = System.nanoTime();
         float dt = lastNs == 0L ? 0.016F : Math.min(0.1F, (now - lastNs) / 1.0e9F);
         lastNs = now;
-        float W = g.m_280182_(), H = g.m_280206_();
+        float W = g.guiWidth(), H = g.guiHeight();
         axe = yourAxe(mc);
         try { ChopHide.at = s.pos(); ChopHide.seenAt = System.nanoTime(); } catch (Throwable t) { com.handsonextras.HO.oops(t); }
         ItemStack log = logOn(s);
@@ -207,7 +207,7 @@ public final class ChopBlock {
         // what the swing comes down on: the whole log, or (split) the flat half you're aiming at
         float[] target = null;
         int which = 0;
-        if (!log.m_41619_()) {
+        if (!log.isEmpty()) {
             if (halves == 0) target = top;
             else if (flat != 0) {
                 if (!armed || aim < 0 || (flat & (aim == 1 ? 2 : 1)) == 0) {   // aim (while not lifted): the flat half nearer your hands
@@ -229,19 +229,19 @@ public final class ChopBlock {
             axe = lastLodged;
             boolean up = false;
             try { up = s.isFocused(); } catch (Throwable t) { com.handsonextras.HO.oops(t); }
-            if (!stuck && !log.m_41619_() && up) {
+            if (!stuck && !log.isEmpty() && up) {
                 float[] at = lw == 0 ? top : lw == 1 ? fa : fb;
                 if (at != null) {
                     stick(s, log, at, H, lw == 1 ? 1 : 0, hx, hy, false);
                     stuckHeld = false; holding = false;
                 }
             }
-        } else if (axe.m_41619_() && handing && !lastLodged.m_41619_()) axe = lastLodged;   // (pulled out: on its way back to you)
+        } else if (axe.isEmpty() && handing && !lastLodged.isEmpty()) axe = lastLodged;   // (pulled out: on its way back to you)
         // R (Hands On Extras keys): leave the axe stuck in the log; with your hands on a stuck one, let go of it
         boolean lk = Keys.down(Keys.LODGE);
         if (lk && !lodgeKeyWas) {
             if (stuck && stuckHeld) { stuckHeld = false; holding = false; sfx(s, "block.wood.place", 0.5F, 1.2F); }
-            else if (!stuck && holding && target != null && !log.m_41619_() && splitT >= SPLIT_T) {
+            else if (!stuck && holding && target != null && !log.isEmpty() && splitT >= SPLIT_T) {
                 stick(s, log, target, H, which, hx, hy, true);
                 stuckHeld = false; holding = false; armed = false;
             }
@@ -271,11 +271,11 @@ public final class ChopBlock {
         float[] r = restSpot(W, H);
         double mxy = Math.hypot(HandCursor.mouseGX - r[0], HandCursor.mouseGY - r[1]);
         hoverGlow += ((mxy < H * 0.18F ? 1.0F : 0.0F) - hoverGlow) * Math.min(1.0F, dt * 10.0F);
-        PoseStack ps = g.m_280168_();
+        PoseStack ps = g.pose();
         float armW = Math.max(36.0F, H * 0.17F);
-        ps.m_85836_(); ps.m_252880_(0.0F, 0.0F, 110.0F);               // the axe's spot: its ring always there (held or not)
+        ps.pushPose(); ps.translate(0.0F, 0.0F, 110.0F);               // the axe's spot: its ring always there (held or not)
         ring(g, r[0], r[1], H * 0.16F, holding ? 0.4F : 0.75F + 0.25F * hoverGlow);
-        ps.m_85849_();
+        ps.popPose();
         if (!holding && !stuck) {                                        // waiting at the side, leaning, in 3D
             float bob = (float) Math.sin(now / 1.0e9 * 1.6) * H * 0.006F;
             Axe3D.draw(g, axe, r[0], r[1] + bob + H * 0.12F, H * 0.56F / 22.0F, 15.0F * Axe3D.side(), 8.0F, -12.0F, 120.0F);
@@ -304,8 +304,8 @@ public final class ChopBlock {
         }
 
         // the chips flying
-        ps.m_85836_();
-        ps.m_252880_(0.0F, 0.0F, 330.0F);
+        ps.pushPose();
+        ps.translate(0.0F, 0.0F, 330.0F);
         for (java.util.Iterator<float[]> it = chips.iterator(); it.hasNext(); ) {
             float[] c = it.next();
             c[4] += dt;
@@ -314,17 +314,17 @@ public final class ChopBlock {
             float a = 1.0F - Math.max(0.0F, (c[4] - c[5] * 0.6F) / (c[5] * 0.4F));
             int col = (Math.round(a * 255.0F) << 24) | (Float.floatToRawIntBits(c[7]) & 0xFFFFFF);
             int x = Math.round(c[0]), y = Math.round(c[1]), w = Math.max(1, Math.round(c[6]));
-            g.m_280509_(x, y, x + w, y + w, col);
+            g.fill(x, y, x + w, y + w, col);
         }
-        ps.m_85849_();
+        ps.popPose();
 
         // a little hint
         noT += dt; noAxeT += dt;
-        if (axe.m_41619_()) { if (holding) { holding = false; armed = false; } stuck = false; }
+        if (axe.isEmpty()) { if (holding) { holding = false; armed = false; } stuck = false; }
         if (stuck) { hint(g, mc, W, H, stuckHeld ? "Stuck! Hold the mouse and pull up to wrench it out (" + Keys.name(Keys.LODGE) + ": let go)" : "Your axe is stuck in the log: click its handle to take hold"); return; }
-        if (axe.m_41619_() && (noAxeT < 2.0F || !log.m_41619_())) { hint(g, mc, W, H, "You need an axe in your inventory"); return; }
-        if (log.m_41619_() && planksOn(s)) { if (!holding && (carryingLog() || noT < 1.5F)) hint(g, mc, W, H, "Put the planks away first"); }
-        else if (log.m_41619_()) { if (!holding) hint(g, mc, W, H, "Put a log on the block"); }
+        if (axe.isEmpty() && (noAxeT < 2.0F || !log.isEmpty())) { hint(g, mc, W, H, "You need an axe in your inventory"); return; }
+        if (log.isEmpty() && planksOn(s)) { if (!holding && (carryingLog() || noT < 1.5F)) hint(g, mc, W, H, "Put the planks away first"); }
+        else if (log.isEmpty()) { if (!holding) hint(g, mc, W, H, "Put a log on the block"); }
         else if (halves != 0 && flat == 0) hint(g, mc, W, H, holding ? "Put the axe down, then click the halves to lay them flat" : "Click the halves to lay them flat");
         else if (!holding) hint(g, mc, W, H, standing != 0 ? "Lay the other half flat, or grab the axe" : "Grab the axe");
         else if (splitT >= SPLIT_T) hint(g, mc, W, H, armed ? "Now swing it down!" : (halves != 0 ? "Hold over a half, lift the axe up high..." : "Lift the axe up high...") + " (" + Keys.name(Keys.LODGE) + ": leave it in the log)");
@@ -351,7 +351,7 @@ public final class ChopBlock {
     /** Stuck with your hands on it (pulling) vs. left there in the log (an axe someone left: click its handle to take hold). */
     private static boolean stuckHeld;
     private static long unlodgeAt;                                       // (pulled out: the server hands it back in a moment)
-    private static ItemStack lastLodged = ItemStack.f_41583_;
+    private static ItemStack lastLodged = ItemStack.EMPTY;
     private static boolean lodgeKeyWas;
     /** The axe stuck in this block's log (the station keeps it, so it stays when you walk off): where (0 whole, 1 / 2 a laid half), or -1. */
     static int sceneQuad(Object st) {
@@ -397,14 +397,14 @@ public final class ChopBlock {
             StationState state = (StationState) s.state();
             for (int i = 0; i < 12; i++) {
                 ItemStack a = state.getItem(SlotRef.of(com.handsonextras.station.ChopStation.AXE, i));
-                if (a != null && !a.m_41619_()) { lastLodged = a.m_41777_(); lodgedDir = i & 3; return i / 4; }
+                if (a != null && !a.isEmpty()) { lastLodged = a.copy(); lodgedDir = i & 3; return i / 4; }
             }
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
         return -1;
     }
     private static float[] stuckPose(float H) {
         float[] w = stuck ? worldAxeNow() : null;
-        if (w == null || st == null || axe.m_41619_()) return null;
+        if (w == null || st == null || axe.isEmpty()) return null;
         float[] r = Axe3D.scenePoint(axe, w[0], w[1], w[2], w[3], 0.8F, 40.0F, w[5], 0.0F, 0.0F, 0.0F);
         float[] l = Axe3D.scenePoint(axe, w[0], w[1], w[2], w[3], 0.8F, 40.0F, w[5], 0.0F, Axe3D.leftGrip(), 0.0F);
         if (r == null || l == null) return null;
@@ -440,10 +440,10 @@ public final class ChopBlock {
     private static void slit(GuiGraphics g, float[] a, float[] b, float S, boolean front) {
         // a cut in the log's top where the blade goes in, drawn over the axe: past both ends of the blade, a dark gap
         // with a light split-wood lip on each side (so the blade reads as going into it, not sitting in front of it)
-        PoseStack ps = g.m_280168_();
-        ps.m_85836_();
-        ps.m_252880_(0.0F, 0.0F, 20.0F);                                // (over the axe: the blade goes into it)
-        g.m_280262_();                                              // the axe down first
+        PoseStack ps = g.pose();
+        ps.pushPose();
+        ps.translate(0.0F, 0.0F, 20.0F);                                // (over the axe: the blade goes into it)
+        g.flush();                                              // the axe down first
         depthTest(false);                                       // (the axe's 3D head reaches nearer than any depth we'd give it)
         try {
         float dx = b[0] - a[0], dy = b[1] - a[1], len = (float) Math.hypot(dx, dy);
@@ -459,13 +459,13 @@ public final class ChopBlock {
             float edge = ext <= 0.0F ? 1.0F : Math.min(t, 1.0F - t) * full / ext;          // (tapering at the two ends)
             int th = Math.max(1, Math.round(gap * Math.min(1.0F, 0.35F + edge)));
             int x = Math.round(ax + (bx - ax) * t), y = Math.round(ay + (by - ay) * t);
-            if (!front) g.m_280509_(x - 1, y - th / 2 - 1, x + 1, y - th / 2, 0x80C9A26A);          // the lip above
-            g.m_280509_(x - 1, front ? y : y - th / 2, x + 1, y - th / 2 + th, 0xF01A0E05);        // the gap
-            g.m_280509_(x - 1, y - th / 2 + th, x + 1, y - th / 2 + th + 1, 0x80D8B47A);   // the lip below
+            if (!front) g.fill(x - 1, y - th / 2 - 1, x + 1, y - th / 2, 0x80C9A26A);          // the lip above
+            g.fill(x - 1, front ? y : y - th / 2, x + 1, y - th / 2 + th, 0xF01A0E05);        // the gap
+            g.fill(x - 1, y - th / 2 + th, x + 1, y - th / 2 + th + 1, 0x80D8B47A);   // the lip below
         }
-        g.m_280262_();
+        g.flush();
         } finally { depthTest(true); }
-        ps.m_85849_();
+        ps.popPose();
     }
 
     /**
@@ -477,8 +477,8 @@ public final class ChopBlock {
     private static Object markItem;
     private static void crackLog(StationView s, ItemStack log, int halves) {
         try {
-            if (stuck && !log.m_41619_()) { markKind = halves == 0 ? 0 : stuckWhich == 1 ? 1 : 2; markHalves = halves; markItem = log.m_41720_(); }
-            boolean still = !log.m_41619_() && log.m_41720_() == markItem && halves == markHalves;
+            if (stuck && !log.isEmpty()) { markKind = halves == 0 ? 0 : stuckWhich == 1 ? 1 : 2; markHalves = halves; markItem = log.getItem(); }
+            boolean still = !log.isEmpty() && log.getItem() == markItem && halves == markHalves;
             if (!still) markKind = -1;
             int want = markKind;
             int cut = com.handsonextras.station.ChopStation.cutOf(log);      // the cut kept on the log itself (it stays when you leave)
@@ -491,14 +491,14 @@ public final class ChopBlock {
             if (a == null || b == null || la == null || lb == null) return;
             if (want == crackOn && crackModel.equals(shownModel) && Math.abs(turnDeg - crackTurn) < 0.5F) return;
             crackTurn = turnDeg;
-            String m = shownModel.isEmpty() ? modelOf(log.m_41619_() ? stuckLog : log) : shownModel;
+            String m = shownModel.isEmpty() ? modelOf(log.isEmpty() ? stuckLog : log) : shownModel;
             String was = crackModel.isEmpty() ? m : crackModel;
-            if (crackOn == 0) { piece(a, was + "_a", (log.m_41619_() ? stuckLog : log)); piece(b, was + "_b", (log.m_41619_() ? stuckLog : log)); }
-            if (crackOn == 1 || crackOn == 2) piece((crackOn == 1 ? la : lb), was + "_flat", (log.m_41619_() ? stuckLog : log));
-            if (want == 0) { piece(a, m + "_a_crack", (log.m_41619_() ? stuckLog : log)); piece(b, m + "_b_crack", (log.m_41619_() ? stuckLog : log)); }
+            if (crackOn == 0) { piece(a, was + "_a", (log.isEmpty() ? stuckLog : log)); piece(b, was + "_b", (log.isEmpty() ? stuckLog : log)); }
+            if (crackOn == 1 || crackOn == 2) piece((crackOn == 1 ? la : lb), was + "_flat", (log.isEmpty() ? stuckLog : log));
+            if (want == 0) { piece(a, m + "_a_crack", (log.isEmpty() ? stuckLog : log)); piece(b, m + "_b_crack", (log.isEmpty() ? stuckLog : log)); }
             float turn = want == 0 ? turnDeg : 0.0F;
             if (halves == 0) { a.rotateTo(0.0F, turn, 0.0F, 0.0F); b.rotateTo(0.0F, turn, 0.0F, 0.0F); }
-            if (want == 1 || want == 2) piece((want == 1 ? la : lb), m + "_flat_crack", (log.m_41619_() ? stuckLog : log));
+            if (want == 1 || want == 2) piece((want == 1 ? la : lb), m + "_flat_crack", (log.isEmpty() ? stuckLog : log));
             crackOn = want; crackModel = m;
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
     }
@@ -582,9 +582,9 @@ public final class ChopBlock {
         if (!fresh) return;                                              // (one already there: no swing, no sound)
         try {                                                            // the station keeps it: it's out of your hands, stuck there
             net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
-            t.m_128405_("where", stuckFlat ? (which == 1 ? 1 : 2) : 0);
-            t.m_128405_("dir", sceneQuad(s));
-            t.m_128405_("yaw", (Math.round(sceneYaw(s) / 90.0F) % 4 + 4) % 4 * 90);
+            t.putInt("where", stuckFlat ? (which == 1 ? 1 : 2) : 0);
+            t.putInt("dir", sceneQuad(s));
+            t.putInt("yaw", (Math.round(sceneYaw(s) / 90.0F) % 4 + 4) % 4 * 90);
             s.sendAction(com.handsonextras.station.ChopStation.LODGE, t);
         } catch (Throwable e) { com.handsonextras.HO.oops(e); }
         thudT = 99.0F;
@@ -604,7 +604,7 @@ public final class ChopBlock {
         if (stuckGrip == null) { stuck = false; return; }
         stuckT += dt; creakT += dt;
         boolean down = false;
-        try { down = GLFW.glfwGetMouseButton(Minecraft.m_91087_().m_91268_().m_85439_(), 0) == 1; } catch (Throwable t) { com.handsonextras.HO.oops(t); }
+        try { down = GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().getWindow(), 0) == 1; } catch (Throwable t) { com.handsonextras.HO.oops(t); }
         float[] sp = stuckPose(H);
         if (sp != null) { stuckGrip[0] = sp[0]; stuckGrip[1] = sp[1]; }
         float up = stuckGrip[1] - HandCursor.mouseGY;                     // how far above the handle you're pulling
@@ -647,7 +647,7 @@ public final class ChopBlock {
                     0.0F, 0.45F + R.nextFloat() * 0.5F, 1.0F + R.nextFloat() * 2.5F, Float.intBitsToFloat(cols[R.nextInt(cols.length)]), landing(H)});
         }
         net.minecraft.nbt.CompoundTag t = new net.minecraft.nbt.CompoundTag();
-        t.m_128405_("half", which);
+        t.putInt("half", which);
         s.sendAction(com.handsonextras.station.ChopStation.ACTION_SPLIT, t);
     }
 
@@ -656,30 +656,30 @@ public final class ChopBlock {
             double t = i / 48.0 * Math.PI * 2;
             int x = Math.round(cx + (float) Math.cos(t) * r), y = Math.round(cy + (float) Math.sin(t) * r * 0.8F);
             int al = Math.round(170 + 85 * a);
-            g.m_280509_(x - 1, y - 1, x + 1, y + 1, (Math.max(0, Math.min(255, al)) << 24) | 0xFFE9A8);
+            g.fill(x - 1, y - 1, x + 1, y + 1, (Math.max(0, Math.min(255, al)) << 24) | 0xFFE9A8);
         }
     }
 
     static void hint(GuiGraphics g, Minecraft mc, float W, float H, String text) {
-        int w = mc.f_91062_.m_92895_(text);
+        int w = mc.font.width(text);
         final float SC = 0.7F;                                   // smaller, and low on the screen
-        PoseStack ps = g.m_280168_();
-        ps.m_85836_();
-        ps.m_252880_(W / 2.0F, H - 22.0F, 700.0F);
-        ps.m_85841_(SC, SC, 1.0F);
+        PoseStack ps = g.pose();
+        ps.pushPose();
+        ps.translate(W / 2.0F, H - 22.0F, 700.0F);
+        ps.scale(SC, SC, 1.0F);
         int x = Math.round(-w / 2.0F), y = 0;
-        g.m_280509_(x - 6, y - 4, x + w + 6, y + 11, 0x96140C06);
-        g.m_280509_(x - 6, y - 4, x + w + 6, y - 3, 0xDCE8B84A);
-        g.m_280509_(x - 6, y + 10, x + w + 6, y + 11, 0xDCE8B84A);
-        g.m_280056_(mc.f_91062_, text, x, y, 0xFFF2D18A, true);
-        ps.m_85849_();
+        g.fill(x - 6, y - 4, x + w + 6, y + 11, 0x96140C06);
+        g.fill(x - 6, y - 4, x + w + 6, y - 3, 0xDCE8B84A);
+        g.fill(x - 6, y + 10, x + w + 6, y + 11, 0xDCE8B84A);
+        g.drawString(mc.font, text, x, y, 0xFFF2D18A, true);
+        ps.popPose();
     }
 
 
     static void sfx(StationView s, String id, float vol, float pitch) {
         if (s == null) return;
         try {
-            net.minecraft.sounds.SoundEvent e = net.minecraft.sounds.SoundEvent.m_262824_(new ResourceLocation("minecraft", id));
+            net.minecraft.sounds.SoundEvent e = net.minecraft.sounds.SoundEvent.createVariableRangeEvent(new ResourceLocation("minecraft", id));
             s.playSound(e, null, vol, pitch * (0.95F + R.nextFloat() * 0.1F));
         } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
     }
@@ -692,9 +692,9 @@ public final class ChopBlock {
             com.pockyl.diegesis.api.client.NodeView a = s.node("half_a").orElse(null), b = s.node("half_b").orElse(null);
             com.pockyl.diegesis.api.client.NodeView la = s.node("flat_a").orElse(null), lb = s.node("flat_b").orElse(null);
             if (a == null || b == null || la == null || lb == null) { s.node("log").ifPresent(n -> { n.setVisible(true); n.scaleTo(1.0F, 0.0F); }); return; }
-            if (log.m_41619_()) { a.setVisible(false); b.setVisible(false); la.setVisible(false); lb.setVisible(false); shownHalves = -1; return; }
+            if (log.isEmpty()) { a.setVisible(false); b.setVisible(false); la.setVisible(false); lb.setVisible(false); shownHalves = -1; return; }
             String m = modelOf(log);
-            String itemNow = String.valueOf(log.m_41720_());
+            String itemNow = String.valueOf(log.getItem());
             if (!m.equals(shownModel) || !itemNow.equals(shownItem)) {
                 shownModel = m; shownItem = itemNow;
                 piece(a, m + "_a", log);
@@ -735,20 +735,20 @@ public final class ChopBlock {
     /** Wood that has bark on all six sides (oak wood, crimson hyphae...): no end grain to show. */
     static boolean barkAllRound(ItemStack log) {
         try {
-            String n = String.valueOf(ForgeRegistries.ITEMS.getKey(log.m_41720_()));
+            String n = String.valueOf(ForgeRegistries.ITEMS.getKey(log.getItem()));
             return n.endsWith("_wood") || n.endsWith("_hyphae") || n.endsWith(":wood") || n.endsWith("_bark");
         } catch (Throwable t) { return false; }
     }
     static Object[] skinOf(ItemStack log) {
         try {
-            if (log == null || log.m_41619_()) return null;
+            if (log == null || log.isEmpty()) return null;
             net.minecraft.world.item.Item pl = com.handsonextras.station.ChopStation.planksFor(log);
             if (pl == null) return null;
             ResourceLocation k = ForgeRegistries.ITEMS.getKey(pl);
             if (k == null) return null;
             boolean barkAllRound = barkAllRound(log);                  // (wood / hyphae: bark on every side, no rings anywhere)
-            if (!barkAllRound && k.m_135827_().equals("minecraft") && WOODS.contains(k.m_135815_().replace("_planks", ""))) return null;
-            return ChopSkin.of(log.m_41720_(), pl);
+            if (!barkAllRound && k.getNamespace().equals("minecraft") && WOODS.contains(k.getPath().replace("_planks", ""))) return null;
+            return ChopSkin.of(log.getItem(), pl);
         } catch (Throwable t) { com.handsonextras.HO.oops(t); return null; }
     }
     /** A split-log piece on its node: our model, or (another mod's wood) drawn by a painter in that wood's pictures. */
@@ -773,7 +773,7 @@ public final class ChopBlock {
     private static com.pockyl.diegesis.api.scene.Visual emptyVisual() {
         // (an item visual of nothing: Diegesis draws an empty item as nothing; a visual with no model at all throws
         // before the painter is reached, which left the log invisible)
-        try { return com.pockyl.diegesis.api.scene.Visual.ofItem(net.minecraft.world.item.ItemStack.f_41583_.m_41720_()); } catch (Throwable t) { com.handsonextras.HO.oops(t); return null; }
+        try { return com.pockyl.diegesis.api.scene.Visual.ofItem(net.minecraft.world.item.ItemStack.EMPTY.getItem()); } catch (Throwable t) { com.handsonextras.HO.oops(t); return null; }
     }
     private static final java.util.Set<String> WOODS = java.util.Set.of("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "crimson", "warped");
     /**
@@ -785,19 +785,19 @@ public final class ChopBlock {
     public static void idleLook(StationView s) {
         try {
             ItemStack log = logOn(s);
-            int halves = log.m_41619_() ? 0 : com.handsonextras.station.ChopStation.halvesOf(log);
+            int halves = log.isEmpty() ? 0 : com.handsonextras.station.ChopStation.halvesOf(log);
             int flat = halves == 0 ? 0 : com.handsonextras.station.ChopStation.flatOf(log) & halves;
             int slot = com.handsonextras.station.ChopStation.lodgedAt((StationState) s.state());
             int lw = com.handsonextras.station.ChopStation.whereOf(slot);
             float xc = lw == 0 ? cutTurn(s, log, com.handsonextras.station.ChopStation.dirOf(slot)) : 0.0F;
-            String m = log.m_41619_() ? "" : modelOf(log);
-            String key = m + "|" + (log.m_41619_() ? "" : String.valueOf(log.m_41720_())) + "|" + halves + "|" + flat + "|" + lw + "|" + Math.round(xc);
+            String m = log.isEmpty() ? "" : modelOf(log);
+            String key = m + "|" + (log.isEmpty() ? "" : String.valueOf(log.getItem())) + "|" + halves + "|" + flat + "|" + lw + "|" + Math.round(xc);
             if (key.equals(idleShown.get(s))) return;
             com.pockyl.diegesis.api.client.NodeView a = s.node("half_a").orElse(null), b = s.node("half_b").orElse(null);
             com.pockyl.diegesis.api.client.NodeView la = s.node("flat_a").orElse(null), lb = s.node("flat_b").orElse(null);
             if (a == null || b == null || la == null || lb == null) return;
             idleShown.put(s, key);
-            if (log.m_41619_()) { a.setVisible(false); b.setVisible(false); la.setVisible(false); lb.setVisible(false); return; }
+            if (log.isEmpty()) { a.setVisible(false); b.setVisible(false); la.setVisible(false); lb.setVisible(false); return; }
             s.node("log").ifPresent(n -> { n.setVisible(true); n.scaleTo(0.001F, 0.0F); });   // (shrunk to nothing, not hidden: a block showing no item isn't drawn at all away from it)
             boolean whole = halves == 0;
             piece(a, m + (whole && lw == 0 ? "_a_crack" : "_a"), log); piece(b, m + (whole && lw == 0 ? "_b_crack" : "_b"), log);
@@ -813,9 +813,9 @@ public final class ChopBlock {
 
     static String modelOf(ItemStack log) {
         try {
-            String path = ForgeRegistries.ITEMS.getKey(log.m_41720_()).m_135815_();
+            String path = ForgeRegistries.ITEMS.getKey(log.getItem()).getPath();
             net.minecraft.world.item.Item pl = com.handsonextras.station.ChopStation.planksFor(log);
-            String w = pl == null ? "oak" : ForgeRegistries.ITEMS.getKey(pl).m_135815_().replace("_planks", "");
+            String w = pl == null ? "oak" : ForgeRegistries.ITEMS.getKey(pl).getPath().replace("_planks", "");
             if (!WOODS.contains(w)) w = "oak";
             return (path.startsWith("stripped_") ? "stripped_" : "") + w;
         } catch (Throwable t) { com.handsonextras.HO.oops(t); return "oak"; }
@@ -841,39 +841,39 @@ public final class ChopBlock {
     static void clientTick(Minecraft mc) {
         try {
             Mastery.tick(mc);
-            boolean g = mc.f_91080_ == null && Keys.down(Keys.FISH);   // G: the fish off your spear
+            boolean g = mc.screen == null && Keys.down(Keys.FISH);   // G: the fish off your spear
             boolean gPressed = g && !gWas;
             gWas = g;
-            long win = mc.m_91268_().m_85439_();
-            if (gPressed && mc.f_91074_ != null) {
-                ItemStack sp = mc.f_91074_.m_21205_();
+            long win = mc.getWindow().getWindow();
+            if (gPressed && mc.player != null) {
+                ItemStack sp = mc.player.getMainHandItem();
                 if (com.handsonextras.Spears.isSpear(sp) && com.handsonextras.Spears.fishOn(sp) != null) SpearLook.startTakeOff();   // (slides down your hand; your other hand takes it)
             }
-            boolean r = mc.f_91080_ == null && Keys.down(Keys.CARVE);
+            boolean r = mc.screen == null && Keys.down(Keys.CARVE);
             boolean pressed = r && !rWas;
             rWas = r;
-            if (!pressed || mc.f_91074_ == null) return;
-            ItemStack held = mc.f_91074_.m_21205_();
-            ResourceLocation hk = held == null || held.m_41619_() ? null : ForgeRegistries.ITEMS.getKey(held.m_41720_());
-            if (hk == null || !hk.m_135815_().endsWith("_axe") || hk.m_135815_().endsWith("pickaxe")) return;
+            if (!pressed || mc.player == null) return;
+            ItemStack held = mc.player.getMainHandItem();
+            ResourceLocation hk = held == null || held.isEmpty() ? null : ForgeRegistries.ITEMS.getKey(held.getItem());
+            if (hk == null || !hk.getPath().endsWith("_axe") || hk.getPath().endsWith("pickaxe")) return;
             Object hit = Minecraft.class.getField("f_91077_").get(mc);
             if (hit == null || !String.valueOf(hit.getClass().getMethod("m_6662_").invoke(hit)).equals("BLOCK")) return;
             Object pos = hit.getClass().getMethod("m_82425_").invoke(hit);
             int x = (Integer) pos.getClass().getMethod("m_123341_").invoke(pos), y = (Integer) pos.getClass().getMethod("m_123342_").invoke(pos), z = (Integer) pos.getClass().getMethod("m_123343_").invoke(pos);
-            Object level = mc.f_91073_;
+            Object level = mc.level;
             Object state = null;
             for (java.lang.reflect.Method m : level.getClass().getMethods()) if (m.getName().equals("m_8055_") && m.getParameterCount() == 1) { state = m.invoke(level, pos); break; }
             Object block = state.getClass().getMethod("m_60734_").invoke(state);
             ResourceLocation bk = ForgeRegistries.BLOCKS.getKey((net.minecraft.world.level.block.Block) block);
             if (bk == null) return;                                       // (any mod's wood: the server checks it has planks)
-            String p = bk.m_135815_();
+            String p = bk.getPath();
             if (!(p.contains("log") || p.contains("stem") || p.contains("wood") || p.contains("hyphae") || p.contains("trunk"))) return;   // (the server checks it really makes planks)
             com.handsonextras.forge.PackReach.carve(x, y, z);
             // swing your arm
             try {
                 Class<?> hand = Class.forName("net.minecraft.world.InteractionHand");
                 Object main = hand.getField("MAIN_HAND").get(null);
-                mc.f_91074_.getClass().getMethod("m_6674_", hand).invoke(mc.f_91074_, main);
+                mc.player.getClass().getMethod("m_6674_", hand).invoke(mc.player, main);
             } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
         } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
     }

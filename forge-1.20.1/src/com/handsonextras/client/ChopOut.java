@@ -17,26 +17,26 @@ public final class ChopOut {
     public static boolean draw(net.minecraft.world.entity.Entity e, double x, double y, double z, PoseStack ps, MultiBufferSource buf, int light) {
         try {
             if (e == null || !isDisplay(e.getClass())) return false;
-            net.minecraft.network.chat.Component nm = e.m_7770_();
+            net.minecraft.network.chat.Component nm = e.getCustomName();
             if (nm == null) return false;
             String s = nm.getString();
             if (!s.startsWith("hox_chop|")) return false;
             String[] f = s.split("\\|", -1);
             if (f.length < 12) return true;
-            ps.m_85836_();
+            ps.pushPose();
             try {
-                ps.m_252880_((float) (x), (float) (y), (float) (z));                                       // (the block's top, its middle)
+                ps.translate((float) (x), (float) (y), (float) (z));                                       // (the block's top, its middle)
                 String logId = f[1];
                 int halves = parse(f[2], 0), flat = parse(f[3], 0), cut = parse(f[4], -1);
                 float yaw = f[5].equals("x") ? 0.0F : parse(f[5], 0);
-                ps.m_252781_(new org.joml.Quaternionf().rotateY((float) Math.toRadians(yaw)));   // (the cut's way round: the close-up's z along it)
-                ps.m_252880_((float) (-0.5), (float) (-1.0), (float) (-0.5));
-                ps.m_85841_(1.0F / 16.0F, 1.0F / 16.0F, 1.0F / 16.0F);            // scene pixels, as in the close-up
+                ps.mulPose(new org.joml.Quaternionf().rotateY((float) Math.toRadians(yaw)));   // (the cut's way round: the close-up's z along it)
+                ps.translate((float) (-0.5), (float) (-1.0), (float) (-0.5));
+                ps.scale(1.0F / 16.0F, 1.0F / 16.0F, 1.0F / 16.0F);            // scene pixels, as in the close-up
                 int where = cut < 0 ? -1 : cut / 4;
                 if (!logId.equals("-")) {
                     ItemStack log = stack(logId);
-                    skin = log.m_41619_() ? null : ChopBlock.skinOf(log);
-                    String m = log.m_41619_() ? "oak" : ChopBlock.modelOf(log);
+                    skin = log.isEmpty() ? null : ChopBlock.skinOf(log);
+                    String m = log.isEmpty() ? "oak" : ChopBlock.modelOf(log);
                     boolean whole = halves == 0;
                     if (whole) {
                         model(ps, buf, light, m + (where == 0 ? "_a_crack" : "_a"), 8, 16, 8, 0, 0);
@@ -57,17 +57,17 @@ public final class ChopOut {
                 for (int i = 0; i < 4; i++) {
                     if (f[6 + i].equals("-")) continue;
                     ItemStack p = stack(f[6 + i]);
-                    if (!p.m_41619_()) item(ps, buf, light, p, planks[i]);
+                    if (!p.isEmpty()) item(ps, buf, light, p, planks[i]);
                 }
                 if (!f[10].equals("-")) {
                     ItemStack ax = stack(f[10]);
                     int slot = parse(f[11], 0), w = slot / 4;
-                    if (!ax.m_41619_()) {
+                    if (!ax.isEmpty()) {
                         if (w == 0) Axe3D.drawWorld(ps, buf, ax, 8.0F, 32.0F, 8.0F, 3.0F, 0.8F, light, 40.0F, ChopBlock.LEAN);
                         else Axe3D.drawWorld(ps, buf, ax, 8.0F, 21.0F, w == 1 ? 13.0F : 3.0F, 1.5F, 0.8F, light, 40.0F, ChopBlock.LEAN);
                     }
                 }
-            } finally { ps.m_85849_(); }
+            } finally { ps.popPose(); }
             return true;
         } catch (Throwable t) { com.handsonextras.HO.oops(t); return false; }
     }
@@ -86,8 +86,8 @@ public final class ChopOut {
             try {
                 int c = k.indexOf(':');
                 net.minecraft.world.item.Item it = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation(k.substring(0, c), k.substring(c + 1)));
-                return it == null ? ItemStack.f_41583_ : new ItemStack(it);
-            } catch (Throwable t) { return ItemStack.f_41583_; }
+                return it == null ? ItemStack.EMPTY : new ItemStack(it);
+            } catch (Throwable t) { return ItemStack.EMPTY; }
         });
     }
 
@@ -122,14 +122,14 @@ public final class ChopOut {
                 if (p.length == 3 && java.util.List.class.isAssignableFrom(m.getReturnType()) && p[1].isEnum()) { mQuads = m; dirs = p[1].getEnumConstants(); break; }
             }
         }
-        ps.m_85836_();
-        ps.m_252880_((float) (nx + dx), (float) (ny), (float) (nz));
-        if (rz != 0.0F) ps.m_252781_(new org.joml.Quaternionf().rotationZ((float) Math.toRadians(rz)));
-        ps.m_252880_((float) (-8.0), (float) (0.0), (float) (-8.0));
-        ps.m_85841_(16.0F, 16.0F, 16.0F);
+        ps.pushPose();
+        ps.translate((float) (nx + dx), (float) (ny), (float) (nz));
+        if (rz != 0.0F) ps.mulPose(new org.joml.Quaternionf().rotationZ((float) Math.toRadians(rz)));
+        ps.translate((float) (-8.0), (float) (0.0), (float) (-8.0));
+        ps.scale(16.0F, 16.0F, 16.0F);
         // its quads, straight into the buffer (as they are: no tint, no overlay), shaded by which way they face
-        com.mojang.blaze3d.vertex.VertexConsumer vc = buf.m_6299_(net.minecraft.client.renderer.Sheets.m_110790_());
-        org.joml.Matrix4f pose = ps.m_85850_().m_252922_();
+        com.mojang.blaze3d.vertex.VertexConsumer vc = buf.getBuffer(net.minecraft.client.renderer.Sheets.solidBlockSheet());
+        org.joml.Matrix4f pose = ps.last().pose();
         org.joml.Vector3f v = new org.joml.Vector3f();
         for (int di = -1; di < dirs.length; di++) {
             java.util.List<?> qs = (java.util.List<?>) mQuads.invoke(model, null, di < 0 ? null : dirs[di], null);
@@ -150,11 +150,11 @@ public final class ChopOut {
                     v.set(Float.intBitsToFloat(d[o]), Float.intBitsToFloat(d[o + 1]), Float.intBitsToFloat(d[o + 2]));
                     pose.transformPosition(v);
                     float[] uv = to == null ? new float[]{Float.intBitsToFloat(d[o + 4]), Float.intBitsToFloat(d[o + 5])} : ChopSkin.remap(from, to, Float.intBitsToFloat(d[o + 4]), Float.intBitsToFloat(d[o + 5]));
-                    vc.m_5954_(v.x, v.y, v.z, tn == null ? sh : Math.min(1.0F, sh * tn[0]), tn == null ? sh : Math.min(1.0F, sh * tn[1]), tn == null ? sh : Math.min(1.0F, sh * tn[2]), 1.0F, uv[0], uv[1], 655360, light, 0.0F, 1.0F, 0.0F);
+                    vc.vertex(v.x, v.y, v.z, tn == null ? sh : Math.min(1.0F, sh * tn[0]), tn == null ? sh : Math.min(1.0F, sh * tn[1]), tn == null ? sh : Math.min(1.0F, sh * tn[2]), 1.0F, uv[0], uv[1], 655360, light, 0.0F, 1.0F, 0.0F);
                 }
             }
         }
-        ps.m_85849_();
+        ps.popPose();
     }
 
     // ---- an item lying flat on the block (as the close-up's "flat" display)
@@ -164,7 +164,7 @@ public final class ChopOut {
     private static final java.util.Map<Class<?>, java.lang.reflect.Method> QUADS = new java.util.HashMap<>();
     private static void item(PoseStack ps, MultiBufferSource buf, int light, ItemStack st, float[] at) throws Exception {
         if (itemRenderer == null) {
-            Object mc = net.minecraft.client.Minecraft.m_91087_();
+            Object mc = net.minecraft.client.Minecraft.getInstance();
             for (java.lang.reflect.Method m : mc.getClass().getMethods())
                 if (m.getParameterCount() == 0 && m.getReturnType().getSimpleName().equals("ItemRenderer")) { itemRenderer = m.invoke(mc); break; }
             for (java.lang.reflect.Method m : itemRenderer.getClass().getMethods()) {
@@ -173,22 +173,22 @@ public final class ChopOut {
                 if (p.length == 4 && p[0] == ItemStack.class && p[3] == int.class && m.getReturnType().isInterface() && !p[1].isPrimitive()) mGetItemModel = m;
             }
         }
-        ps.m_85836_();
-        ps.m_252880_((float) (at[0]), (float) (at[1] + 2.2F), (float) (at[2]));
-        { float h = (float) Math.toRadians(45); ps.m_252781_(new org.joml.Quaternionf().rotateY((float) Math.toRadians(at[3]))); }
-        ps.m_85841_(8.5F, 8.5F, 8.5F);
+        ps.pushPose();
+        ps.translate((float) (at[0]), (float) (at[1] + 2.2F), (float) (at[2]));
+        { float h = (float) Math.toRadians(45); ps.mulPose(new org.joml.Quaternionf().rotateY((float) Math.toRadians(at[3]))); }
+        ps.scale(8.5F, 8.5F, 8.5F);
         // its own model, held as an item frame holds it, its quads straight into the buffer (as the log: no red tint)
         Object bm = mGetItemModel == null ? null : mGetItemModel.invoke(itemRenderer, st, null, null, 0);
         if (bm != null) {
             for (java.lang.reflect.Method m : bm.getClass().getMethods())
                 if (m.getName().equals("applyTransform") && m.getParameterCount() == 3) { Object r = m.invoke(bm, ctxNone, ps, false); if (r != null) bm = r; break; }
-            ps.m_252880_(-0.5F, -0.5F, -0.5F);
+            ps.translate(-0.5F, -0.5F, -0.5F);
             emit(ps, buf, light, bm);
         } else if (mStatic != null) {
-            mStatic.invoke(itemRenderer, st, ctxNone, light, net.minecraft.client.renderer.texture.OverlayTexture.f_118083_, ps, buf, null, 0);
+            mStatic.invoke(itemRenderer, st, ctxNone, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, ps, buf, null, 0);
         }
 
-        ps.m_85849_();
+        ps.popPose();
     }
     private static void emit(PoseStack ps, MultiBufferSource buf, int light, Object model) throws Exception {
         java.lang.reflect.Method qm = QUADS.get(model.getClass());
@@ -201,8 +201,8 @@ public final class ChopOut {
             QUADS.put(model.getClass(), qm);
         }
         // its quads, straight into the buffer (as they are: no tint, no overlay), shaded by which way they face
-        com.mojang.blaze3d.vertex.VertexConsumer vc = buf.m_6299_(net.minecraft.client.renderer.Sheets.m_110790_());
-        org.joml.Matrix4f pose = ps.m_85850_().m_252922_();
+        com.mojang.blaze3d.vertex.VertexConsumer vc = buf.getBuffer(net.minecraft.client.renderer.Sheets.solidBlockSheet());
+        org.joml.Matrix4f pose = ps.last().pose();
         org.joml.Vector3f v = new org.joml.Vector3f();
         for (int di = -1; di < dirs.length; di++) {
             java.util.List<?> qs = (java.util.List<?>) qm.invoke(model, null, di < 0 ? null : dirs[di], null);
@@ -219,7 +219,7 @@ public final class ChopOut {
                     int o = i * 8;
                     v.set(Float.intBitsToFloat(d[o]), Float.intBitsToFloat(d[o + 1]), Float.intBitsToFloat(d[o + 2]));
                     pose.transformPosition(v);
-                    vc.m_5954_(v.x, v.y, v.z, sh, sh, sh, 1.0F, Float.intBitsToFloat(d[o + 4]), Float.intBitsToFloat(d[o + 5]), 655360, light, 0.0F, 1.0F, 0.0F);
+                    vc.vertex(v.x, v.y, v.z, sh, sh, sh, 1.0F, Float.intBitsToFloat(d[o + 4]), Float.intBitsToFloat(d[o + 5]), 655360, light, 0.0F, 1.0F, 0.0F);
                 }
             }
         }
