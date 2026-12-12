@@ -1,0 +1,18 @@
+Hands On Extras — credits
+=========================
+
+Hands On Extras is an add-on for Hands-On Delight by Pocky, and requires it.
+Hands-On Delight and Diegesis remain the work of their authors; this add-on ships
+none of their code.
+
+3D buckets
+----------
+The 3D bucket models and textures (the metal pail and the per-liquid fills used for
+both the vanilla buckets and the Extra Delight buckets) are from the resource pack:
+
+    Fresh Buckets — "3D Buckets in UI"
+    by cyberia
+
+They are bundled here, unmodified in appearance, so the 3D buckets work without the
+pack installed. All credit for that art goes to cyberia. If you are the author and
+want this changed or removed, contact usersinvalid.

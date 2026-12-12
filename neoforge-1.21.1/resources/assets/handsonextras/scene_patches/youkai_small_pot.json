@@ -1,0 +1,176 @@
+{
+ "nodes": [
+  {
+   "id": "bag",
+   "$comment": "Hands-On Delight food bag: opens when the hand comes near; moved and swapped by HandCursor.",
+   "pos": [
+    -0.33,
+    14.492,
+    -3.081
+   ],
+   "rotation": [
+    -20,
+    200.0,
+    0
+   ],
+   "scale": 0.45,
+   "visual": {
+    "model": "handson_delight:diegesis/bag/closed"
+   },
+   "collider": {
+    "from": [
+     -6,
+     0,
+     -6
+    ],
+    "to": [
+     6,
+     12,
+     6
+    ]
+   },
+   "hidden": true
+  },
+  {
+   "id": "bottle_cork",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "hidden": true,
+   "pickable": false,
+   "$comment": "The cork that pops off a bottle before it's poured (moved by the code)."
+  },
+  {
+   "id": "bottle_liquid",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "hidden": true,
+   "pickable": false,
+   "$comment": "The drink inside a bottle while it's poured (rides with the bottle; moved by the code)."
+  },
+  {
+   "id": "bucket_liquid",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "hidden": true,
+   "pickable": false,
+   "$comment": "What's in a bucket while it's poured (moved by the code)."
+  },
+  {
+   "id": "pail_arm",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "hidden": true,
+   "pickable": false,
+   "$comment": "The bucket pour in 3D (your arm and the bucket), drawn by code (PailRig)."
+  },
+  {
+   "id": "badge",
+   "pos": [
+    22.008,
+    2.426,
+    -2.626
+   ],
+   "rotation": [
+    -50,
+    0,
+    0
+   ],
+   "pickable": false
+  },
+  {
+   "id": "dial_track",
+   "pos": [
+    22.008,
+    2.446,
+    -2.646
+   ],
+   "rotation": [
+    -50,
+    0,
+    0
+   ],
+   "pickable": false
+  },
+  {
+   "id": "dial",
+   "pos": [
+    22.008,
+    2.466,
+    -2.666
+   ],
+   "rotation": [
+    -50,
+    0,
+    0
+   ],
+   "pickable": false
+  },
+  {
+   "id": "flame",
+   "pos": [
+    22.008,
+    2.466,
+    -2.666
+   ],
+   "rotation": [
+    -50,
+    0,
+    0
+   ],
+   "pickable": false
+  },
+  {
+   "id": "flame_lit",
+   "pos": [
+    22.008,
+    2.476,
+    -2.676
+   ],
+   "rotation": [
+    -50,
+    0,
+    0
+   ],
+   "pickable": false
+  },
+  {
+   "id": "preview",
+   "pos": [
+    22.008,
+    2.506,
+    -2.706
+   ],
+   "rotation": [
+    40,
+    0,
+    0
+   ],
+   "scale": 0.125,
+   "hidden": true,
+   "collider": {
+    "from": [
+     -12,
+     -12,
+     -12
+    ],
+    "to": [
+     12,
+     12,
+     12
+    ]
+   }
+  }
+ ]
+}

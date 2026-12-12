@@ -1,0 +1,35 @@
+{
+ "nodes": [
+  {
+   "id": "bag",
+   "$comment": "Hands-On Delight food bag: opens when the hand comes near; moved and swapped by HandCursor.",
+   "pos": [
+    -6.393,
+    15.252,
+    -15.333
+   ],
+   "rotation": [
+    -20,
+    220.0,
+    0
+   ],
+   "scale": 0.45,
+   "visual": {
+    "model": "handson_delight:diegesis/bag/closed"
+   },
+   "collider": {
+    "from": [
+     -6,
+     0,
+     -6
+    ],
+    "to": [
+     6,
+     12,
+     6
+    ]
+   },
+   "hidden": true
+  }
+ ]
+}

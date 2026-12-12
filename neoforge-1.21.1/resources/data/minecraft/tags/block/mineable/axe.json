@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "handsonextras:oak_chopping_block",
+    "handsonextras:spruce_chopping_block",
+    "handsonextras:birch_chopping_block",
+    "handsonextras:jungle_chopping_block",
+    "handsonextras:acacia_chopping_block",
+    "handsonextras:dark_oak_chopping_block",
+    "handsonextras:mangrove_chopping_block",
+    "handsonextras:cherry_chopping_block",
+    "handsonextras:crimson_chopping_block",
+    "handsonextras:warped_chopping_block"
+  ]
+}

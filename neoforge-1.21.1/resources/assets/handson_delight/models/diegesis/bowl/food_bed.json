@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","render_type":"minecraft:cutout","textures":{"particle":"handson_delight:block/bowl/food_bed","s":"handson_delight:block/bowl/food_bed"},"elements":[{"from":[2.75,2.75,10.0],"to":[13.25,13.25,10.2],"shade":false,"faces":{"south":{"texture":"#s","uv":[0,0,16,16]},"north":{"texture":"#s","uv":[0,0,16,16]}}}]}

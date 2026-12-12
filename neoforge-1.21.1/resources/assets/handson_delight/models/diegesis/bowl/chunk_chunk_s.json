@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/block", "render_type": "minecraft:cutout", "textures": {"particle": "diegesis:block/bits/chunk", "t": "diegesis:block/bits/chunk"}, "elements": [{"from": [3.68, 3.68, 7.95], "to": [12.32, 12.32, 8.05], "faces": {"south": {"texture": "#t", "uv": [0, 0, 16, 16]}, "north": {"texture": "#t", "uv": [0, 0, 16, 16]}}}]}

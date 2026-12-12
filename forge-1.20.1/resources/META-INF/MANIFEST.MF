@@ -1,0 +1,5 @@
+Manifest-Version: 1.0
+MixinConfigs: handsonextras.mixins.json
+Implementation-Title: Hands On Extras
+Implementation-Version: 1.0.0
+

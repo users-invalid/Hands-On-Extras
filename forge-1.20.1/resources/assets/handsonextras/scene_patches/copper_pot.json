@@ -1,0 +1,1293 @@
+{
+ "nodes": [
+  {
+   "id": "bowl",
+   "$comment": "The bowl that waits beside a finished soup: taken with the mouse (held or clicked), carried over the soup and filled. Moved by the code in scene pixels; its collider is in the node's own units. Shown only while the cook has a bowl to serve with.",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "strokes": true,
+   "collider": {
+    "from": [
+     -4.5,
+     -4.5,
+     -2.5
+    ],
+    "to": [
+     4.5,
+     4.5,
+     2.5
+    ]
+   }
+  },
+  {
+   "id": "bowl_food",
+   "$comment": "The dish, drawn over the bowl and clearer as the bowl fills; moved with it by the code.",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false
+  },
+  {
+   "id": "bowl_bit_0",
+   "$comment": "The bits of food that leap into the bowl as it fills, one for each of the soup's ingredients, up to four; moved by the code.",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false
+  },
+  {
+   "id": "bowl_bit_1",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false
+  },
+  {
+   "id": "bowl_bit_2",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false
+  },
+  {
+   "id": "bowl_bit_3",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false
+  },
+  {
+   "id": "bowl_bit_4",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false
+  },
+  {
+   "id": "bowl_bit_5",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false
+  },
+  {
+   "id": "bowl_bit_6",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false
+  },
+  {
+   "id": "bowl_bit_7",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false
+  },
+  {
+   "id": "bowl_wake_0",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   },
+   "$comment": "Foam behind the moving chunks in the bowl (4 per chunk); moved by the code."
+  },
+  {
+   "id": "bowl_wake_1",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_2",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_3",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_4",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_5",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_6",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_7",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_8",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_9",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_10",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_11",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_12",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_13",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_14",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_15",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_16",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_17",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_18",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_19",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_20",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_21",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_22",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_23",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_24",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_25",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_26",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_27",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_28",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_29",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_30",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "bowl_wake_31",
+   "pos": [
+    8,
+    8,
+    8
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.3,
+   "hidden": true,
+   "pickable": false,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/wake",
+    "translucent": true
+   }
+  },
+  {
+   "id": "badge",
+   "pos": [
+    22.008,
+    6.426,
+    -2.626
+   ],
+   "rotation": [
+    -50,
+    0,
+    0
+   ],
+   "pickable": false
+  },
+  {
+   "id": "dial_track",
+   "pos": [
+    22.008,
+    6.446,
+    -2.646
+   ],
+   "rotation": [
+    -50,
+    0,
+    0
+   ],
+   "pickable": false
+  },
+  {
+   "id": "dial",
+   "pos": [
+    22.008,
+    6.466,
+    -2.666
+   ],
+   "rotation": [
+    -50,
+    0,
+    0
+   ],
+   "pickable": false
+  },
+  {
+   "id": "preview",
+   "pos": [
+    22.008,
+    6.506,
+    -2.706
+   ],
+   "rotation": [
+    40,
+    0,
+    0
+   ],
+   "scale": 0.125,
+   "hidden": true,
+   "collider": {
+    "from": [
+     -12,
+     -12,
+     -12
+    ],
+    "to": [
+     12,
+     12,
+     12
+    ]
+   }
+  },
+  {
+   "id": "bag",
+   "$comment": "Hands-On Delight food bag: opens when the hand comes near; moved and swapped by HandCursor.",
+   "pos": [
+    -0.33,
+    18.492,
+    -3.081
+   ],
+   "rotation": [
+    -20,
+    200,
+    0
+   ],
+   "scale": 0.45,
+   "visual": {
+    "model": "handson_delight:diegesis/bag/closed"
+   },
+   "collider": {
+    "from": [
+     -6,
+     0,
+     -6
+    ],
+    "to": [
+     6,
+     12,
+     6
+    ]
+   },
+   "hidden": true
+  },
+  {
+   "id": "bag_item_0",
+   "pos": [
+    -0.33,
+    17.72,
+    -4
+   ],
+   "rotation": [
+    -50,
+    180,
+    0
+   ],
+   "scale": 0.13,
+   "hidden": true,
+   "collider": {
+    "from": [
+     -7,
+     -7,
+     -2
+    ],
+    "to": [
+     7,
+     7,
+     2
+    ]
+   }
+  },
+  {
+   "id": "bag_item_1",
+   "pos": [
+    -0.33,
+    17.72,
+    -4
+   ],
+   "rotation": [
+    -50,
+    180,
+    0
+   ],
+   "scale": 0.13,
+   "hidden": true,
+   "collider": {
+    "from": [
+     -7,
+     -7,
+     -2
+    ],
+    "to": [
+     7,
+     7,
+     2
+    ]
+   }
+  },
+  {
+   "id": "bag_item_2",
+   "pos": [
+    -0.33,
+    17.72,
+    -4
+   ],
+   "rotation": [
+    -50,
+    180,
+    0
+   ],
+   "scale": 0.13,
+   "hidden": true,
+   "collider": {
+    "from": [
+     -7,
+     -7,
+     -2
+    ],
+    "to": [
+     7,
+     7,
+     2
+    ]
+   }
+  },
+  {
+   "id": "bag_item_3",
+   "pos": [
+    -0.33,
+    17.72,
+    -4
+   ],
+   "rotation": [
+    -50,
+    180,
+    0
+   ],
+   "scale": 0.13,
+   "hidden": true,
+   "collider": {
+    "from": [
+     -7,
+     -7,
+     -2
+    ],
+    "to": [
+     7,
+     7,
+     2
+    ]
+   }
+  },
+  {
+   "id": "bag_item_4",
+   "pos": [
+    -0.33,
+    17.72,
+    -4
+   ],
+   "rotation": [
+    -50,
+    180,
+    0
+   ],
+   "scale": 0.13,
+   "hidden": true,
+   "collider": {
+    "from": [
+     -7,
+     -7,
+     -2
+    ],
+    "to": [
+     7,
+     7,
+     2
+    ]
+   }
+  },
+  {
+   "id": "bag_item_5",
+   "pos": [
+    -0.33,
+    17.72,
+    -4
+   ],
+   "rotation": [
+    -50,
+    180,
+    0
+   ],
+   "scale": 0.13,
+   "hidden": true,
+   "collider": {
+    "from": [
+     -7,
+     -7,
+     -2
+    ],
+    "to": [
+     7,
+     7,
+     2
+    ]
+   }
+  },
+  {
+   "id": "bag_item_6",
+   "pos": [
+    -0.33,
+    17.72,
+    -4
+   ],
+   "rotation": [
+    -50,
+    180,
+    0
+   ],
+   "scale": 0.13,
+   "hidden": true,
+   "collider": {
+    "from": [
+     -7,
+     -7,
+     -2
+    ],
+    "to": [
+     7,
+     7,
+     2
+    ]
+   }
+  },
+  {
+   "id": "bag_item_7",
+   "pos": [
+    -0.33,
+    17.72,
+    -4
+   ],
+   "rotation": [
+    -50,
+    180,
+    0
+   ],
+   "scale": 0.13,
+   "hidden": true,
+   "collider": {
+    "from": [
+     -7,
+     -7,
+     -2
+    ],
+    "to": [
+     7,
+     7,
+     2
+    ]
+   }
+  },
+  {
+   "id": "bag_item_8",
+   "pos": [
+    -0.33,
+    17.72,
+    -4
+   ],
+   "rotation": [
+    -50,
+    180,
+    0
+   ],
+   "scale": 0.13,
+   "hidden": true,
+   "collider": {
+    "from": [
+     -7,
+     -7,
+     -2
+    ],
+    "to": [
+     7,
+     7,
+     2
+    ]
+   }
+  },
+  {
+   "id": "bag_item_9",
+   "pos": [
+    -0.33,
+    17.72,
+    -4
+   ],
+   "rotation": [
+    -50,
+    180,
+    0
+   ],
+   "scale": 0.13,
+   "hidden": true,
+   "collider": {
+    "from": [
+     -7,
+     -7,
+     -2
+    ],
+    "to": [
+     7,
+     7,
+     2
+    ]
+   }
+  },
+  {
+   "id": "bag_item_10",
+   "pos": [
+    -0.33,
+    17.72,
+    -4
+   ],
+   "rotation": [
+    -50,
+    180,
+    0
+   ],
+   "scale": 0.13,
+   "hidden": true,
+   "collider": {
+    "from": [
+     -7,
+     -7,
+     -2
+    ],
+    "to": [
+     7,
+     7,
+     2
+    ]
+   }
+  },
+  {
+   "id": "bag_item_11",
+   "pos": [
+    -0.33,
+    17.72,
+    -4
+   ],
+   "rotation": [
+    -50,
+    180,
+    0
+   ],
+   "scale": 0.13,
+   "hidden": true,
+   "collider": {
+    "from": [
+     -7,
+     -7,
+     -2
+    ],
+    "to": [
+     7,
+     7,
+     2
+    ]
+   }
+  },
+  {
+   "id": "bottle_cork",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "hidden": true,
+   "pickable": false,
+   "$comment": "The cork that pops off a bottle before it's poured (moved by the code)."
+  },
+  {
+   "id": "bottle_liquid",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "hidden": true,
+   "pickable": false,
+   "$comment": "The drink inside a bottle while it's poured (rides with the bottle; moved by the code)."
+  },
+  {
+   "id": "bucket_liquid",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "hidden": true,
+   "pickable": false,
+   "$comment": "What's in a bucket while it's poured (moved by the code)."
+  },
+  {
+   "id": "pail_arm",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "hidden": true,
+   "pickable": false,
+   "$comment": "The bucket pour in 3D (your arm and the bucket), drawn by code (PailRig)."
+  }
+ ],
+ "merge": {
+  "interface": {
+   "hover_outline": false
+  }
+ }
+}

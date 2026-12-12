@@ -1,0 +1,36 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.handsonextras.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "mixins": [
+    "ActionTakeOneMixin",
+    "BoardLogicMixin",
+    "PouredTagMixin"
+  ],
+  "client": [
+    "OtherPoursMixin",
+    "BoardBehaviorMixin",
+    "BoardCarriedMixin",
+    "KnifeTrickMixin",
+    "PotBehaviorMixin",
+    "PotServeMixin",
+    "PourMixin",
+    "FocusScreenBagMixin",
+    "PourStreamLookMixin",
+    "TooltipOverHandMixin",
+    "SceneLibraryMixin",
+    "ItemVoxelsMixin",
+    "YoukaiPotMixin",
+    "SpearFishMixin",
+    "SceneOutlineMixin",
+    "ChopWorldMixin",
+    "ChopHideMixin",
+    "ChopOutMixin",
+    "BucketLookMixin",
+    "AnvilEventMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

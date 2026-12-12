@@ -1,0 +1,53 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="handsonextras"
+version="1.0.6"
+displayName="Hands On Extras"
+authors="usersinvalid"
+credits="Built on Hands-On Delight by Pocky. 3D bucket models and textures from the Fresh Buckets (3D Buckets in UI) resource pack by cyberia, used with credit."
+description='''An add-on for Hands-On Delight: a 3D food bag you reach into, chopping blocks for every wood (split logs with a real two-handed axe swing), 3D bowls, bottles and buckets that pour, sandwiches and skewers built by hand, knife tricks and chops, salt on the steak, a karate-chopped melon, spearfishing, and a couple of secrets on the cutting board.'''
+
+[[dependencies.handsonextras]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.handsonextras]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1]"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.handsonextras]]
+    modId="handson_delight"
+    mandatory=true
+    versionRange="[1.7.0,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.handsonextras]]
+    modId="diegesis"
+    mandatory=true
+    versionRange="[1.0.0-beta.19,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.handsonextras]]
+    modId="farmersdelight"
+    mandatory=true
+    versionRange="[1.20.1-1.3.1,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.handsonextras]]
+    modId="extradelight"
+    mandatory=false
+    versionRange="[1.1,)"
+    ordering="AFTER"
+    side="BOTH"

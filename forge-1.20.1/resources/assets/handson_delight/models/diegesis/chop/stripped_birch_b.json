@@ -1,0 +1,78 @@
+{
+ "textures": {
+  "particle": "minecraft:block/stripped_birch_log",
+  "side": "minecraft:block/stripped_birch_log",
+  "top": "minecraft:block/stripped_birch_log_top",
+  "inner": "handson_delight:block/chop/birch_split"
+ },
+ "elements": [
+  {
+   "from": [
+    8,
+    0,
+    3
+   ],
+   "to": [
+    13,
+    16,
+    13
+   ],
+   "faces": {
+    "east": {
+     "texture": "#side",
+     "uv": [
+      3,
+      0,
+      13,
+      16
+     ]
+    },
+    "west": {
+     "texture": "#inner",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#side",
+     "uv": [
+      8,
+      0,
+      13,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#side",
+     "uv": [
+      8,
+      0,
+      13,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#top",
+     "uv": [
+      8,
+      3,
+      13,
+      13
+     ]
+    },
+    "down": {
+     "texture": "#top",
+     "uv": [
+      8,
+      3,
+      13,
+      13
+     ]
+    }
+   }
+  }
+ ]
+}

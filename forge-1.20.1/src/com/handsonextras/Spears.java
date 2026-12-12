@@ -1,0 +1,182 @@
+package com.handsonextras;
+
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.registries.ForgeRegistries;
+
+/**
+ * Spearfishing. Hit a fish with anything that's a spear (a trident, or any mod's spear, harpoon or javelin) and it's
+ * skewered: the fish is gone from the water and sits on your spear's point (kept on the spear itself, so it shows in
+ * your hand, on your back, in your inventory). Press G with the spear in hand to pull it off: the fish goes into your
+ * inventory. One fish to a spear: with one already on it, the spear hits as usual.
+ */
+public final class Spears {
+    private Spears() { }
+
+    public static final String TAG = "hox_fish", TAG_E = "hox_fish_e", TAG_D = "hox_fish_d";   // the fish's item (what you get), and what it was (drawn on the spear)
+
+    public static boolean isSpear(ItemStack s) {
+        try {
+            if (s == null || s.m_41619_()) return false;
+            ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.m_41720_());
+            if (k == null || k.m_135827_().contains("fishing")) return false;   // (Hands On Fishing's spears and harpoons: theirs, not ours)
+            String p = k.m_135815_();
+            if (p.contains("spear") || p.contains("trident") || p.contains("harpoon") || p.contains("javelin") || p.contains("lance") || p.contains("pike") || p.contains("glaive") || p.contains("partisan") || p.contains("halberd")) return true;
+            for (Class<?> c = s.m_41720_().getClass(); c != null && c != Object.class; c = c.getSuperclass()) {   // (a spear by what it's made from: any mod's spear or trident item)
+                String n = c.getSimpleName().toLowerCase();
+                if (n.contains("spear") || n.contains("trident") || n.contains("harpoon") || n.contains("javelin") || n.contains("lance")) return true;
+            }
+            for (String[] tg : new String[][]{{"c", "tools/spears"}, {"c", "tools/spear"}, {"forge", "tools/spears"}, {"c", "tools/tridents"}, {"forge", "tools/tridents"}, {"minecraft", "spears"}})
+                if (Boolean.TRUE.equals(Tags.has(s, tg[0], tg[1]))) return true;   // (or its mod tags it as one)
+            return false;
+        } catch (Throwable t) { HO.oops(t); return false; }
+    }
+
+    /** The fish on this spear (an item id), or null. */
+    public static String fishOn(ItemStack s) {
+        try {
+            net.minecraft.nbt.CompoundTag t = s == null ? null : s.m_41783_();
+            if (t == null || !t.m_128441_(TAG)) return null;
+            String v = t.m_128461_(TAG);
+            return v == null || v.isEmpty() ? null : v;
+        } catch (Throwable e) { HO.oops(e); return null; }
+    }
+
+    /** The kind of fish on this spear (an entity id) for drawing it: kept with it, or worked out from its item. */
+    public static String fishKindOn(ItemStack s) {
+        try {
+            net.minecraft.nbt.CompoundTag t = s == null ? null : s.m_41783_();
+            if (t != null && t.m_128441_(TAG_E)) { String v = t.m_128461_(TAG_E); if (v != null && !v.isEmpty()) return v; }
+            String item = fishOn(s);
+            if (item == null) return null;
+            ResourceLocation rl = new ResourceLocation(item);
+            String path = rl.m_135815_().replace("raw_", "").replace("_raw", "");
+            if (ForgeRegistries.ENTITY_TYPES.containsKey(new ResourceLocation(rl.m_135827_(), path))) return rl.m_135827_() + ":" + path;
+            return "minecraft:cod";
+        } catch (Throwable e) { HO.oops(e); return null; }
+    }
+
+    /** A fish: anything that swims as one (a vanilla or modded AbstractFish), or whose name says it's a fish. */
+    static boolean isFish(Entity e) {
+        for (Class<?> c = e.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+            String n = c.getSimpleName();
+            if (n.equals("AbstractFish") || n.equals("AbstractSchoolingFish")) return true;
+        }
+        boolean water = false, bucket = false;
+        for (Class<?> c = e.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+            if (c.getSimpleName().equals("WaterAnimal")) water = true;
+            for (Class<?> i : c.getInterfaces()) if (i.getSimpleName().equals("Bucketable")) bucket = true;
+        }
+        if (water && bucket) return true;                                  // (anything that swims and goes in a bucket: Starcatcher's, Upgrade Aquatic's...)
+        String k = typeKey(e);
+        if (k != null && k.startsWith("starcatcher:")) return true;
+        return k != null && (k.contains("fish") || k.endsWith(":cod") || k.endsWith(":salmon") || k.contains("trout") || k.contains("tuna")
+                || k.contains("bass") || k.contains("carp") || k.contains("perch") || k.contains("pike") || k.contains("eel"));
+    }
+
+    private static String typeKey(Entity e) {
+        try {
+            for (java.lang.reflect.Method m : Entity.class.getMethods()) {    // (its type, without knowing the method's name)
+                if (m.getParameterCount() == 0 && m.getReturnType().getSimpleName().equals("EntityType")) {
+                    Object type = m.invoke(e);
+                    ResourceLocation k = ForgeRegistries.ENTITY_TYPES.getKey(type);
+                    return k == null ? null : k.toString();
+                }
+            }
+        } catch (Throwable t) { HO.oops(t); }
+        return null;
+    }
+
+    /** What you get off the spear: the fish's own item (cod for a cod, ...), else a raw cod. */
+    private static String fishItem(Entity e) {
+        String k = typeKey(e);
+        if (k != null) {
+            ResourceLocation rl = new ResourceLocation(k);
+            for (String path : new String[]{rl.m_135815_(), "raw_" + rl.m_135815_(), rl.m_135815_().replace("_fish", ""), rl.m_135815_() + "_raw"}) {
+                Item it = ForgeRegistries.ITEMS.getValue(new ResourceLocation(rl.m_135827_(), path));
+                ResourceLocation got = it == null ? null : ForgeRegistries.ITEMS.getKey(it);
+                if (got != null && !got.m_135815_().equals("air") && !got.m_135815_().contains("bucket") && !got.m_135815_().contains("spawn_egg"))
+                    return got.toString();
+            }
+        }
+        try {                                                              // (one entity for many fish (Starcatcher): which fish it is, from its own data)
+            Object d = FishData.save(e);
+            String id = d == null ? null : FishData.itemIn(d, x -> { try { return ForgeRegistries.ITEMS.containsKey(new ResourceLocation(x)) && !x.contains("bucket") && !x.contains("spawn_egg") && !x.endsWith(":air"); } catch (Throwable t) { return false; } });
+            if (id != null) return id;
+        } catch (Throwable ignored) { }
+        return "minecraft:cod";
+    }
+
+    /** The fish's own data kept on the spear (to draw that very fish), or null. */
+    public static Object fishDataOn(ItemStack s) {
+        try {
+            net.minecraft.nbt.CompoundTag t = s.m_41783_();
+            if (t == null || !t.m_128441_(TAG_D)) return null;
+            return t.m_128469_(TAG_D);
+        } catch (Throwable e) { return null; }
+    }
+
+    public static void register() {
+        try {
+            net.minecraftforge.common.MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.HIGH, false,
+                    net.minecraftforge.event.entity.player.AttackEntityEvent.class, Spears::onAttack);
+        } catch (Throwable t) { HO.oops(t); HO.warn("spears: couldn't listen: " + t); }
+    }
+
+    private static void onAttack(net.minecraftforge.event.entity.player.AttackEntityEvent e) {
+        try {
+            Player p = e.getEntity(); Entity fish = e.getTarget();
+            if (p == null || fish == null) return;
+            ItemStack spear = p.m_21205_();
+            if (!isSpear(spear) || fishOn(spear) != null || !isFish(fish)) return;
+            e.setCanceled(true);                                           // (not a hit: skewered)
+            Object level = p.getClass().getMethod("m_9236_").invoke(p);
+            if (Boolean.TRUE.equals(level.getClass().getField("f_46443_").get(level))) return;   // the server does it
+            spear.m_41784_().m_128359_(TAG, fishItem(fish));
+            String tk = typeKey(fish);
+            if (tk != null) spear.m_41784_().m_128359_(TAG_E, tk);
+            { Object d = FishData.save(fish); if (d instanceof net.minecraft.nbt.CompoundTag ct) spear.m_41784_().m_128365_(TAG_D, ct); }   // (that very fish: its species, size, colours)
+            gone(fish);
+            sound(level, p, "item.trident.hit", 0.9F, 1.3F);
+            sound(level, p, "entity.fish.swim", 0.6F, 1.6F);
+            try { p.f_36096_.m_38946_(); } catch (Throwable t) { HO.oops(t); }
+            HO.warn("[HOD-SPEAR] skewered a " + typeKey(fish) + " (" + fish.getClass().getSimpleName() + ") with " + spear + ": you get " + fishItem(fish));
+        } catch (Throwable t) { HO.oops(t); }
+    }
+
+    /** The fish leaves the water (whatever this game calls taking an entity away). */
+    private static void gone(Entity e) {
+        for (String m : new String[]{"m_146870_", "discard", "m_6074_", "kill"}) {
+            try { e.getClass().getMethod(m).invoke(e); return; } catch (NoSuchMethodException ignored) { } catch (Throwable t) { HO.oops(t); return; }
+        }
+    }
+
+    private static void sound(Object level, Player p, String id, float vol, float pitch) {
+        try {
+            Object pos = p.getClass().getMethod("m_20183_").invoke(p);
+            ((net.minecraft.world.level.Level) level).m_5594_(null, (net.minecraft.core.BlockPos) pos,
+                    SoundEvent.m_262824_(new ResourceLocation("minecraft", id)), SoundSource.PLAYERS, vol, pitch);
+        } catch (Throwable t) { HO.oops(t); }
+    }
+
+    /** (the network, from the G key) the fish off the spear in your hand, into your inventory. */
+    public static void takeOff(Player p) {
+        try {
+            ItemStack spear = p.m_21205_();
+            String f = fishOn(spear);
+            if (!isSpear(spear) || f == null) return;
+            spear.m_41783_().m_128473_(TAG); spear.m_41783_().m_128473_(TAG_E); spear.m_41784_().m_128473_(TAG_D);
+            Item it = ForgeRegistries.ITEMS.getValue(new ResourceLocation(f));
+            if (it != null) net.minecraftforge.items.ItemHandlerHelper.giveItemToPlayer(p, new ItemStack(it));
+            Object level = p.getClass().getMethod("m_9236_").invoke(p);
+            sound(level, p, "entity.item.pickup", 0.6F, 1.0F);
+            sound(level, p, "item.trident.return", 0.4F, 1.6F);
+            try { p.f_36096_.m_38946_(); } catch (Throwable t) { HO.oops(t); }
+        } catch (Throwable t) { HO.oops(t); }
+    }
+}

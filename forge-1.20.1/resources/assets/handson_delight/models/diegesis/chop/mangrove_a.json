@@ -1,0 +1,78 @@
+{
+ "textures": {
+  "particle": "minecraft:block/mangrove_log",
+  "side": "minecraft:block/mangrove_log",
+  "top": "minecraft:block/mangrove_log_top",
+  "inner": "handson_delight:block/chop/mangrove_split"
+ },
+ "elements": [
+  {
+   "from": [
+    3,
+    0,
+    3
+   ],
+   "to": [
+    8,
+    16,
+    13
+   ],
+   "faces": {
+    "west": {
+     "texture": "#side",
+     "uv": [
+      3,
+      0,
+      13,
+      16
+     ]
+    },
+    "east": {
+     "texture": "#inner",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "north": {
+     "texture": "#side",
+     "uv": [
+      3,
+      0,
+      8,
+      16
+     ]
+    },
+    "south": {
+     "texture": "#side",
+     "uv": [
+      3,
+      0,
+      8,
+      16
+     ]
+    },
+    "up": {
+     "texture": "#top",
+     "uv": [
+      3,
+      3,
+      8,
+      13
+     ]
+    },
+    "down": {
+     "texture": "#top",
+     "uv": [
+      3,
+      3,
+      8,
+      13
+     ]
+    }
+   }
+  }
+ ]
+}

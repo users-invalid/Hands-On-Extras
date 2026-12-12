@@ -1,0 +1,1887 @@
+{
+ "nodes": [
+  {
+   "id": "work",
+   "children": [
+    {
+     "$comment": "Hands On Extras: juice stains on the board (BoardJuice), placed by code where the knife cut.",
+     "id": "hox_stain",
+     "pos": [
+      6.5,
+      1.03,
+      8
+     ],
+     "repeat": {
+      "count": [
+       1,
+       8,
+       1
+      ],
+      "step": [
+       0,
+       0,
+       0
+      ]
+     },
+     "pickable": false,
+     "hidden": true
+    },
+    {
+     "id": "bb_bowl",
+     "$comment": "Hands-On Delight: the pot's 3D bowl standing in for a bowl laid on the board, kept until the dish is taken (BoardBowl). Scene pixels.",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      180,
+      0
+     ],
+     "scale": 0.85,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_sw_bot",
+     "$comment": "Hands-On Delight: the 3D bread of a sandwich on the board (BoardSandwich).",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.78,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_sw_top",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.78,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_sw_f0",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_sw_f1",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_sw_f2",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_sw_f3",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_sw_f4",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_sw_f5",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_sw_f6",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_sw_f7",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_sw_g0",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_sw_g1",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_sw_g2",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_sw_g3",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_sw_g4",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_sw_g5",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_sw_g6",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_sw_g7",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_fill",
+     "$comment": "What's been poured into the board's bowl; raised and tinted by BoardBowl.",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      180,
+      0
+     ],
+     "scale": 0.85,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bed",
+     "$comment": "Hands-On Delight: the food filling a bowl on the board, under its pieces (BoardBowl).",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      180,
+      0
+     ],
+     "scale": 0.85,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_spoon",
+     "$comment": "Hands-On Delight: the spoon resting in the cereal bowl (BoardBowl).",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.85,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_0",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_1",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_2",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_3",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_4",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_5",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_6",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_7",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_8",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_9",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_10",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_11",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_12",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_13",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_14",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_15",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_16",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_17",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_18",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_19",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_20",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_21",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_22",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_23",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_24",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_25",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_26",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_27",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_28",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_29",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_30",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_31",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_32",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_33",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_34",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_35",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_36",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_37",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_38",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_39",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_40",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_41",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_42",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_43",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_44",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_45",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_46",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_47",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_48",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_49",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_50",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_51",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_52",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_53",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_54",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_55",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_56",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_57",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_58",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_59",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_60",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_61",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_62",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_bit_63",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "rotation": [
+      -90,
+      0,
+      0
+     ],
+     "scale": 0.26,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_btl_0",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false,
+     "$comment": "Hands-On Delight: a glass bottle stood up on the board (BoardBowl)."
+    },
+    {
+     "id": "bb_btlf_0",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_btl_1",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false,
+     "$comment": "Hands-On Delight: a glass bottle stood up on the board (BoardBowl)."
+    },
+    {
+     "id": "bb_btlf_1",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_btl_2",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false,
+     "$comment": "Hands-On Delight: a glass bottle stood up on the board (BoardBowl)."
+    },
+    {
+     "id": "bb_btlf_2",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_btl_3",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false,
+     "$comment": "Hands-On Delight: a glass bottle stood up on the board (BoardBowl)."
+    },
+    {
+     "id": "bb_btlf_3",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "bb_cork_0",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false,
+     "$comment": "The cork popped onto a filled bottle (BoardBowl)."
+    },
+    {
+     "id": "bb_cork_1",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false,
+     "$comment": "The cork popped onto a filled bottle (BoardBowl)."
+    },
+    {
+     "id": "bb_cork_2",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false,
+     "$comment": "The cork popped onto a filled bottle (BoardBowl)."
+    },
+    {
+     "id": "bb_cork_3",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "scale": 0.62,
+     "hidden": true,
+     "pickable": false,
+     "$comment": "The cork popped onto a filled bottle (BoardBowl)."
+    },
+    {
+     "id": "hox_sl_0",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false,
+     "$comment": "Hands On Extras: the 3D loaf / fish being cut, a piece each (BoardSlice)."
+    },
+    {
+     "id": "hox_sl_1",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_sl_2",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_sl_3",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_sl_4",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_sl_5",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_sl_6",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_sl_7",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_fl_0",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_fl_1",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_fl_2",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_fl_3",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_fl_4",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_fl_5",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_fl_6",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_fl_7",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_fl_8",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_fl_9",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_fl_10",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_fl_11",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_sl_8",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_sl_9",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_sl_10",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_sl_11",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_sl_12",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_fl_12",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_sl_13",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_fl_13",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_sl_14",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_fl_14",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_sl_15",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    },
+    {
+     "id": "hox_fl_15",
+     "pos": [
+      0,
+      0,
+      0
+     ],
+     "hidden": true,
+     "pickable": false
+    }
+   ],
+   "$add_children": true
+  },
+  {
+   "id": "bag",
+   "$comment": "Hands-On Delight food bag: opens when the hand comes near; moved and swapped by HandCursor.",
+   "pos": [
+    -0.83,
+    14.992,
+    -3.081
+   ],
+   "rotation": [
+    -20,
+    200.0,
+    0
+   ],
+   "scale": 0.45,
+   "visual": {
+    "model": "handson_delight:diegesis/bag/closed"
+   },
+   "collider": {
+    "from": [
+     -6,
+     0,
+     -6
+    ],
+    "to": [
+     6,
+     12,
+     6
+    ]
+   },
+   "hidden": true
+  },
+  {
+   "id": "bottle_liquid",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "hidden": true,
+   "pickable": false,
+   "$comment": "The drink inside a bottle while it's poured (moved by the code)."
+  },
+  {
+   "id": "bottle_cork",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "hidden": true,
+   "pickable": false,
+   "$comment": "The bottle's cork (moved by the code)."
+  },
+  {
+   "id": "bb_wait",
+   "$comment": "Hands-On Delight: a bowl waiting beside the empty board while you have one; grab it onto the board (BoardBowl).",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "rotation": [
+    -60,
+    180,
+    0
+   ],
+   "scale": 0.36,
+   "hidden": true,
+   "strokes": true,
+   "visual": {
+    "model": "handson_delight:diegesis/bowl/bowl"
+   },
+   "collider": {
+    "from": [
+     -4.5,
+     -4.5,
+     -2.5
+    ],
+    "to": [
+     4.5,
+     4.5,
+     2.5
+    ]
+   }
+  },
+  {
+   "id": "bucket_liquid",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "hidden": true,
+   "pickable": false,
+   "$comment": "What's in a bucket while it's poured (moved by the code)."
+  },
+  {
+   "id": "pail_arm",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "hidden": true,
+   "pickable": false,
+   "$comment": "The bucket pour in 3D (your arm and the bucket), drawn by code (PailRig)."
+  }
+ ]
+}

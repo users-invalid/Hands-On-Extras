@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/block", "render_type": "minecraft:cutout", "textures": {"particle": "handson_delight:block/bits/flake", "t": "handson_delight:block/bits/flake"}, "elements": [{"from": [4.5, 4.5, 7.95], "to": [11.5, 11.5, 8.05], "faces": {"south": {"texture": "#t", "uv": [0, 0, 16, 16]}, "north": {"texture": "#t", "uv": [0, 0, 16, 16]}}}]}

@@ -1,0 +1,35 @@
+{
+ "nodes": [
+  {
+   "id": "bag",
+   "$comment": "Hands On Extras: the bag instead of the item strip (moved and swapped by HandCursor).",
+   "pos": [
+    11.496,
+    5.809,
+    -12.871
+   ],
+   "rotation": [
+    -20,
+    178.7,
+    0
+   ],
+   "scale": 0.454,
+   "visual": {
+    "model": "handson_delight:diegesis/bag/closed"
+   },
+   "collider": {
+    "from": [
+     -6,
+     0,
+     -6
+    ],
+    "to": [
+     6,
+     12,
+     6
+    ]
+   },
+   "hidden": true
+  }
+ ]
+}

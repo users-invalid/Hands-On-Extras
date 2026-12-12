@@ -1,0 +1,82 @@
+{
+ "textures": {
+  "particle": "minecraft:block/dark_oak_log",
+  "side": "minecraft:block/dark_oak_log",
+  "top": "minecraft:block/dark_oak_log_top",
+  "inner": "handson_delight:block/chop/dark_oak_split"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    0,
+    3
+   ],
+   "to": [
+    16,
+    5,
+    13
+   ],
+   "faces": {
+    "up": {
+     "texture": "#inner",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ],
+     "rotation": 90
+    },
+    "down": {
+     "texture": "#side",
+     "uv": [
+      3,
+      0,
+      13,
+      16
+     ],
+     "rotation": 90
+    },
+    "north": {
+     "texture": "#side",
+     "uv": [
+      3,
+      0,
+      8,
+      16
+     ],
+     "rotation": 90
+    },
+    "south": {
+     "texture": "#side",
+     "uv": [
+      3,
+      0,
+      8,
+      16
+     ],
+     "rotation": 90
+    },
+    "east": {
+     "texture": "#top",
+     "uv": [
+      3,
+      3,
+      13,
+      8
+     ]
+    },
+    "west": {
+     "texture": "#top",
+     "uv": [
+      3,
+      3,
+      13,
+      8
+     ]
+    }
+   }
+  }
+ ]
+}

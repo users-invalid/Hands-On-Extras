@@ -1,0 +1,290 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Pocky-l/diegesis/main/docs/schema/scene.schema.json",
+  "$comment": "Hands On Extras: the chopping block. The block itself (y 0..16) is shown as it is; on its top a log (slot wood[0]) stands to be split, and the four planks a split leaves lie round it (planks[0..3]), to be taken by hand. The axe waits at the side of the screen (drawn by ChopBlock).",
+  "work_plane": 16,
+  "idle_visible": true,
+  "camera": {
+    "position": [
+      8,
+      50.0,
+      -11.33
+    ],
+    "target": [
+      8,
+      27,
+      8
+    ],
+    "fov": 60
+  },
+  "interface": {
+    "hide_player": true,
+    "inventory_panel": false,
+    "hover_outline": false
+  },
+  "nodes": [
+    {
+      "id": "mouth",
+      "drop_zone": "wood",
+      "collider": {
+        "from": [
+          -0.5,
+          0,
+          -0.5
+        ],
+        "to": [
+          16.5,
+          16.6,
+          16.5
+        ]
+      }
+    },
+    {
+      "id": "log",
+      "pos": [
+        8,
+        16,
+        8
+      ],
+      "slot": {
+        "slot": "wood[0]",
+        "display": "upright",
+        "size": 4,
+        "counts": "hover",
+        "highlight": false
+      }
+    },
+    {
+      "id": "plank_0",
+      "pos": [
+        4.5,
+        16.02,
+        4.5
+      ],
+      "rotation": [
+        0,
+        15,
+        0
+      ],
+      "slot": {
+        "slot": "planks[0]",
+        "display": "flat",
+        "size": 8,
+        "counts": "hover",
+        "highlight": false
+      },
+      "collider": {
+        "from": [
+          -4,
+          0,
+          -4
+        ],
+        "to": [
+          4,
+          1.5,
+          4
+        ]
+      }
+    },
+    {
+      "id": "plank_1",
+      "pos": [
+        11.5,
+        16.02,
+        4.5
+      ],
+      "rotation": [
+        0,
+        -20,
+        0
+      ],
+      "slot": {
+        "slot": "planks[1]",
+        "display": "flat",
+        "size": 8,
+        "counts": "hover",
+        "highlight": false
+      },
+      "collider": {
+        "from": [
+          -4,
+          0,
+          -4
+        ],
+        "to": [
+          4,
+          1.5,
+          4
+        ]
+      }
+    },
+    {
+      "id": "plank_2",
+      "pos": [
+        4.5,
+        16.06,
+        11.5
+      ],
+      "rotation": [
+        0,
+        -10,
+        0
+      ],
+      "slot": {
+        "slot": "planks[2]",
+        "display": "flat",
+        "size": 8,
+        "counts": "hover",
+        "highlight": false
+      },
+      "collider": {
+        "from": [
+          -4,
+          0,
+          -4
+        ],
+        "to": [
+          4,
+          1.5,
+          4
+        ]
+      }
+    },
+    {
+      "id": "plank_3",
+      "pos": [
+        11.5,
+        16.06,
+        11.5
+      ],
+      "rotation": [
+        0,
+        25,
+        0
+      ],
+      "slot": {
+        "slot": "planks[3]",
+        "display": "flat",
+        "size": 8,
+        "counts": "hover",
+        "highlight": false
+      },
+      "collider": {
+        "from": [
+          -4,
+          0,
+          -4
+        ],
+        "to": [
+          4,
+          1.5,
+          4
+        ]
+      }
+    },
+    {
+      "id": "bag",
+      "$comment": "Hands-On Delight food bag: opens when the hand comes near; moved and swapped by HandCursor.",
+      "pos": [
+        0.82,
+        41.952,
+        -3.978
+      ],
+      "rotation": [
+        -20,
+        200.0,
+        0
+      ],
+      "scale": 0.264,
+      "visual": {
+        "model": "handson_delight:diegesis/bag/closed"
+      },
+      "collider": {
+        "from": [
+          -6,
+          0,
+          -6
+        ],
+        "to": [
+          6,
+          12,
+          6
+        ]
+      },
+      "hidden": true
+    },
+    {
+      "id": "half_a",
+      "pos": [
+        8,
+        16,
+        8
+      ],
+      "scale": 1.0,
+      "visual": {
+        "model": "handson_delight:diegesis/chop/oak_a"
+      },
+      "hidden": true,
+      "collider": {
+        "from": [
+          -5.5,
+          0,
+          -5.5
+        ],
+        "to": [
+          0.5,
+          16.5,
+          5.5
+        ]
+      }
+    },
+    {
+      "id": "half_b",
+      "pos": [
+        8,
+        16,
+        8
+      ],
+      "scale": 1.0,
+      "visual": {
+        "model": "handson_delight:diegesis/chop/oak_b"
+      },
+      "hidden": true,
+      "collider": {
+        "from": [
+          -0.5,
+          0,
+          -5.5
+        ],
+        "to": [
+          5.5,
+          16.5,
+          5.5
+        ]
+      }
+    },
+    {
+      "id": "flat_a",
+      "pos": [
+        8,
+        16,
+        13
+      ],
+      "visual": {
+        "model": "handson_delight:diegesis/chop/oak_flat"
+      },
+      "hidden": true
+    },
+    {
+      "id": "flat_b",
+      "pos": [
+        8,
+        16,
+        3
+      ],
+      "visual": {
+        "model": "handson_delight:diegesis/chop/oak_flat"
+      },
+      "hidden": true
+    }
+  ]
+}
