@@ -19,7 +19,7 @@
 
 ## About
 
-**Hands On Extras** is an add-on for [Hands-On Delight](https://modrinth.com/mod/hands-on-delight) and Hands On Vanilla that makes cooking and crafting even more hands-on. Instead of clicking through menus, you reach into a food bag, swing an axe into a log, tip a bottle over your sandwich and fillet a fish one cut at a time. Everything you work with is a real 3D object you can see in your hands and on the station.
+**Hands On Extras** is an add-on for Hands-On Delight and Hands On Vanilla that makes cooking and crafting even more hands-on. Instead of clicking through menus, you reach into a food bag, swing an axe into a log, tip a bottle over your sandwich and fillet a fish one cut at a time. Everything you work with is a real 3D object you can see in your hands and on the station.
 
 It's built on Diegesis, and it leaves Hands-On Delight's own code untouched.
 
