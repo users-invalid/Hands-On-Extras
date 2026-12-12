@@ -496,6 +496,17 @@ public final class BoardSandwich {
     /** (HandCursor, a click on the board) the waiting sandwich: made now. */
     static boolean slamClick(StationView s) {
         if (!readyToSlam()) return false;
+        // only a click on the sandwich itself: not on the bag or your inventory, and not while you're carrying something
+        // (an ingredient you want to put back)
+        try {
+            if (HandCursor.overBag(s)) return false;
+            var me = net.minecraft.client.Minecraft.m_91087_().f_91074_;
+            if (me != null && !me.f_36096_.m_142621_().m_41619_()) return false;
+            float[] sc = HandCursor.screenOfScene(s, cx, (cy + topY) / 2.0F, cz);
+            if (sc == null) return false;
+            float d = (float) Math.hypot(HandCursor.mouseGX - sc[0], HandCursor.mouseGY - sc[1]);
+            if (d > Math.max(40.0F, HandCursor.guiH * 0.25F)) return false;
+        } catch (Throwable t) { com.handsonextras.HO.oops(t); return false; }
         try { s.sendAction("hox_slam", new net.minecraft.nbt.CompoundTag()); } catch (Throwable t) { com.handsonextras.HO.oops(t); }
         return true;
     }

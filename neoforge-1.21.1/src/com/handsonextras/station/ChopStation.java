@@ -189,6 +189,7 @@ public final class ChopStation {
                     ItemStack two = log.copy();
                     com.handsonextras.HO.editTag(two, t -> { t.putInt(HALVES, 3); t.remove(CUT); t.remove(CUT_YAW); });
                     st.setItem(ref, two);
+                    wearAxe(player, Math.max(1, log.getCount()));   // (the axe wears once per log)
                     return;
                 }
                 int which = tag == null ? 0 : tag.getInt("half");     // a half (laid flat): split again, into two planks
@@ -224,6 +225,17 @@ public final class ChopStation {
             } catch (Throwable e) { com.handsonextras.HO.oops(e);
                 com.handsonextras.HO.warn("[HOD-CHOP] split failed: " + e);
             }
+        }
+
+        /** The axe in the player's hand wears down: once per log split (a stack of 16 logs: 16). Never stops the split. */
+        private static void wearAxe(Player player, int logs) {
+            try {
+                if (player == null) return;
+                net.minecraft.world.entity.EquipmentSlot slot = isAxeItem(player.getMainHandItem()) ? net.minecraft.world.entity.EquipmentSlot.MAINHAND
+                        : isAxeItem(player.getOffhandItem()) ? net.minecraft.world.entity.EquipmentSlot.OFFHAND : null;
+                if (slot == null) return;
+                player.getItemBySlot(slot).hurtAndBreak(logs, player, slot);
+            } catch (Throwable e) { com.handsonextras.HO.warn("[HOD-CHOP] axe wear failed: " + e); }
         }
 
         /**

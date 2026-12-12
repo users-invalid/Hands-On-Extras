@@ -40,8 +40,10 @@ public final class OneOnBoard {
     public static boolean isFish(ItemStack s) {
         String n = path(s);
         if (n == null) return false;
-        for (String no : new String[]{"cooked", "slice", "fillet", "roll", "bucket", "soup", "stew", "baked", "fried", "smoked", "grilled", "chowder", "pie", "spawn", "egg", "bone", "scale", "stick", "nugget", "taco", "fishing", "_rod"})
+        for (String no : new String[]{"cooked", "slice", "fillet", "roll", "bucket", "soup", "stew", "baked", "fried", "smoked", "grilled", "chowder", "pie", "spawn", "egg", "bone", "stick", "nugget", "taco", "fishing", "_rod"})
             if (n.contains(no)) return false;
+        // fish scales as an item (scale, fish_scales...), but not a fish with "scale" in its name (enderscale, redscaled_tuna)
+        if (n.equals("scale") || n.equals("scales") || n.endsWith("_scale") || n.endsWith("_scales")) return false;
         for (String yes : new String[]{"cod", "salmon", "fish", "tuna", "bass", "trout", "carp", "perch", "pike", "tilapia", "eel", "mackerel", "herring", "sardine", "anchovy", "catfish", "snapper", "grouper", "halibut", "minnow", "bluegill"})
             if (n.contains(yes)) return true;
         // any other mod's fish: tagged as a fish, or one a knife cuts into fillets / meat
