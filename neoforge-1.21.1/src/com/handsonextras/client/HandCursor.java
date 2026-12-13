@@ -415,6 +415,17 @@ public final class HandCursor {
 
     // ---------------------------------------------------------------- input
 
+    /** The slot of Hands-On's item strip (Diegesis' own screen) under the mouse, or -1. */
+    private static java.lang.reflect.Method mStripSlot;
+    private static int stripSlotAt(double x, double y) {
+        try {
+            if (mStripSlot == null) {
+                mStripSlot = Class.forName("com.pockyl.diegesis.impl.client.focus.FocusScreen").getDeclaredMethod("slotAt", double.class, double.class);
+                mStripSlot.setAccessible(true);
+            }
+            return (Integer) mStripSlot.invoke(null, x, y);
+        } catch (Throwable t) { com.handsonextras.HO.oops(t); return -1; }
+    }
     private static void onPress(ScreenEvent.MouseButtonPressed.Pre e) {
         try {
             if (!kitchen(e) || (e.getButton() != 0 && e.getButton() != 1)) return;
@@ -426,6 +437,16 @@ public final class HandCursor {
             double x = e.getMouseX(), y = e.getMouseY();
             // the finished dish on the board: picked up and carried (like the soup bowl), not taken straight away
             if (setupFor == st && e.getButton() == 0) { setupClick(st, x, y); e.setCanceled(true); return; }   // (setting up the bag: clicks are for that)
+            // the bag off: Hands-On's own item strip works like the bag (a click takes one, Shift takes the whole stack)
+            if (!com.handsonextras.Config.useBag() && e.getButton() == 0 && player != null && player.containerMenu.getCarried().isEmpty()) {
+                int slot = stripSlotAt(x, y);
+                if (slot >= 0 && !player.getInventory().getItem(slot).isEmpty()) {
+                    if (net.minecraft.client.gui.screens.Screen.hasShiftDown()) st.takeFromInventory(slot);
+                    else takeOne(st, slot, player);
+                    e.setCanceled(true);
+                    return;
+                }
+            }
             if (setupFor == st) { e.setCanceled(true); return; }
             if (ChopBlock.click(st, x, y)) { e.setCanceled(true); return; }   // the chopping block's axe
             if (AnvilHammer.click(st, x, y, e.getButton())) { e.setCanceled(true); return; }   // Hands On Vanilla's anvil: the hammer, swung by you
