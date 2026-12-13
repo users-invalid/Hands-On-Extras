@@ -1536,8 +1536,8 @@ public final class HandCursor {
             // and turns in animations): the stretch follows it, so only the upper arm is ever pulled, whatever its pose
             float stxs = -5.0F * side + cx * c + 2.0F * s, stys = 2.0F + cx * s - 2.0F * c;          // (the shoulder end: 2 px above the pivot)
             float stxf = -hx, styf = hy;                                                              // (the fingertips)
-            org.joml.Vector3f stTip = ps.last().pose().transformPosition(new org.joml.Vector3f(0.0F, 0.0F, 0.0F));
-            org.joml.Vector3f stSh = ps.last().pose().transformPosition(new org.joml.Vector3f((stxs - stxf) / 16.0F, (stys - styf) / 16.0F, 0.0F));
+            org.joml.Vector3f stTip = ps.last().pose().transformPosition(new org.joml.Vector3f(stxf / 16.0F, styf / 16.0F, 0.0F));   // (model points as the arm's model has them: the pose already holds the move that puts the fingertips at the cursor)
+            org.joml.Vector3f stSh = ps.last().pose().transformPosition(new org.joml.Vector3f(stxs / 16.0F, stys / 16.0F, 0.0F));
             float sax = stSh.x - stTip.x, say = stSh.y - stTip.y, al = (float) Math.sqrt(sax * sax + say * say);
             if (al > 0.5F) ArmStretch.set(stTip.x, stTip.y, sax / al, say / al, al * 0.45F, stretchBy); else ArmStretch.off();
         }

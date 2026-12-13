@@ -27,7 +27,22 @@ public final class ChopBlock {
     private ChopBlock() { }
 
     /** The chopping block's client behaviour: just marks the station as ours. */
+    /** A log it can split, planks, or an axe: what the chopping block takes. */
+    static boolean woodThing(ItemStack st) {
+        try {
+            if (st == null) return false;
+            if (com.handsonextras.station.ChopStation.planksFor(st) != null || com.handsonextras.station.ChopStation.isAxeItem(st)) return true;
+            net.minecraft.resources.ResourceLocation id = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(st.getItem());
+            return id != null && id.getPath().endsWith("planks");
+        } catch (Throwable t) { return false; }
+    }
+
     public static final class Behavior implements StationBehavior {
+        /** Hands-On's own item strip (the bag off): only the wood things the block takes, logs, planks and axes. */
+        @Override
+        public void onOpen(StationView s) {
+            try { s.setInventoryFilter(ChopBlock::woodThing); } catch (Throwable t) { com.handsonextras.HO.oops(t); }
+        }
         /** (the bag asks this) what's useful here: logs to split, planks to put away. */
         boolean usable(StationView st, ItemStack s) {
             return com.handsonextras.station.ChopStation.isLog(s) || com.handsonextras.station.ChopStation.isPlank(s);
