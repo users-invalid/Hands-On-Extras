@@ -21,7 +21,7 @@ final class ArmFlat implements VertexConsumer {
         // can see ever goes dark. (Laid straight at both lights, so the game adds nothing on top.)
         float l = (float) Math.sqrt(x * x + y * y + z * z);
         float k = 1.0F;
-        if (l > 1.0E-6F) k = Math.min(1.0F, 0.55F + 0.45F * Math.abs(z / l) + 0.27F * Math.abs(x / l) + 0.17F * Math.abs(y / l));
+        if (l > 1.0E-6F) k = Shade.shadeOf(x, y, z);   // (exactly 1.20.1's shading: 0.62 edge-on .. 1.0 facing you)
         float[] v = cur.clone();
         v[3] *= k; v[4] *= k; v[5] *= k;
         quad[n++] = v;

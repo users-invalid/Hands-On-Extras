@@ -223,7 +223,14 @@ public final class BoardSlice {
     private static float qOf(float x, float z) { return (x - cmx) * -uz + (z - cmz) * ux; }
     private static float pOf(float x, float z) { return (x - cmx) * ux + (z - cmz) * uz; }
     private static float q(int x, int y) { return qOf(lx(x), lz(y)); }
-    private static float headCut() { return startSign > 0 ? pHi - (pHi - pLo) * 0.24F : pLo + (pHi - pLo) * 0.24F; }
+    private static float eyeP = Float.NaN;   // (along the fish: where its eye is, if it has a clear one)
+    private static float headCut() {
+        float fixed = startSign > 0 ? pHi - (pHi - pLo) * 0.24F : pLo + (pHi - pLo) * 0.24F;
+        if (Float.isNaN(eyeP)) return fixed;
+        float behind = eyeP - startSign * px * 1.5F;                     // (just behind the eye, toward the tail)
+        float lo = pLo + (pHi - pLo) * 0.15F, hi = pHi - (pHi - pLo) * 0.15F;
+        return Math.max(lo, Math.min(hi, behind));
+    }
     private static boolean isHead(int x, int y) { float p = along(x, y); return startSign > 0 ? p > headCut() : p < headCut(); }
     private static float tailFrac(int x, int y) { float p = along(x, y); float f = (p - pLo) / Math.max(0.1F, pHi - pLo); return startSign > 0 ? f : 1.0F - f; }  // 0 tail .. 1 head
     private static float qBelly() { return -wid * 0.2F; }
@@ -243,8 +250,13 @@ public final class BoardSlice {
         }
         // only a clear eye (a dark pixel standing right out, like vanilla's) is trusted; otherwise the head goes where
         // Minecraft-style fish pictures draw it (vanilla's, and most mods' like Starcatcher's): toward the top right
-        if (bestCI >= 0 && bestC >= 900) startSign = along(bestCI % w, bestCI / w) >= 0 ? 1 : -1;
-        else startSign = along(w - 1, 0) >= along(0, h - 1) ? 1 : -1;
+        // the eye: a dark spot standing out from what's around it, and near one end of the fish (never in its middle).
+        // Found: the head is that end, and comes off just behind the eye. Not found: the head goes where fish pictures
+        // draw it, toward the top right
+        float eA = bestCI >= 0 ? along(bestCI % w, bestCI / w) : 0.0F;
+        boolean eye = bestCI >= 0 && bestC >= 350 && Math.abs(eA) >= (pHi - pLo) * 0.2F;
+        if (eye) { startSign = eA >= 0 ? 1 : -1; eyeP = eA; }
+        else { startSign = along(w - 1, 0) >= along(0, h - 1) ? 1 : -1; eyeP = Float.NaN; }
         if (best < 0) best = bestCI;
         int dk = 0, dl = 1 << 30;
         for (int i = 0; i < w * h; i++) if (solid[i] && lum(col[i]) < dl) { dl = lum(col[i]); dk = i; }
@@ -1028,6 +1040,9 @@ public final class BoardSlice {
             float dl = (float) Math.sqrt(dx * dx + dz * dz);
             if (dl > 1e-4F) { ux = dx / dl; uz = dz / dl; }
         }
+        // the belly is the side toward the bottom of the picture (fish are drawn belly down): the gut cut runs along the
+        // negative side of the line (qBelly), so the line is turned round if the bottom came out on the other side
+        if ((lx(w / 2) - cmx) * -uz + (lz(h - 1) - cmz) * ux > 0.0F) { ux = -ux; uz = -uz; }
         pLo = 1e9F; pHi = -1e9F; float qLo = 1e9F, qHi = -1e9F;
         for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (solid[y * w + x]) {
             float p = along(x, y), q = (lx(x) - cmx) * -uz + (lz(y) - cmz) * ux;
