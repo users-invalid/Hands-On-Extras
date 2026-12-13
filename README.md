@@ -10,6 +10,7 @@
   <br>
   <img src="https://img.shields.io/badge/license-All%20Rights%20Reserved-8B5A2B?style=for-the-badge" alt="All Rights Reserved">
   <a href="https://github.com/users-invalid/Hands-On-Extras/issues"><img src="https://img.shields.io/github/issues/users-invalid/Hands-On-Extras?style=for-the-badge&color=C8A060" alt="Issues"></a>
+  <a href="https://discord.gg/dHavSkcbzA"><img src="https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
 </p>
 
 <h3 align="center">Cook, chop and pour with your own two hands.</h3>
@@ -86,6 +87,7 @@ neoforge-1.21.1/    NeoForge 1.21.1 version (Gradle, Mojang names)
 
 ## Bugs, ideas and contributing
 
+- **Join the Discord:** https://discord.gg/dHavSkcbzA for help, bug reports and updates.
 - **Found a bug?** [Open an issue](https://github.com/users-invalid/Hands-On-Extras/issues/new/choose) and attach your `latest.log`.
 - **Have an idea?** Open a feature request.
 - **Want to fix something?** Fork the repo and open a pull request. See [CONTRIBUTING.md](CONTRIBUTING.md) and [BUILDING.md](BUILDING.md).
