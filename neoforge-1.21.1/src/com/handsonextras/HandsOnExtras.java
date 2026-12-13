@@ -10,7 +10,7 @@ import net.neoforged.fml.common.Mod;
 @Mod(HandsOnExtras.ID)
 public final class HandsOnExtras {
     /** Which build this is (set by the build script): shows in the log, so you can tell builds apart. */
-    public static final String BUILD = "2026-12-12_1655";
+    public static final String BUILD = "2026-12-12_1707";
 
     public static final String ID = "handsonextras";
 

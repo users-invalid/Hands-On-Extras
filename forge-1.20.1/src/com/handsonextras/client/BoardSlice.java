@@ -1017,6 +1017,16 @@ public final class BoardSlice {
         }
         double a = 0.5 * Math.atan2(2 * cxz, cxx - czz);
         ux = (float) Math.cos(a); uz = (float) Math.sin(a);
+        // a deep-bodied fish with big fins (Agave Bream...) is about as tall as it's long, so its spread can't tell its long
+        // way and the cuts went across the fins and tail. Then the way fish pictures are drawn is used: corner to corner,
+        // from the tail (bottom left) to the head (top right)
+        double mid = (cxx + czz) / 2.0, dev = Math.sqrt((cxx - czz) * (cxx - czz) / 4.0 + cxz * cxz);
+        double big = mid + dev, small = Math.max(1e-6, mid - dev);
+        if (big / small < 1.8) {
+            float dx = lx(w - 1) - lx(0), dz = lz(0) - lz(h - 1);
+            float dl = (float) Math.sqrt(dx * dx + dz * dz);
+            if (dl > 1e-4F) { ux = dx / dl; uz = dz / dl; }
+        }
         pLo = 1e9F; pHi = -1e9F; float qLo = 1e9F, qHi = -1e9F;
         for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (solid[y * w + x]) {
             float p = along(x, y), q = (lx(x) - cmx) * -uz + (lz(y) - cmz) * ux;

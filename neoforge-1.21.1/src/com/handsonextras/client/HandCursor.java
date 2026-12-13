@@ -1092,6 +1092,13 @@ public final class HandCursor {
     }
     private static boolean cookableNow(StationView st, ItemStack s) {
         if (vanilla(st)) return true;
+        try {                                                             // the chopping block: only logs it can split, planks and axes
+            if (behavior(st) instanceof ChopBlock.Behavior) {
+                if (com.handsonextras.station.ChopStation.planksFor(s) != null || com.handsonextras.station.ChopStation.isAxeItem(s)) return true;
+                net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem());
+                return id != null && id.getPath().endsWith("planks");
+            }
+        } catch (Throwable t) { com.handsonextras.HO.oops(t); }
         try {
             net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem());
             String p = id == null ? "" : id.getPath();

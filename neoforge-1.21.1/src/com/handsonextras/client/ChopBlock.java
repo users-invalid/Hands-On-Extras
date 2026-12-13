@@ -610,7 +610,9 @@ public final class ChopBlock {
         float[] sp = stuckPose(H);
         if (sp != null) { stuckGrip[0] = sp[0]; stuckGrip[1] = sp[1]; }
         float up = stuckGrip[1] - HandCursor.mouseGY;                     // how far above the handle you're pulling
-        stuckPulling = down && up > H * 0.04F;
+        boolean handsFull = false;                                        // (a log or anything else on your cursor: your hand's full, the axe can't be grabbed)
+        try { handsFull = Minecraft.getInstance().player != null && !Minecraft.getInstance().player.containerMenu.getCarried().isEmpty(); } catch (Throwable t) { com.handsonextras.HO.oops(t); }
+        stuckPulling = down && !handsFull && up > H * 0.04F;
         if (stuckPulling) {
             stuckPull += dt * (0.45F + 0.65F * Math.min(1.0F, up / (H * 0.25F)));
             if (creakT > 0.2F) { creakT = 0.0F; sfx(s, "block.wood.hit", 0.35F, 0.55F + 0.6F * stuckPull); if (R.nextInt(3) == 0) sfx(s, "block.ladder.step", 0.5F, 0.7F + 0.5F * stuckPull); }
