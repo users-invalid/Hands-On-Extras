@@ -8,7 +8,6 @@
   <img src="https://img.shields.io/badge/Minecraft-1.21.1-62B47A?style=for-the-badge" alt="Minecraft 1.21.1">
   <img src="https://img.shields.io/badge/NeoForge-21.1+-D7742F?style=for-the-badge" alt="NeoForge">
   <br>
-  <img src="https://img.shields.io/badge/version-1.0.6-C8A060?style=for-the-badge" alt="Version 1.0.6">
   <img src="https://img.shields.io/badge/license-All%20Rights%20Reserved-8B5A2B?style=for-the-badge" alt="All Rights Reserved">
   <a href="https://github.com/users-invalid/Hands-On-Extras/issues"><img src="https://img.shields.io/github/issues/users-invalid/Hands-On-Extras?style=for-the-badge&color=C8A060" alt="Issues"></a>
 </p>
