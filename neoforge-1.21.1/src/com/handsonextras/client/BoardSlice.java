@@ -241,8 +241,11 @@ public final class BoardSlice {
             int c = around - l;
             if (c > bestC) { bestC = c; bestCI = i; }
         }
-        if (bestCI >= 0 && bestC >= 350) best = bestCI;
-        startSign = best < 0 ? 1 : (along(best % w, best / w) >= 0 ? 1 : -1);
+        // only a clear eye (a dark pixel standing right out, like vanilla's) is trusted; otherwise the head goes where
+        // Minecraft-style fish pictures draw it (vanilla's, and most mods' like Starcatcher's): toward the top right
+        if (bestCI >= 0 && bestC >= 900) startSign = along(bestCI % w, bestCI / w) >= 0 ? 1 : -1;
+        else startSign = along(w - 1, 0) >= along(0, h - 1) ? 1 : -1;
+        if (best < 0) best = bestCI;
         int dk = 0, dl = 1 << 30;
         for (int i = 0; i < w * h; i++) if (solid[i] && lum(col[i]) < dl) { dl = lum(col[i]); dk = i; }
         darkSrc = dk;
@@ -532,6 +535,11 @@ public final class BoardSlice {
         kind[BOT] = STILL; age[BOT] = -1.0F;
         setPiece(FIL_B, body, 0.14F, 0.5F, false, false, -sx, -sz);
         kind[FIL_B] = STILL; age[FIL_B] = -1.0F;
+        {   // a wide fish whose half A moved less (so it stays on the board): half B moves the rest the other way, so they never overlap
+            float rest = Math.max(0.0F, wid * 0.95F - slide[TOP]);
+            float bx = -nX[TOP] * rest, bz = -nZ[TOP] * rest;
+            mx[BOT] += bx; mz[BOT] += bz; mx[FIL_B] += bx; mz[FIL_B] += bz;
+        }
         filletModel(FIL_A); filletModel(FIL_B);                             // the fillets: the slice item itself, in 3D
         flipped = false; halves = true; peel[0] = 0.0F; peel[1] = 0.0F;
         return true;

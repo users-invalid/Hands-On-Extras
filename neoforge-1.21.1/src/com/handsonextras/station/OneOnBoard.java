@@ -27,7 +27,7 @@ public final class OneOnBoard {
 
     /** (BoardLogicMixin) how many of this can go on the board at once. */
     public static int maxOnBoard(ItemStack s, int normal) {
-        return normal;                                   // (a stack of fish goes on, up to 16: one is shown, all are cut together)
+        return isFish(s) ? Math.min(normal, 16) : normal;   // (a stack of fish goes on, up to 16: one is shown, all are cut together)
     }
 
     public static boolean isLoaf(ItemStack s) {

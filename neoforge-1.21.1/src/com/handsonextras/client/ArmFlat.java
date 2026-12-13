@@ -16,11 +16,10 @@ final class ArmFlat implements VertexConsumer {
     @Override public VertexConsumer setUv1(int u, int v) { cur[9] = (u & 0xFFFF) | (v << 16); return this; }
     @Override public VertexConsumer setUv2(int u, int v) { cur[10] = (u & 0xFFFF) | (v << 16); return this; }
     @Override public VertexConsumer setNormal(float x, float y, float z) {
-        // the normal comes last: the corner's done. Shaded by how squarely its face looks at you, and laid straight at
-        // both lights (the game adds no shading of its own)
-        float k = Shade.shadeOf(x, y, z);
+        // the normal comes last: the corner's done. Drawn as Minecraft draws your player in the inventory screen: its
+        // own colours and normals, lit by the game's inventory lights (no shading of our own any more)
         float[] v = cur.clone();
-        v[3] *= k; v[4] *= k; v[5] *= k;
+        v[11] = x; v[12] = y; v[13] = z;
         quad[n++] = v;
         if (n == 4) {
             n = 0;
@@ -28,16 +27,15 @@ final class ArmFlat implements VertexConsumer {
             for (float[] o : out) {
                 int ov = (int) o[9], li = (int) o[10];
                 to.addVertex(o[0], o[1], o[2]).setColor((int) o[3], (int) o[4], (int) o[5], (int) o[6]).setUv(o[7], o[8])
-                        .setUv1(ov & 0xFFFF, ov >>> 16).setUv2(li & 0xFFFF, li >>> 16).setNormal(0.0F, 0.0F, 1.0F);
+                        .setUv1(ov & 0xFFFF, ov >>> 16).setUv2(li & 0xFFFF, li >>> 16).setNormal(o[11], o[12], o[13]);
             }
         }
         return this;
     }
 
-    /** Both lights straight at the arm (so each face is fully lit), and the arm's buffers wrapped. */
+    /** The inventory screen's lights (your player there looks normal), and the arm's buffers wrapped (for the full arms' stretch). */
     static net.minecraft.client.renderer.MultiBufferSource wrap(net.minecraft.client.renderer.MultiBufferSource src) {
-        org.joml.Vector3f l = new org.joml.Vector3f(0.0F, 0.0F, 1.0F);
-        com.mojang.blaze3d.systems.RenderSystem.setShaderLights(l, new org.joml.Vector3f(0.0F, 0.0F, 1.0F));
+        com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();
         return rt -> new ArmFlat(src.getBuffer(rt));
     }
 }

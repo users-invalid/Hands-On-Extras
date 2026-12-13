@@ -195,6 +195,7 @@ public final class HandCursor {
     }
 
     private static StationView noBagFor;
+    private static float stretchBy;   // (full arms: how much longer the upper arm is drawn)
     public static int[] bagTarget() {
         if (!com.handsonextras.Config.useBag()) return guiW > 0 ? new int[]{Math.round(guiW / 2.0F), Math.round(guiH - 18.0F)} : null;   // (bag off: into the item strip)
         if (System.nanoTime() - bagSeenAt > 300_000_000L || bagSX == 0) return null;
@@ -1419,7 +1420,7 @@ public final class HandCursor {
             segs = 1;
             float normalLen = fullW * 3.0F - grip * 2.0F;
             float reach = Math.max(fullW * 3.0F, dist + fullW * 0.6F) - grip * 2.0F;
-            ArmStretch.set(mx, my, dx / dist, dy / dist, normalLen * 0.45F, Math.max(0.0F, reach - normalLen));
+            stretchBy = Math.max(0.0F, reach - normalLen);   // (where it bends is worked out from the arm itself, just before it's drawn)
             length = normalLen;
             l = length / 12.0F * 16.0F;
         }
@@ -1451,6 +1452,16 @@ public final class HandCursor {
         if (seg == 0 && !left && AnvilHammer.held()) AnvilHammer.inHand(ps, g.bufferSource(), slim);   // the hammer, in your own hand
         g.flush();
         if (!full) ArmStretch.off();
+        else {
+            // the arm's own line on the screen, from its fingertips to its shoulder, as it's actually drawn now (it swings
+            // and turns in animations): the stretch follows it, so only the upper arm is ever pulled, whatever its pose
+            float stxs = -5.0F * side + cx * c + 2.0F * s, stys = 2.0F + cx * s - 2.0F * c;          // (the shoulder end: 2 px above the pivot)
+            float stxf = -hx, styf = hy;                                                              // (the fingertips)
+            org.joml.Vector3f stTip = ps.last().pose().transformPosition(new org.joml.Vector3f(0.0F, 0.0F, 0.0F));
+            org.joml.Vector3f stSh = ps.last().pose().transformPosition(new org.joml.Vector3f((stxs - stxf) / 16.0F, (stys - styf) / 16.0F, 0.0F));
+            float sax = stSh.x - stTip.x, say = stSh.y - stTip.y, al = (float) Math.sqrt(sax * sax + say * say);
+            if (al > 0.5F) ArmStretch.set(stTip.x, stTip.y, sax / al, say / al, al * 0.45F, stretchBy); else ArmStretch.off();
+        }
         if (left) pr.renderLeftHand(ps, ArmFlat.wrap(g.bufferSource()), 0xF000F0, player);   // (shaded our own way: by how each face of the arm faces you)
         else pr.renderRightHand(ps, ArmFlat.wrap(g.bufferSource()), 0xF000F0, player);
         g.flush();
