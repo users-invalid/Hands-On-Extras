@@ -386,7 +386,7 @@ public final class BoardSlice {
             used[REST] = false; used[SLIT] = false;
             cutFx(true); sfx("block.slime_block.place", 0.35F, 1.5F);
             // the top layer turns itself over beside it, flesh up: the fillet, ready to take
-            kind[TOP] = FLY; slide[TOP] = wid * 0.95F; hop[TOP] = 1.6F; flip[TOP] = (float) Math.PI; twist[TOP] = 0.12F; age[TOP] = 0.0F; delay[TOP] = 0.0F;
+            kind[TOP] = FLY; slide[TOP] = Math.min(wid * 0.95F, 4.0F);   /* (a very wide fish (some modded ones): never flung off the board) */ hop[TOP] = 1.6F; flip[TOP] = (float) Math.PI; twist[TOP] = 0.12F; age[TOP] = 0.0F; delay[TOP] = 0.0F;
             ly[TOP] = 0.0F; flipped = true;
             half = 0; halves = false;
             step = FILLET; stepPress = presses; guide();

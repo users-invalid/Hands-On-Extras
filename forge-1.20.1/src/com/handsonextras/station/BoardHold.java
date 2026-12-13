@@ -81,14 +81,21 @@ public final class BoardHold {
         }
     }
 
-    private static final Map<Object, Boolean> slammed = new WeakHashMap<>();
+    private static final Map<Object, Long> slammed = new WeakHashMap<>();   // (when it was slammed: it counts for this sandwich only)
     /** A whole sandwich on the board, its last piece not a top slice of bread (that click already was the slam), not slammed yet. */
     private static boolean waitsForSlam(Object logic, Object ctx) throws Exception {
-        synchronized (holder) { if (Boolean.TRUE.equals(slammed.get(logic))) return false; }
         List<?> ls = layers(ctx);
         java.util.List<net.minecraft.world.item.Item> items = new java.util.ArrayList<>();
         for (Object o : ls) if (o instanceof ItemStack s && !s.isEmpty()) items.add(s.getItem());
-        if (items.size() < 2) return false;
+        // a new sandwich being started (one piece or none on the board): the last one's slam no longer counts. Before, it
+        // was only forgotten when the board was emptied by making it, so a sandwich taken off by hand left it behind and
+        // the next one was made at once, with no click and no animation.
+        if (items.size() < 2) { synchronized (holder) { slammed.remove(logic); } return false; }
+        synchronized (holder) {
+            Long at = slammed.get(logic);
+            if (at != null && System.currentTimeMillis() - at < 60_000L) return false;   // (just slammed: being made now, or waiting on its pour)
+            slammed.remove(logic);
+        }
         String last = String.valueOf(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(items.get(items.size() - 1)));
         if (last.contains("bread") || last.contains("bun") || last.contains("bagel") || last.contains("toast")) return false;
         return com.handsonextras.Recipes.sandwichComplete(items);
@@ -96,7 +103,7 @@ public final class BoardHold {
     /** (the client's "hox_slam": you clicked the waiting sandwich) made now. */
     public static void slam(Object logic, Object ctx, Object player) {
         Object who;
-        synchronized (holder) { slammed.put(logic, true); who = holder.get(logic); }
+        synchronized (holder) { slammed.put(logic, System.currentTimeMillis()); who = holder.get(logic); }
         com.handsonextras.HO.debug("[HOD-BOARD] slam: the sandwich is made");
         assembleUnlessPouring(logic, ctx, who != null ? who : player);
     }
