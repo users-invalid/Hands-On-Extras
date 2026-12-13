@@ -118,21 +118,16 @@ public final class ChopBlock {
         } catch (Throwable t) { com.handsonextras.HO.oops(t); return ItemStack.EMPTY; }
     }
 
-    /** The axe you carry (main hand first, then your inventory), else an iron one. */
+    /** The axe you carry: the same one the server wears down (ChopStation.pickAxe). */
     private static ItemStack yourAxe(Minecraft mc) {
         try {
-            ItemStack h = mc.player.getMainHandItem();
-            if (isAxe(h)) return h;
-            for (ItemStack it : mc.player.getInventory().items) if (isAxe(it)) return it;
+            ItemStack a = com.handsonextras.station.ChopStation.pickAxe(mc.player);
+            if (a != null) return a;
         } catch (Throwable ignored) { com.handsonextras.HO.oops(ignored); }
         return ItemStack.EMPTY;                                       // (no axe on you: none to pick up)
     }
     private static ItemStack fallback = ItemStack.EMPTY;
-    private static boolean isAxe(ItemStack s) {
-        if (s == null || s.isEmpty()) return false;
-        ResourceLocation k = BuiltInRegistries.ITEM.getKey(s.getItem());
-        return k != null && k.getPath().endsWith("_axe") && !k.getPath().endsWith("pickaxe");
-    }
+    private static boolean isAxe(ItemStack s) { return com.handsonextras.station.ChopStation.isAxeItem(s); }
 
     private static float[] restSpot(float W, float H) { return new float[]{W * 0.12F, H * 0.70F}; }
 

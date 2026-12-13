@@ -223,6 +223,7 @@ public final class BoardSlice {
     private static float qOf(float x, float z) { return (x - cmx) * -uz + (z - cmz) * ux; }
     private static float pOf(float x, float z) { return (x - cmx) * ux + (z - cmz) * uz; }
     private static float q(int x, int y) { return qOf(lx(x), lz(y)); }
+    private static int[][] cuts;             // (hand-set spots for this fish, FishCuts, or null)
     private static float eyeP = Float.NaN;   // (along the fish: where its eye is, if it has a clear one)
     private static float headCut() {
         float fixed = startSign > 0 ? pHi - (pHi - pLo) * 0.24F : pLo + (pHi - pLo) * 0.24F;
@@ -257,6 +258,10 @@ public final class BoardSlice {
         boolean eye = bestCI >= 0 && bestC >= 350 && Math.abs(eA) >= (pHi - pLo) * 0.2F;
         if (eye) { startSign = eA >= 0 ? 1 : -1; eyeP = eA; }
         else { startSign = along(w - 1, 0) >= along(0, h - 1) ? 1 : -1; eyeP = Float.NaN; }
+        if (cuts != null) {                                                // hand-set (FishCuts): its head, and where it comes off
+            startSign = along(cuts[0][0], cuts[0][1]) >= 0 ? 1 : -1;
+            eyeP = cuts[2] != null ? along(cuts[2][0], cuts[2][1]) + startSign * px * 1.5F : Float.NaN;
+        }
         if (best < 0) best = bestCI;
         int dk = 0, dl = 1 << 30;
         for (int i = 0; i < w * h; i++) if (solid[i] && lum(col[i]) < dl) { dl = lum(col[i]); dk = i; }
@@ -402,7 +407,7 @@ public final class BoardSlice {
             used[REST] = false; used[SLIT] = false;
             cutFx(true); sfx("block.slime_block.place", 0.35F, 1.5F);
             // the top layer turns itself over beside it, flesh up: the fillet, ready to take
-            kind[TOP] = FLY; slide[TOP] = Math.min(wid * 0.95F, 4.0F);   /* (a very wide fish (some modded ones): never flung off the board) */ hop[TOP] = 1.6F; flip[TOP] = (float) Math.PI; twist[TOP] = 0.12F; age[TOP] = 0.0F; delay[TOP] = 0.0F;
+            kind[TOP] = FLY; slide[TOP] = Math.min(wid * 0.95F, 5.0F) * 0.5F;   /* (a very wide fish (some modded ones): never flung off the board) */ hop[TOP] = 1.6F; flip[TOP] = (float) Math.PI; twist[TOP] = 0.12F; age[TOP] = 0.0F; delay[TOP] = 0.0F;
             ly[TOP] = 0.0F; flipped = true;
             half = 0; halves = false;
             step = FILLET; stepPress = presses; guide();
@@ -548,7 +553,7 @@ public final class BoardSlice {
         setPiece(FIL_B, body, 0.14F, 0.5F, false, false, -sx, -sz);
         kind[FIL_B] = STILL; age[FIL_B] = -1.0F;
         {   // a wide fish whose half A moved less (so it stays on the board): half B moves the rest the other way, so they never overlap
-            float rest = Math.max(0.0F, wid * 0.95F - slide[TOP]);
+            float rest = Math.max(0.0F, Math.min(wid * 0.95F, 5.0F) - slide[TOP]);   // (the two halves part by at most 5 between them, half each way: both stay on the board)
             float bx = -nX[TOP] * rest, bz = -nZ[TOP] * rest;
             mx[BOT] += bx; mz[BOT] += bz; mx[FIL_B] += bx; mz[FIL_B] += bz;
         }
@@ -989,6 +994,8 @@ public final class BoardSlice {
             for (int i = 0; i < w * h; i++) scrapeSrc[i] = light.get(nl / 2 + rnd.nextInt(Math.max(1, nm - nl / 2)))[0];
             scrapeRoll = new float[w * h];
             for (int i = 0; i < w * h; i++) scrapeRoll[i] = rnd.nextFloat();
+            cuts = null;
+            try { ResourceLocation key = BuiltInRegistries.ITEM.getKey(stack.getItem()); if (key != null && fish) cuts = FishCuts.of(key.toString()); } catch (Throwable t) { cuts = null; }
             axis();
             headEnd(col);
             fishCol = col;
@@ -1043,6 +1050,15 @@ public final class BoardSlice {
         // the belly is the side toward the bottom of the picture (fish are drawn belly down): the gut cut runs along the
         // negative side of the line (qBelly), so the line is turned round if the bottom came out on the other side
         if ((lx(w / 2) - cmx) * -uz + (lz(h - 1) - cmz) * ux > 0.0F) { ux = -ux; uz = -uz; }
+        if (cuts != null) {                                                // hand-set (FishCuts): tail to head, and its belly side
+            float dx = lx(cuts[0][0]) - lx(cuts[1][0]), dz = lz(cuts[0][1]) - lz(cuts[1][1]);
+            float dl = (float) Math.sqrt(dx * dx + dz * dz);
+            if (dl > 1e-4F) { ux = dx / dl; uz = dz / dl; }
+            int[] b = cuts[3];
+            boolean flip = b != null ? qOf(lx(b[0]), lz(b[1])) > 0.0F
+                                     : (lx(w / 2) - cmx) * -uz + (lz(h - 1) - cmz) * ux > 0.0F;
+            if (flip) { ux = -ux; uz = -uz; }
+        }
         pLo = 1e9F; pHi = -1e9F; float qLo = 1e9F, qHi = -1e9F;
         for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (solid[y * w + x]) {
             float p = along(x, y), q = (lx(x) - cmx) * -uz + (lz(y) - cmz) * ux;

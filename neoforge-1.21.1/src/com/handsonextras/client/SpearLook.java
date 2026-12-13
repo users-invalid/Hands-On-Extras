@@ -614,6 +614,7 @@ public final class SpearLook {
     public static void onGui(net.neoforged.neoforge.client.event.RenderGuiEvent.Post e) {
         try {
             try { Mastery.draw(e.getGuiGraphics(), Minecraft.getInstance()); } catch (Throwable t) { com.handsonextras.HO.oops(t); }   // (the Mastery panel, when open)
+            try { MsgLift.frame(e.getGuiGraphics(), Minecraft.getInstance(), e.getGuiGraphics().guiWidth(), e.getGuiGraphics().guiHeight()); } catch (Throwable t) { com.handsonextras.HO.oops(t); }   // (action-bar messages above Hands-On's strip, bag off)
             Minecraft mc = Minecraft.getInstance();
             if (mc.screen != null || mc.player == null) return;
             if (animating()) return;

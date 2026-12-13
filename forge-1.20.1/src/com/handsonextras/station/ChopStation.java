@@ -38,6 +38,15 @@ public final class ChopStation {
         try { if (axeClass == null) axeClass = Class.forName("net.minecraft.world.item.AxeItem"); return axeClass.isInstance(s.getItem()); }
         catch (Throwable t) { return false; }
     }
+    /** Which axe a station uses (both sides): carried on the cursor, selected, offhand, then the first in the inventory. */
+    public static ItemStack pickAxe(Player player) {
+        net.minecraft.world.entity.player.Inventory inv = player.getInventory();
+        if (player.containerMenu != null && isAxeItem(player.containerMenu.getCarried())) return player.containerMenu.getCarried();
+        if (isAxeItem(inv.getSelected())) return inv.getSelected();
+        if (isAxeItem(player.getOffhandItem())) return player.getOffhandItem();
+        for (ItemStack s : inv.items) if (isAxeItem(s)) return s;
+        return null;
+    }
     /** (the slot a stuck axe is in: where it is * 4 + which way the cut runs out in the world, 0..3) */
     public static int whereOf(int slot) { return slot < 0 ? -1 : slot / 4; }
     public static int dirOf(int slot) { return slot < 0 ? 0 : slot & 3; }
@@ -146,7 +155,7 @@ public final class ChopStation {
                             if (e.getState() == null || !(e.getLevel() instanceof net.minecraft.world.level.Level lv)) return;
                             if (com.handsonextras.forge.ChoppingBlocks.blocks().contains(e.getState().getBlock())) {
                                 ChopStore.broken(lv, e.getPos());
-                                if (!lv.isClientSide && (e.getPlayer() == null || !e.getPlayer().isCreative())) net.minecraft.world.level.block.Block.popResource(lv, e.getPos(), new net.minecraft.world.item.ItemStack(e.getState().getBlock().asItem()));   // the chopping block itself drops (always: not left to a loot table that other mods can change)
+                                if (!lv.isClientSide && (e.getPlayer() == null || !e.getPlayer().isCreative())) net.minecraft.world.level.block.Block.popResource(lv, e.getPos(), new net.minecraft.world.item.ItemStack(com.handsonextras.forge.ChoppingBlocks.logOf(e.getState().getBlock())));   // the log it was carved from drops (always: not left to a loot table that other mods can change)
                             }
                             else if (ChopMark.marked(lv, e.getPos())) { ChopStore.broken(lv, e.getPos()); ChopMark.unmark(lv, e.getPos()); }
                         } catch (Throwable x) { com.handsonextras.HO.oops(x); }
@@ -242,18 +251,11 @@ public final class ChopStation {
         private static void wearAxe(Player player, int logs) {
             try {
                 if (player == null || player.isCreative()) return;
-                net.minecraft.world.entity.player.Inventory inv = player.getInventory();
-                ItemStack axe = null;
-                if (isAxeItem(player.containerMenu.getCarried())) axe = player.containerMenu.getCarried();
-                else if (isAxeItem(inv.getSelected())) axe = inv.getSelected();
-                else if (isAxeItem(player.getOffhandItem())) axe = player.getOffhandItem();
-                else for (ItemStack s : inv.items) if (isAxeItem(s)) { axe = s; break; }
+                ItemStack axe = pickAxe(player);
                 if (axe == null || !axe.isDamageableItem()) return;
-                int d = axe.getDamageValue() + logs;
-                if (d >= axe.getMaxDamage()) {
-                    axe.shrink(1);
-                    player.playSound(net.minecraft.sounds.SoundEvents.ITEM_BREAK, 0.8F, 1.0F);
-                } else axe.setDamageValue(d);
+                // vanilla damage: Unbreaking (and any mod's durability effects) apply, and it breaks the vanilla way
+                axe.hurtAndBreak(logs, player, p -> p.playSound(net.minecraft.sounds.SoundEvents.ITEM_BREAK, 0.8F, 1.0F));
+                int d = axe.getDamageValue();
                 player.containerMenu.broadcastChanges();
                 com.handsonextras.HO.debug("[HOD-CHOP] axe wear +" + logs + " -> " + d);
             } catch (Throwable e) { com.handsonextras.HO.warn("[HOD-CHOP] axe wear failed: " + e); }
@@ -309,11 +311,9 @@ public final class ChopStation {
                 int where = tag == null ? 0 : tag.getInt("where"), halves = halvesOf(log), flat = flatOf(log);
                 if (where == 0 ? halves != 0 : where == 1 ? (halves & flat & 2) == 0 : where == 2 ? (halves & flat & 1) == 0 : true) return;
                 net.minecraft.world.entity.player.Inventory inv = player.getInventory();
-                int slot = -1;
-                if (isAxeItem(inv.getSelected())) slot = inv.selected;
-                else for (int i = 0; i < inv.items.size(); i++) if (isAxeItem(inv.items.get(i))) { slot = i; break; }
-                if (slot < 0) return;
-                ItemStack one = inv.items.get(slot).copy(); one.setCount(1); one.getOrCreateTag().putBoolean("hoxPic", true);   // (only a picture of your axe in the log: the axe itself stays in your inventory, so pulling it out adds nothing)
+                ItemStack mine = pickAxe(player);
+                if (mine == null) return;
+                ItemStack one = mine.copy(); one.setCount(1); one.getOrCreateTag().putBoolean("hoxPic", true);   // (only a picture of your axe in the log: the axe itself stays in your inventory, so pulling it out adds nothing)
                 int idx = where * 4 + (tag == null ? 0 : tag.getInt("dir") & 3);
                 st.setItem(SlotRef.of(AXE, idx), one);
                 ItemStack marked = log.copy(); marked.getOrCreateTag().putInt(CUT, idx + 1); if (tag != null && tag.contains("yaw")) marked.getOrCreateTag().putInt(CUT_YAW, tag.getInt("yaw")); st.setItem(SlotRef.of(WOOD, 0), marked);

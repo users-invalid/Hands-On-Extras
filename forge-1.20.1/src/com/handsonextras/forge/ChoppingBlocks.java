@@ -37,6 +37,15 @@ public final class ChoppingBlocks {
         for (int i = 0; i < WOODS.length; i++) if (WOODS[i][1].equals(log.getPath())) return BLOCK_LIST.get(i).get();
         return null;
     }
+    /** The log a chopping block was carved from (what it drops when broken), or the block's own item. */
+    public static Item logOf(Block b) {
+        for (int i = 0; i < BLOCK_LIST.size(); i++)
+            if (BLOCK_LIST.get(i).get() == b) {
+                Item it = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new ResourceLocation("minecraft", WOODS[i][1]));
+                if (it != null) return it;
+            }
+        return b.asItem();
+    }
     /** All the chopping blocks (once registered). */
     public static List<Block> blocks() {
         List<Block> l = new ArrayList<>();

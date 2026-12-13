@@ -33,6 +33,11 @@ public final class OneOnBoard {
     public static boolean isLoaf(ItemStack s) {
         String n = path(s);
         if (n == null) return false;
+        // Starcatcher says itself which items are fish: its fishable tag, minus its crabs
+        if (isStarcatcher(s)) {
+            if (Boolean.TRUE.equals(com.handsonextras.Tags.has(s, "starcatcher", "crabs"))) return false;
+            if (Boolean.TRUE.equals(com.handsonextras.Tags.has(s, "starcatcher", "starcaught_fishable"))) return true;
+        }
         for (String no : new String[]{"slice", "crumb", "dough", "pudding", "toast", "sandwich", "bowl", "batter", "flour", "seed", "cake", "pie"})
             if (n.contains(no)) return false;
         return n.equals("bread") || n.contains("loaf") || n.contains("baguette") || n.contains("boule") || n.contains("bread");
@@ -40,6 +45,11 @@ public final class OneOnBoard {
     public static boolean isFish(ItemStack s) {
         String n = path(s);
         if (n == null) return false;
+        // Starcatcher says itself which items are fish: its fishable tag, minus its crabs
+        if (isStarcatcher(s)) {
+            if (Boolean.TRUE.equals(com.handsonextras.Tags.has(s, "starcatcher", "crabs"))) return false;
+            if (Boolean.TRUE.equals(com.handsonextras.Tags.has(s, "starcatcher", "starcaught_fishable"))) return true;
+        }
         for (String no : new String[]{"cooked", "slice", "fillet", "roll", "bucket", "soup", "stew", "baked", "fried", "smoked", "grilled", "chowder", "pie", "spawn", "egg", "bone", "stick", "nugget", "taco", "fishing", "_rod"})
             if (n.contains(no)) return false;
         // fish scales as an item (scale, fish_scales...), but not a fish with "scale" in its name (enderscale, redscaled_tuna)
@@ -55,6 +65,10 @@ public final class OneOnBoard {
             if (c.contains("fillet") || c.contains("fish")) return true;
         } catch (Throwable ignored) { }
         return false;
+    }
+    private static boolean isStarcatcher(ItemStack s) {
+        try { ResourceLocation k = BuiltInRegistries.ITEM.getKey(s.getItem()); return k != null && k.getNamespace().equals("starcatcher"); }
+        catch (Throwable t) { return false; }
     }
     private static String path(ItemStack s) {
         if (s == null || s.isEmpty()) return null;
