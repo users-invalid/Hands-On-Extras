@@ -61,6 +61,7 @@ public final class ChopOut {
                 }
                 if (!f[10].equals("-")) {
                     ItemStack ax = stack(f[10]);
+                    if (f.length > 12 && f[12].equals("1") && !ax.isEmpty()) { ax = ax.copy(); net.minecraft.nbt.CompoundTag e1 = new net.minecraft.nbt.CompoundTag(); e1.putString("id", "minecraft:unbreaking"); e1.putShort("lvl", (short) 1); net.minecraft.nbt.ListTag l1 = new net.minecraft.nbt.ListTag(); l1.add(e1); ax.getOrCreateTag().put("Enchantments", l1); }   // (shiny: an enchanted axe)
                     int slot = parse(f[11], 0), w = slot / 4;
                     if (!ax.isEmpty()) {
                         if (w == 0) Axe3D.drawWorld(ps, buf, ax, 8.0F, 32.0F, 8.0F, 3.0F, 0.8F, light, 40.0F, ChopBlock.LEAN);

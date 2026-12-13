@@ -24,6 +24,7 @@ public final class Axe3D {
     private static final float T = 0.5F;
     /** While set (not NaN): the blade's buried past this far out from the handle (local x, toward the edge): not drawn. */
     static float bury = Float.NaN;
+    private static float gripY;
     private static float[] headInfo;                                     // the blade: {edge (how far out), middle y, top y, bottom y}
 
     /** The blade of this axe: {edge: how far out from the handle it reaches, its middle (local y), its top, its bottom}; null if no picture. */
@@ -106,6 +107,7 @@ public final class Axe3D {
             headSide = sideN == 0 || sideSum <= 0.0F ? -1.0F : 1.0F;
             float len = yMax - yMin, grip = yMin + len * 0.30F;          // your right hand: a third up the handle
             leftY = (yMin + len * 0.07F) - grip;                         // your left: near its end
+            gripY = grip;
             for (float[] q : out) for (int i = 0; i < 4; i++) q[i * 2 + 1] -= grip;
             px = out.toArray(new float[0][]);
             return true;
@@ -131,6 +133,12 @@ public final class Axe3D {
     static void draw(GuiGraphics g, ItemStack axe, float gx, float gy, float S, float yaw, float pitch, float roll, float depth) {
         if (axe == null || axe.isEmpty() || !build(axe)) return;
         try {
+            if (axe.hasFoil()) {                                                 // enchanted: the game's own item drawing, with its own shine (and Quark's)
+                org.joml.Matrix4f m = new org.joml.Matrix4f().translate(gx, gy, depth).scale(S, -S, S * 0.25F)
+                        .rotateZ((float) Math.toRadians(roll)).rotateX((float) Math.toRadians(-pitch)).rotateY((float) Math.toRadians(yaw));
+                com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
+                if (vanilla(g.pose(), g.bufferSource(), axe, 0xF000F0, m)) { g.flush(); return; }
+            }
             com.mojang.blaze3d.vertex.PoseStack ps = g.pose();
             org.joml.Matrix4f pose = ps.last().pose();
             net.minecraft.client.renderer.MultiBufferSource buf = g.bufferSource();
@@ -182,6 +190,7 @@ public final class Axe3D {
         if (h == null) return;
         try {
             float u0 = (Float) mU0.invoke(sprite), u1 = (Float) mU1.invoke(sprite), v0 = (Float) mV0.invoke(sprite), v1 = (Float) mV1.invoke(sprite);
+            if (axe.hasFoil() && vanilla(ps, buf, axe, light, placement(h, x, y, z, deep, scale, tilt, rock))) return;   // enchanted: the game's own item drawing, with its own shine (and Quark's)
             com.mojang.blaze3d.vertex.VertexConsumer vc = foil(buf, net.minecraft.client.renderer.Sheets.solidBlockSheet(), axe, false);
             org.joml.Matrix4f m = placement(h, x, y, z, deep, scale, tilt, rock);
             org.joml.Matrix4f pose = new org.joml.Matrix4f(ps.last().pose()).mul(m);
@@ -294,5 +303,74 @@ public final class Axe3D {
             }
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
         return buf.getBuffer(rt);
+    }
+
+    /** An enchanted axe: its shine is drawn over it at once, the axe first and then the shine. Left to wait in the batch, the
+     *  two were drawn in whatever order other things (the bag opening, closing) flushed them, and the shine flickered. */
+    private static java.lang.reflect.Method mEnd; private static Object glintRt; private static boolean endTried;
+    static void flushFoil(net.minecraft.client.renderer.MultiBufferSource buf, ItemStack axe) {
+        try {
+            if (axe == null || !(axe.hasFoil())) return;
+            if (!endTried) {
+                endTried = true;
+                for (java.lang.reflect.Method m : buf.getClass().getMethods())
+                    if (m.getReturnType() == void.class && m.getParameterCount() == 1 && m.getParameterTypes()[0] == net.minecraft.client.renderer.RenderType.class) { mEnd = m; break; }
+                for (java.lang.reflect.Method m : net.minecraft.client.renderer.RenderType.class.getMethods()) {
+                    if (!java.lang.reflect.Modifier.isStatic(m.getModifiers()) || m.getParameterCount() != 0 || !net.minecraft.client.renderer.RenderType.class.isAssignableFrom(m.getReturnType())) continue;
+                    Object rt = m.invoke(null);
+                    String n = String.valueOf(rt);
+                    if (n.contains("[glint:") || n.contains("[glint,") || n.startsWith("RenderType[glint")) { glintRt = rt; break; }
+                }
+            }
+            if (mEnd == null || !mEnd.getDeclaringClass().isInstance(buf)) {
+                mEnd = null;
+                for (java.lang.reflect.Method m : buf.getClass().getMethods())
+                    if (m.getReturnType() == void.class && m.getParameterCount() == 1 && m.getParameterTypes()[0] == net.minecraft.client.renderer.RenderType.class) { mEnd = m; break; }
+                if (mEnd == null) return;
+            }
+            mEnd.invoke(buf, net.minecraft.client.renderer.Sheets.solidBlockSheet());
+            if (glintRt != null) mEnd.invoke(buf, glintRt);
+        } catch (Throwable t) { com.handsonextras.HO.oops(t); }
+    }
+    private static Object vbuf; private static boolean vTried;
+    /** The game's own buffers for the world (Minecraft's RenderBuffers' bufferSource), or null. */
+    private static net.minecraft.client.renderer.MultiBufferSource vanillaBuf() {
+        if (!vTried) {
+            vTried = true;
+            try {
+                Object mc = net.minecraft.client.Minecraft.class.getMethod("getInstance").invoke(null);
+                for (java.lang.reflect.Field f : mc.getClass().getDeclaredFields())
+                    if (f.getType().getSimpleName().equals("RenderBuffers")) {
+                        f.setAccessible(true); Object rb = f.get(mc);
+                        for (java.lang.reflect.Method m : rb.getClass().getMethods())
+                            if (m.getParameterCount() == 0 && m.getReturnType().getSimpleName().equals("BufferSource")) { vbuf = m.invoke(rb); break; }
+                        break;
+                    }
+            } catch (Throwable t) { com.handsonextras.HO.oops(t); }
+        }
+        return (net.minecraft.client.renderer.MultiBufferSource) vbuf;
+    }
+    private static Object itemRenderer, ctxNone; private static java.lang.reflect.Method mStatic; private static boolean irTried;
+    /** The axe item drawn by the game itself (its model, its shine: vanilla's, or Quark's), placed where our 3D axe would be:
+     *  m takes the axe's local units (its picture's pixels, stood up, handle at the grip) to where it goes. */
+    private static boolean vanilla(com.mojang.blaze3d.vertex.PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buf, ItemStack axe, int light, org.joml.Matrix4f m) {
+        try {
+            if (!irTried) {
+                irTried = true;
+                Object mc = net.minecraft.client.Minecraft.getInstance();
+                for (java.lang.reflect.Method mm : mc.getClass().getMethods())
+                    if (mm.getParameterCount() == 0 && mm.getReturnType().getSimpleName().equals("ItemRenderer")) { itemRenderer = mm.invoke(mc); break; }
+                if (itemRenderer != null) for (java.lang.reflect.Method mm : itemRenderer.getClass().getMethods()) {
+                    Class<?>[] p = mm.getParameterTypes();
+                    if (p.length == 8 && p[0] == ItemStack.class && p[1].isEnum() && p[2] == int.class && p[3] == int.class && p[4] == com.mojang.blaze3d.vertex.PoseStack.class) { mStatic = mm; ctxNone = p[1].getEnumConstants()[0]; break; }
+                }
+            }
+            if (mStatic == null) return false;
+            ps.pushPose();
+            ps.last().pose().mul(m).translate(0.0F, -gripY, 0.0F).rotateZ((float) (Math.PI / 4.0)).scale(16.0F);   // (the picture stood up 45 degrees, 16 pixels across: as build lays it out)
+            try { mStatic.invoke(itemRenderer, axe, ctxNone, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, ps, buf, null, 0); }
+            finally { ps.popPose(); }
+            return true;
+        } catch (Throwable t) { com.handsonextras.HO.oops(t); return false; }
     }
 }

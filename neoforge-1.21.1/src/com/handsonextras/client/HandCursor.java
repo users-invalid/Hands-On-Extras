@@ -185,6 +185,15 @@ public final class HandCursor {
         try { return guiW > 0 ? toScreen(st, key, x, y, z, guiW, guiH) : null; } catch (Throwable t) { com.handsonextras.HO.oops(t); return null; }
     }
     /** The mouse is over the bag (or its open food screen). */
+    /** (JEI) where the bag and its open sack are on the screen, {x, y, w, h} each: JEI keeps its item list out from under them. */
+    public static java.util.List<int[]> bagAreas() {
+        java.util.List<int[]> out = new java.util.ArrayList<>();
+        if (!bagVisible || guiH <= 0 || !com.handsonextras.Config.useBag()) return out;
+        float half = Math.max(20.0F, guiH * 0.12F);
+        out.add(new int[]{Math.round(bagSX - half), Math.round(bagSY - half * 0.8F), Math.round(half * 2.0F), Math.round(half * 2.2F)});
+        if (openT > 0.03F && !Float.isNaN(panelX)) out.add(new int[]{Math.round(panelX), Math.round(panelY), Math.round(PW * PS), Math.round(PH * PS)});
+        return out;
+    }
     static boolean overBag(StationView st) {
         if (!com.handsonextras.Config.useBag()) return guiH > 0 && mouseGY > guiH * 0.84F;   // (bag off: Hands-On's item strip along the bottom is where things go)
         try { return hovered(st, "bag") || inPanel(mouseGX, mouseGY); } catch (Throwable t) { com.handsonextras.HO.oops(t); return false; }
@@ -238,9 +247,9 @@ public final class HandCursor {
 
     /** (Hands On Extras, client setup) the arm, the bag and the rest. */
     public static void init() {
-        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, ScreenEvent.Render.Post.class, HandCursor::onRender);
-        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, ScreenEvent.MouseButtonPressed.Pre.class, HandCursor::onPress);
-        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, false, ScreenEvent.MouseScrolled.Pre.class, HandCursor::onScroll);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, ScreenEvent.Render.Post.class, HandCursor::onRender);   // (last: the bag, its setup and the rest on top of JEI and other overlays)
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, ScreenEvent.MouseButtonPressed.Pre.class, HandCursor::onPress);   // (first: the bag gets your clicks before JEI)
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, ScreenEvent.MouseScrolled.Pre.class, HandCursor::onScroll);
         // during the egg's show nothing gets through: not a press, a let-go or a drag (the board places on those too:
         // eggs ended up on the board, hidden, while it played)
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, ScreenEvent.MouseButtonReleased.Pre.class, HandCursor::eggBlockRelease);
@@ -384,9 +393,17 @@ public final class HandCursor {
         try { if (REF_FILE.exists()) refTall = Float.parseFloat(java.nio.file.Files.readString(REF_FILE.toPath()).trim()); }
         catch (Throwable t) { refTall = Float.NaN; }
     }
+    // files are written off the render thread, and only once things settle: the bag's height at the cutting board changes
+    // every frame while the camera swings in, and writing it each time froze the game for a quarter of a second
+    private static final java.util.concurrent.ScheduledExecutorService DISK = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> { Thread t = new Thread(r, "Hands On Extras disk"); t.setDaemon(true); return t; });
+    private static java.util.concurrent.ScheduledFuture<?> refJob, fixedJob;
     private static void saveRef() {
-        try { REF_FILE.getParentFile().mkdirs(); java.nio.file.Files.writeString(REF_FILE.toPath(), Float.toString(refTall)); }
-        catch (Throwable t) { com.handsonextras.HO.oops(t); }
+        final float v = refTall;
+        if (refJob != null) refJob.cancel(false);
+        refJob = DISK.schedule(() -> {
+            try { REF_FILE.getParentFile().mkdirs(); java.nio.file.Files.writeString(REF_FILE.toPath(), Float.toString(v)); }
+            catch (Throwable t) { com.handsonextras.HO.oops(t); }
+        }, 1500, java.util.concurrent.TimeUnit.MILLISECONDS);
     }    // (the bag's height, as a share of the screen's, at every station)
     private static double ux(double x) { return panelX + (x - panelX) / PS; }
     private static double uy(double y) { return panelY + (y - panelY) / PS; }
@@ -917,16 +934,26 @@ public final class HandCursor {
     private static float grabDA, grabDB;   // (where on the bag you took hold of it)
     private static void writeFixed() {
         try {
-            FIXED_FILE.getParentFile().mkdirs();
             StringBuilder sb = new StringBuilder();
             for (java.util.Map.Entry<String, float[]> e : fixedBags.entrySet()) sb.append(e.getKey()).append('=').append(e.getValue()[0]).append(',').append(e.getValue()[1]).append(',').append(e.getValue()[2]).append(',').append(e.getValue()[3]).append('\n');
-            java.nio.file.Files.writeString(FIXED_FILE.toPath(), sb.toString());
+            final String text = sb.toString();
+            if (fixedJob != null) fixedJob.cancel(false);
+            fixedJob = DISK.schedule(() -> {
+                try { FIXED_FILE.getParentFile().mkdirs(); java.nio.file.Files.writeString(FIXED_FILE.toPath(), text); }
+                catch (Throwable t) { com.handsonextras.HO.oops(t); }
+            }, 300, java.util.concurrent.TimeUnit.MILLISECONDS);
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
     }
     private static float setupScale = 1.0F, setupA = Float.NaN, setupB = Float.NaN, setupDX, setupDZ;
     private static int SW = 250;
     private static final int SH = 86;
+    private static final java.util.Map<StationView, String> KEYS = new java.util.WeakHashMap<>();
     private static String stationKey(StationView st) {
+        String k = KEYS.get(st);
+        if (k == null) { k = stationKey0(st); KEYS.put(st, k); }   // (looked up once per station: asked many times a frame)
+        return k;
+    }
+    private static String stationKey0(StationView st) {
         try { Object ty = StationView.class.getMethod("type").invoke(st); return String.valueOf(ty.getClass().getMethod("id").invoke(ty)) + "@" + ty.getClass().getMethod("scene").invoke(ty); } catch (Throwable t) { return "?"; }
     }
     private static float[] savedBag(StationView st) {

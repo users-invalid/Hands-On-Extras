@@ -45,6 +45,7 @@ public final class ChopShow {
             int axSlot = -1; ItemStack axe = null;
             for (int i = 0; i < 12; i++) { ItemStack ax = 5 + i < a.length ? a[5 + i] : null; if (ax != null && !ax.isEmpty()) { axSlot = i; axe = ax; break; } }
             n.append(axe == null ? "-" : idOf(axe)).append('|').append(axSlot);
+            n.append('|').append(axe != null && axe.hasFoil() ? 1 : 0);   // (its shine, out in the world too)
             any |= axe != null;
             if (!any) return;
             CompoundTag t = new CompoundTag();

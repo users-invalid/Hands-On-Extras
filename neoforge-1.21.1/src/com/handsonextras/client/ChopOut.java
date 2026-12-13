@@ -61,6 +61,7 @@ public final class ChopOut {
                 }
                 if (!f[10].equals("-")) {
                     ItemStack ax = stack(f[10]);
+                    if (f.length > 12 && f[12].equals("1") && !ax.isEmpty()) { ax = ax.copy(); ax.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true); }   // (shiny: an enchanted axe)
                     int slot = parse(f[11], 0), w = slot / 4;
                     if (!ax.isEmpty()) {
                         if (w == 0) Axe3D.drawWorld(ps, buf, ax, 8.0F, 32.0F, 8.0F, 3.0F, 0.8F, light, 40.0F, ChopBlock.LEAN);
