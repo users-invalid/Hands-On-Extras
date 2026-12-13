@@ -63,6 +63,25 @@ public final class Recipes {
     }
     /** What a knife on the cutting board cuts this into (a fish -> its fillet / slice), by the game's own recipes; or null. */
     public static Item cutOf(ItemStack s) { refresh(); return s == null ? null : cuts.get(item(s)); }
+    /**
+     * Which planks a log should give, when several recipes make planks out of it: its own wood's planks first (the
+     * oak log's oak planks), then a recipe made for that log alone over one taking a whole tag of logs, and never
+     * painted or dyed planks if anything plainer is there (Regions Unexplored's pink painted planks take any log).
+     */
+    private static int plankScore(Item log, Item planks, int choices) {
+        String l = String.valueOf(id(log)), p = String.valueOf(id(planks));
+        String lp = l.contains(":") ? l.substring(l.indexOf(':') + 1) : l, pp = p.contains(":") ? p.substring(p.indexOf(':') + 1) : p;
+        String lns = l.contains(":") ? l.substring(0, l.indexOf(':')) : "", pns = p.contains(":") ? p.substring(0, p.indexOf(':')) : "";
+        if (lp.startsWith("stripped_")) lp = lp.substring(9);
+        for (String end : new String[]{"_log", "_wood", "_stem", "_hyphae"}) if (lp.endsWith(end)) { lp = lp.substring(0, lp.length() - end.length()); break; }
+        int sc = 0;
+        if (pp.equals(lp + "_planks")) sc += 1000;
+        if (lns.equals(pns)) sc += 100;
+        sc += Math.max(0, 50 - choices);
+        for (String bad : new String[]{"painted", "dyed", "stained", "white_", "pink_", "red_", "blue_", "green_", "yellow_", "purple_", "orange_", "magenta_", "cyan_", "lime_", "black_", "gray_", "grey_", "brown_", "light_"})
+            if (pp.contains(bad) && !pp.equals(lp + "_planks")) { sc -= 500; break; }
+        return sc;
+    }
     /** The planks a log (or stem, or any block named anything) crafts into, by the game's own recipes; or null. */
     public static Item planksOf(ItemStack s) { refresh(); return s == null ? null : planks.get(item(s)); }
     private static long triedAt;
@@ -95,6 +114,7 @@ public final class Recipes {
             if (all == null) return;
             Set<Item> f = new HashSet<>(), k = new HashSet<>();
             java.util.Map<Item, Item> pl = new java.util.HashMap<>(), cu = new java.util.HashMap<>();
+            java.util.Map<Item, Integer> plScore = new java.util.HashMap<>();   // (how good each log's planks recipe is: the best one wins)
             java.util.List<java.util.List<java.util.Set<Item>>> sw = new java.util.ArrayList<>();
             for (Object r : all) {
                 try {
@@ -135,7 +155,10 @@ public final class Recipes {
                                 ItemStack out = result(rec);
                                 Item oi = out == null ? null : item(out);
                                 String on = oi == null ? "" : String.valueOf(id(oi));
-                                if (on.endsWith("_planks") || on.endsWith(":planks")) for (ItemStack in : items(real.get(0))) { Item ii = item(in); if (ii != null && ii != oi) pl.putIfAbsent(ii, oi); }
+                                if (on.endsWith("_planks") || on.endsWith(":planks")) {
+                                    ItemStack[] ins = items(real.get(0));
+                                    for (ItemStack in : ins) { Item ii = item(in); if (ii != null && ii != oi) { int sc = plankScore(ii, oi, ins.length); Integer had = plScore.get(ii); if (had == null || sc > had) { pl.put(ii, oi); plScore.put(ii, sc); } } }
+                                }
                             }
                         }
                     } catch (Throwable ignored) { }
