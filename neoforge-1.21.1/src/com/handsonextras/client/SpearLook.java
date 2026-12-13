@@ -621,7 +621,7 @@ public final class SpearLook {
             ItemStack held = mc.player.getMainHandItem();
             if (!com.handsonextras.Spears.isSpear(held) || com.handsonextras.Spears.fishOn(held) == null) return;
             net.minecraft.client.gui.GuiGraphics g = e.getGuiGraphics();
-            ChopBlock.hint(g, mc, g.guiWidth(), g.guiHeight() - 22, "Press " + Keys.name(Keys.FISH) + " to take the fish off");
+            ChopBlock.hint(g, mc, g.guiWidth(), g.guiHeight() - 22, Tr.t("spear.take", Keys.name(Keys.FISH)));
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
     }
 

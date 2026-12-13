@@ -134,7 +134,7 @@ public final class Axe3D {
             com.mojang.blaze3d.vertex.PoseStack ps = g.pose();
             org.joml.Matrix4f pose = ps.last().pose();
             net.minecraft.client.renderer.MultiBufferSource buf = g.bufferSource();
-            com.mojang.blaze3d.vertex.VertexConsumer vc = buf.getBuffer(net.minecraft.client.renderer.Sheets.solidBlockSheet());
+            com.mojang.blaze3d.vertex.VertexConsumer vc = foil(buf, net.minecraft.client.renderer.Sheets.solidBlockSheet(), axe, false);
             com.handsonextras.HO.flatLights();
             float u0 = (Float) mU0.invoke(sprite), u1 = (Float) mU1.invoke(sprite), v0 = (Float) mV0.invoke(sprite), v1 = (Float) mV1.invoke(sprite);
             // which face looks at you (front +z or back -z), for shading
@@ -182,7 +182,7 @@ public final class Axe3D {
         if (h == null) return;
         try {
             float u0 = (Float) mU0.invoke(sprite), u1 = (Float) mU1.invoke(sprite), v0 = (Float) mV0.invoke(sprite), v1 = (Float) mV1.invoke(sprite);
-            com.mojang.blaze3d.vertex.VertexConsumer vc = buf.getBuffer(net.minecraft.client.renderer.Sheets.solidBlockSheet());
+            com.mojang.blaze3d.vertex.VertexConsumer vc = foil(buf, net.minecraft.client.renderer.Sheets.solidBlockSheet(), axe, false);
             org.joml.Matrix4f m = placement(h, x, y, z, deep, scale, tilt, rock);
             org.joml.Matrix4f pose = new org.joml.Matrix4f(ps.last().pose()).mul(m);
             org.joml.Vector3f v = new org.joml.Vector3f();
@@ -269,5 +269,30 @@ public final class Axe3D {
         for (Class<?> k = c; k != null; k = k.getSuperclass())
             for (java.lang.reflect.Method m : k.getDeclaredMethods()) if (m.getName().equals(name) && m.getParameterCount() == 0) { m.setAccessible(true); return m; }
         throw new NoSuchMethodException(name);
+    }
+
+    /** The axe's buffer, with the enchantment glint over it when it's enchanted (the game's own foil buffer, found by its shape). */
+    private static java.lang.reflect.Method mFoil; private static boolean foilTried;
+    static com.mojang.blaze3d.vertex.VertexConsumer foil(net.minecraft.client.renderer.MultiBufferSource buf, net.minecraft.client.renderer.RenderType rt, ItemStack axe, boolean gui) {
+        try {
+            boolean shiny = axe != null && axe.hasFoil();
+            if (shiny) {
+                if (!foilTried) {
+                    foilTried = true;
+                    java.lang.reflect.Method any = null;
+                    for (java.lang.reflect.Method m : net.minecraft.client.renderer.entity.ItemRenderer.class.getMethods()) {
+                        Class<?>[] p = m.getParameterTypes();
+                        if (!java.lang.reflect.Modifier.isStatic(m.getModifiers()) || p.length != 4 || p[2] != boolean.class || p[3] != boolean.class) continue;
+                        if (!net.minecraft.client.renderer.MultiBufferSource.class.isAssignableFrom(p[0]) || !net.minecraft.client.renderer.RenderType.class.isAssignableFrom(p[1])) continue;
+                        if (!com.mojang.blaze3d.vertex.VertexConsumer.class.isAssignableFrom(m.getReturnType())) continue;
+                        if (m.getName().equals("getFoilBuffer")) { any = m; break; }
+                        if (any == null) any = m;
+                    }
+                    mFoil = any;
+                }
+                if (mFoil != null) return (com.mojang.blaze3d.vertex.VertexConsumer) mFoil.invoke(null, buf, rt, true, true);
+            }
+        } catch (Throwable t) { com.handsonextras.HO.oops(t); }
+        return buf.getBuffer(rt);
     }
 }

@@ -331,13 +331,13 @@ public final class ChopBlock {
         // a little hint
         noT += dt; noAxeT += dt;
         if (axe.isEmpty()) { if (holding) { holding = false; armed = false; } stuck = false; }
-        if (stuck) { hint(g, mc, W, H, stuckHeld ? "Stuck! Hold the mouse and pull up to wrench it out (" + Keys.name(Keys.LODGE) + ": let go)" : "Your axe is stuck in the log: click its handle to take hold"); return; }
-        if (axe.isEmpty() && (noAxeT < 2.0F || !log.isEmpty())) { hint(g, mc, W, H, "You need an axe in your inventory"); return; }
-        if (log.isEmpty() && planksOn(s)) { if (!holding && (carryingLog() || noT < 1.5F)) hint(g, mc, W, H, "Put the planks away first"); }
-        else if (log.isEmpty()) { if (!holding) hint(g, mc, W, H, "Put a log on the block"); }
-        else if (halves != 0 && flat == 0) hint(g, mc, W, H, holding ? "Put the axe down, then click the halves to lay them flat" : "Click the halves to lay them flat");
-        else if (!holding) hint(g, mc, W, H, standing != 0 ? "Lay the other half flat, or grab the axe" : "Grab the axe");
-        else if (splitT >= SPLIT_T) hint(g, mc, W, H, armed ? "Now swing it down!" : (halves != 0 ? "Hold over a half, lift the axe up high..." : "Lift the axe up high...") + " (" + Keys.name(Keys.LODGE) + ": leave it in the log)");
+        if (stuck) { hint(g, mc, W, H, stuckHeld ? Tr.t("chop.stuck_hold", Keys.name(Keys.LODGE)) : Tr.t("chop.stuck")); return; }
+        if (axe.isEmpty() && (noAxeT < 2.0F || !log.isEmpty())) { hint(g, mc, W, H, Tr.t("chop.need_axe")); return; }
+        if (log.isEmpty() && planksOn(s)) { if (!holding && (carryingLog() || noT < 1.5F)) hint(g, mc, W, H, Tr.t("chop.planks_away")); }
+        else if (log.isEmpty()) { if (!holding) hint(g, mc, W, H, Tr.t("chop.put_log")); }
+        else if (halves != 0 && flat == 0) hint(g, mc, W, H, holding ? Tr.t("chop.lay_flat_drop") : Tr.t("chop.lay_flat"));
+        else if (!holding) hint(g, mc, W, H, standing != 0 ? Tr.t("chop.lay_other") : Tr.t("chop.grab"));
+        else if (splitT >= SPLIT_T) hint(g, mc, W, H, armed ? Tr.t("chop.swing") : Tr.t(halves != 0 ? "chop.lift_half" : "chop.lift", Keys.name(Keys.LODGE)));
     }
 
     /** (HandCursor) the axe's stuck: your hand's held on its handle (how far to move it from the mouse, {x, y}). */

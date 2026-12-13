@@ -20,7 +20,7 @@ public final class AxeTip {
             if (s == null || s.isEmpty() || e.getToolTip() == null) return;
             ResourceLocation k = ForgeRegistries.ITEMS.getKey(s.getItem());
             if (k == null || !k.getPath().endsWith("_axe") || k.getPath().endsWith("pickaxe")) return;
-            e.getToolTip().add(Component.literal("§6Press §e" + Keys.name(Keys.CARVE) + "§6 at a log to make a chopping block"));
+            e.getToolTip().add(Component.literal("§6" + Tr.t("tip.carve", "§e" + Keys.name(Keys.CARVE) + "§6")));
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
     }
 }

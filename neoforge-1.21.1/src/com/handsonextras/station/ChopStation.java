@@ -278,11 +278,12 @@ public final class ChopStation {
                 d.putInt(MASTERY, now);
                 int was = Math.min(100, done * 100 / 400), pct = Math.min(100, now * 100 / 400);   // (of the best: 400 halves)
                 boolean show = com.handsonextras.Config.showChopMastery();
-                String m = extra > 0 ? "Clean split! +" + extra + (extra == 1 ? " plank" : " planks") : "";
-                if (show) m = (m.isEmpty() ? "" : m + "   ") + "Chopping mastery " + pct + "%";
-                if (!m.isEmpty()) player.displayClientMessage(net.minecraft.network.chat.Component.literal(m), true);
+                net.minecraft.network.chat.MutableComponent m = null;   // (sent as translation keys: shown in each player's own language)
+                if (extra > 0) m = net.minecraft.network.chat.Component.translatable("handsonextras.msg.chop.clean" + (extra == 1 ? "" : "_n"), extra);
+                if (show) { net.minecraft.network.chat.MutableComponent mm = net.minecraft.network.chat.Component.translatable("handsonextras.msg.chop.mastery", pct); m = m == null ? mm : m.append(net.minecraft.network.chat.Component.literal("   ")).append(mm); }
+                if (m != null) player.displayClientMessage(m, true);
                 if (show) for (int step : new int[]{25, 50, 75, 100})
-                    if (was < step && pct >= step) player.displayClientMessage(net.minecraft.network.chat.Component.literal(step == 100 ? "Chopping mastery maxed: a clean split every other half" : "Chopping mastery " + step + "%"), false);
+                    if (was < step && pct >= step) player.displayClientMessage((step == 100 ? net.minecraft.network.chat.Component.translatable("handsonextras.msg.chop.mastery_max") : net.minecraft.network.chat.Component.translatable("handsonextras.msg.chop.mastery", step)), false);
                 return extra;
             } catch (Throwable e) { com.handsonextras.HO.oops(e); return 0; }
         }

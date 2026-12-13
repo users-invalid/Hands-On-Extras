@@ -608,17 +608,17 @@ public final class KnifeTricks {
                             int k = strokesDone++;
                             sfx("entity.player.attack.sweep", 0.4F, 1.8F + 0.05F * k); sfx("block.grindstone.use", 0.4F, 1.7F + 0.06F * k);
                             sparkBurst = true;
-                            if (strokesDone < strokesNeeded) showLabel("Sharpening " + strokesDone + "/" + strokesNeeded, 0xFFF2D18A);
+                            if (strokesDone < strokesNeeded) showLabel(Tr.t("knife.sharpening", strokesDone, strokesNeeded), 0xFFF2D18A);
                         }
                     }
                 }
             }
-            if (strokesDone == 0 && sharpT >= SHARP_IN && hintT > 1.4F) { hintT = 0.0F; showLabel("Drag the flint along the knife's edge, end to end", 0xFFE0A060); }
+            if (strokesDone == 0 && sharpT >= SHARP_IN && hintT > 1.4F) { hintT = 0.0F; showLabel(Tr.t("knife.drag_flint"), 0xFFE0A060); }
             if (strokesDone >= strokesNeeded) {                           // done: the knife's sharp again
                 doneT = sharpT;
                 try { s.sendAction("hox_sharpen", new net.minecraft.nbt.CompoundTag()); } catch (Throwable t) { com.handsonextras.HO.oops(t); }
                 sfx("block.amethyst_block.chime", 1.0F, 1.6F); sfx("block.anvil.use", 0.2F, 2.0F); sfx("item.armor.equip_chain", 0.4F, 1.0F);   // a ring off the edge, the flint away
-                showLabel("Sharp again!", 0xFF9FE870);
+                showLabel(Tr.t("knife.sharp"), 0xFF9FE870);
                 sharpAgainNs = now + 3_000_000_000L;                     // (time for the server to say so)
                 glCount = 0; glMark = -1;
             }
@@ -631,7 +631,7 @@ public final class KnifeTricks {
         } catch (Throwable t) { com.handsonextras.HO.oops(t); return; }
         sharpT = 0.0F; doneT = -1.0F; strokesDone = 0; passT = -1.0F; passDir = 0; hintT = 99.0F;
         strokesNeeded = 5 + R.nextInt(4);                                 // five to eight
-        showLabel("Dull! Drag the flint along the knife's edge", 0xFFE0A060);
+        showLabel(Tr.t("knife.dull_flint"), 0xFFE0A060);
         com.handsonextras.HO.debug("[HOD-KNIFE] dull: out comes the flint (" + strokesNeeded + " strokes)");
     }
     private static boolean sparkBurst;
@@ -757,10 +757,10 @@ public final class KnifeTricks {
             if (!Float.isNaN(fChopAge.getFloat(board))) return false;                // (mid-chop: the board ignores it anyway)
             int mark = fOverMark.getInt(board);
             int fishStep = BoardSlice.fishChop(mark >= 0);                                    // a whole fish: scale, head, belly, then fillets
-            if (fishStep == 1) { if (!BoardSlice.scraping()) showLabel("Scale it first - hold the mouse and drag back and forth", 0xFFE0C080); return true; }
-            if (fishStep == 3) { if (!BoardSlice.scraping()) showLabel("Gut it first - hold the mouse and drag to pull the guts out", 0xFFE0C080); return true; }
-            if (fishStep == 4) { if (!BoardSlice.scraping()) showLabel("Hold the mouse and drag to slide the fillet off", 0xFFE0C080); return true; }
-            if (fishStep == 5) { showLabel("Chop on the line", 0xFFE0C080); return true; }
+            if (fishStep == 1) { if (!BoardSlice.scraping()) showLabel(Tr.t("knife.scale_first"), 0xFFE0C080); return true; }
+            if (fishStep == 3) { if (!BoardSlice.scraping()) showLabel(Tr.t("knife.gut_first"), 0xFFE0C080); return true; }
+            if (fishStep == 4) { if (!BoardSlice.scraping()) showLabel(Tr.t("knife.slide_fillet"), 0xFFE0C080); return true; }
+            if (fishStep == 5) { showLabel(Tr.t("knife.chop_line"), 0xFFE0C080); return true; }
             if (fishStep == 6 || fishStep == 7) return true;
             if (fishStep == 2) { fChopAge.setFloat(board, 0.0F); return true; }    // (the knife comes down: our cut, not the board's)
             if (mark < 0) return false;                                              // (a miss: the board's own little tap)
@@ -781,7 +781,7 @@ public final class KnifeTricks {
                 glCount++;
                 fChopAge.setFloat(board, 0.0F);                                      // (the knife still comes down)
                 sfx("block.wood.hit", 0.45F, 0.65F); sfx("entity.player.attack.weak", 0.4F, 0.8F);
-                showLabel(need >= 2 ? "Very dull knife - chop again" : "Dull knife - chop again", 0xFFE0A060);
+                showLabel(need >= 2 ? Tr.t("knife.very_dull") : Tr.t("knife.dull"), 0xFFE0A060);
                 return true;
             }
             glCount = 0; glMark = -1;
@@ -806,7 +806,7 @@ public final class KnifeTricks {
                 finishPending = false;
                 if (combo >= 3) {
                     sfx("entity.experience_orb.pickup", 0.35F, 1.5F); sfx("block.amethyst_block.chime", 0.8F, 1.3F); sfx("entity.player.attack.crit", 0.35F, 1.4F);
-                    showLabel("x" + combo + " - clean cuts!", 0xFF9FE870);
+                    showLabel(Tr.t("knife.clean", combo), 0xFF9FE870);
                 }
             }
         } catch (Throwable t) { com.handsonextras.HO.oops(t); finishPending = false; }
@@ -869,7 +869,7 @@ public final class KnifeTricks {
             if (!knifeTool) return false;                                      // (other tools: as Hands-On does)
             if (!gateSaid) { gateSaid = true; com.handsonextras.HO.warn("knife gate: no knife in hand, cut stopped"); }
             st = s;
-            if (labelT > 0.8F || !label.startsWith("Grab")) { showLabel("Grab a knife from your bag", 0xFFF2D18A); sfx("block.wood.hit", 0.2F, 1.6F); }
+            if (labelT > 0.8F || !label.equals(Tr.t("knife.grab"))) { showLabel(Tr.t("knife.grab"), 0xFFF2D18A); sfx("block.wood.hit", 0.2F, 1.6F); }
             com.handsonextras.HO.debug("[HOD-KNIFE] no knife in hand: no cut");
             return true;
         } catch (Throwable e) { com.handsonextras.HO.oops(e); return false; }

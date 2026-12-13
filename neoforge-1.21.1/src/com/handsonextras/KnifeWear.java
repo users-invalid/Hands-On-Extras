@@ -189,7 +189,7 @@ public final class KnifeWear {
             String line = w >= BLUNT ? "§cVery dull §8(two extra chops a cut)" : w >= DULL ? "§6Dull §8(an extra chop a cut)"
                     : w >= DULL / 2 ? "§eEdge: getting dull" : "§aEdge: sharp";
             e.getToolTip().add(Component.literal(line));
-            if (w >= DULL / 2) e.getToolTip().add(Component.literal("§8Sharpen: right-click a grindstone, or flint in your other hand"));
+            if (w >= DULL / 2) e.getToolTip().add(Component.literal("§8" + com.handsonextras.client.Tr.t("tip.sharpen")));
         } catch (Throwable t) { HO.oops(t); }
     }
 }

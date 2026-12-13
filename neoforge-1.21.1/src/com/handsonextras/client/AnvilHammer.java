@@ -76,7 +76,7 @@ public final class AnvilHammer {
             }
             if (state == 1) {
                 ham.setVisible(false);
-                ChopBlock.hint(g, mc, W, H, "Click the pieces to forge");
+                ChopBlock.hint(g, mc, W, H, Tr.t("anvil.forge"));
                 return null;
             }
             // the big hammer in the scene (Hands On Vanilla's own, in real 3D), swung the way you'd swing it: its handle
@@ -132,7 +132,7 @@ public final class AnvilHammer {
                 } else { mKnock.invoke(b, st); ChopBlock.sfx(st, "block.anvil.use", 0.35F, 1.2F + R.nextFloat() * 0.2F); }
                 }
             }
-            ChopBlock.hint(g, mc, W, H, armed ? "Now bring it down!" : "Lift the hammer, then bring it down on the anvil");
+            ChopBlock.hint(g, mc, W, H, armed ? Tr.t("anvil.down") : Tr.t("anvil.lift"));
             return null;                                                     // (your hand stays free: the hammer follows it)
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
         return null;

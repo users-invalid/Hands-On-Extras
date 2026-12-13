@@ -129,7 +129,7 @@ public final class BoardSlice {
             java.util.Arrays.fill(manual, false); autoTries = 0; manualFinish = false; autoCut = false; java.util.Arrays.fill(sliceTex, false); tossed = false; flipped = false; carrying = false; grabT = -1.0F; half = 0; halves = false; sliceAcc = 0.0F; on = true; scraped = 0.0F; rebuiltAt = 0.0F; stepPress = presses; step = SCALE; misses = 0; gutPull = 0.0F; filletPull = 0.0F;
             for (int k = 0; k < N; k++) used[k] = false;
             whole();
-            KnifeTricks.say("Hold the mouse and drag the knife back and forth to scale it", 0xFFE0C080);
+            KnifeTricks.say(Tr.t("fish.scale"), 0xFFE0C080);
             com.handsonextras.HO.debug("[HOD-FISH] " + path(shown) + " on the board");
         }
         knife(board);
@@ -193,7 +193,7 @@ public final class BoardSlice {
             if (m < 0) return;
             if (++autoTries > 6) {                                           // (the board won't take them: you finish it)
                 manualFinish = true;
-                KnifeTricks.say("Chop the board's lines to finish", 0xFFE0C080);
+                KnifeTricks.say(Tr.t("fish.finish"), 0xFFE0C080);
                 return;
             }
             autoNs = now;
@@ -385,7 +385,7 @@ public final class BoardSlice {
             tint[GUTS] = 0xFF8E3A30; kind[GUTS] = STILL; age[GUTS] = -1.0F;
             cutFx(true); sfx("block.slime_block.break", 0.35F, 1.4F);
             step = GUT; guide();
-            KnifeTricks.say("Belly open - hold the mouse and drag to pull the guts out", 0xFFB8E0A0);
+            KnifeTricks.say(Tr.t("fish.belly_open"), 0xFFB8E0A0);
         } else if (step == BEHEAD) {                                       // the head off
             boolean[] hd = new boolean[w * h], body = new boolean[w * h];
             for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { int i = y * w + x; if (!solid[i]) continue; if (isHead(x, y)) hd[i] = true; else body[i] = true; }
@@ -396,7 +396,7 @@ public final class BoardSlice {
             trimSlit(body);
             cutFx(true); sfx("entity.player.attack.strong", 0.35F, 1.3F);
             step = SPLIT; guide();
-            KnifeTricks.say("Now chop along the backbone to open it flat", 0xFFB8E0A0);
+            KnifeTricks.say(Tr.t("fish.backbone"), 0xFFB8E0A0);
         } else if (step == SPLIT) {                                        // opened flat: two thin layers, flesh between
             // split flat through the middle: two thin layers, the top one lifted a touch off the bottom
             boolean[] body = pix[REST];
@@ -411,7 +411,7 @@ public final class BoardSlice {
             ly[TOP] = 0.0F; flipped = true;
             half = 0; halves = false;
             step = FILLET; stepPress = presses; guide();
-            KnifeTricks.say("Two halves! Hold the mouse and slide the knife to cut the meat off", 0xFFB8E0A0);
+            KnifeTricks.say(Tr.t("fish.halves"), 0xFFB8E0A0);
         }
         return 2;
     }
@@ -436,19 +436,13 @@ public final class BoardSlice {
 
     /** (KnifeTricks) the mouse is being held for a drag step already (no nagging). */
     static boolean scraping() { return held && (step == SCALE ? scraped > 0.0F : true); }
-    private static final String[] STEPS = {
-        "1. Hold the mouse and drag back and forth to scale it",
-        "2. Chop the line along the belly",
-        "3. Hold and drag to pull the guts out",
-        "4. Chop the line behind the head",
-        "5. Chop the line down the backbone",
-        "6. Hold and slide the knife to cut the meat off",
-        "7. Click to grab the fillet into your bag",
-        "8. Do the other half (slide, then grab)",
-        "9. Chop the board's lines to finish"
-    };
+    private static String[] STEPS() {
+        String[] r = new String[9];
+        for (int i = 0; i < r.length; i++) r[i] = Tr.t("fish.step" + (i + 1));
+        return r;
+    }
     /** (BoardHint) the fish's steps, or null when there's no fish. */
-    static String[] steps() { return on ? STEPS : null; }
+    static String[] steps() { return on ? STEPS() : null; }
     /** (BoardHint) which step you're on. */
     static int stepIndex() {
         switch (step) {
@@ -510,7 +504,7 @@ public final class BoardSlice {
         if (scraped >= 1.0F) {
             sfx("entity.cod.flop", 0.4F, 1.25F);
             step = BELLY; stepNs = System.nanoTime(); stepPress = presses; guide();
-            KnifeTricks.say("Scaled! Now chop along the line to open the belly", 0xFFB8E0A0);
+            KnifeTricks.say(Tr.t("fish.scaled"), 0xFFB8E0A0);
         }
     }
     private static void guts(boolean down, boolean was, float moved) {
@@ -526,7 +520,7 @@ public final class BoardSlice {
             kind[GUTS] = FLY; slide[GUTS] = 9.0F; hop[GUTS] = 2.5F; flip[GUTS] = 0.0F; twist[GUTS] = 1.2F; age[GUTS] = 0.0F; delay[GUTS] = 0.0F;
             sfx("entity.slime.squish", 0.6F, 0.9F);
             step = BEHEAD; stepNs = System.nanoTime(); stepPress = presses; guide();
-            KnifeTricks.say("Gutted! Now chop the head off on the line", 0xFFB8E0A0);
+            KnifeTricks.say(Tr.t("fish.gutted"), 0xFFB8E0A0);
         }
     }
     private static final int FIL_A = 4, FIL_B = 5;
@@ -727,7 +721,7 @@ public final class BoardSlice {
         if (k >= 1.0F) {
             sfx("entity.cod.flop", 0.4F, 1.2F);
             step = TAKE; stepNs = System.nanoTime(); stepPress = presses; guide();
-            KnifeTricks.say("Fillet cut! Click to grab it and put it in your bag", 0xFFB8E0A0);
+            KnifeTricks.say(Tr.t("fish.fillet_cut"), 0xFFB8E0A0);
         }
     }
 
@@ -795,8 +789,8 @@ public final class BoardSlice {
             HandCursor.playPickup(st);
             sfx("entity.item.pickup", 0.5F, 1.1F);
             stepNs = System.nanoTime(); stepPress = presses;
-            if (half == 0) { half = 1; step = FILLET; KnifeTricks.say("In the bag! Now cut the meat off the other half", 0xFFB8E0A0); }
-            else { step = DONE; KnifeTricks.say("Both fillets in the bag!", 0xFFB8E0A0); }
+            if (half == 0) { half = 1; step = FILLET; KnifeTricks.say(Tr.t("fish.in_bag"), 0xFFB8E0A0); }
+            else { step = DONE; KnifeTricks.say(Tr.t("fish.both"), 0xFFB8E0A0); }
         }
         if (grabT >= G_BACK) grabT = -1.0F;
     }
@@ -917,7 +911,7 @@ public final class BoardSlice {
             bonesOn = false; used[BONES] = false; n.setVisible(false);
             com.handsonextras.forge.PackReach.useHeld(3);
             sfx("entity.skeleton.step", 0.5F, 1.3F); sfx("entity.item.pickup", 0.4F, 1.0F);
-            KnifeTricks.say("+2 bone meal", 0xFFF0E8D0);
+            KnifeTricks.say(Tr.t("fish.bone_meal"), 0xFFF0E8D0);
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
     }
 
