@@ -16,10 +16,14 @@ final class ArmFlat implements VertexConsumer {
     @Override public VertexConsumer setUv1(int u, int v) { cur[9] = (u & 0xFFFF) | (v << 16); return this; }
     @Override public VertexConsumer setUv2(int u, int v) { cur[10] = (u & 0xFFFF) | (v << 16); return this; }
     @Override public VertexConsumer setNormal(float x, float y, float z) {
-        // the normal comes last: the corner's done. Drawn as Minecraft draws your player in the inventory screen: its
-        // own colours and normals, lit by the game's inventory lights (no shading of our own any more)
+        // the normal comes last: the corner's done. Lit from where you look at it, so it reads the same however the arm
+        // turns: the face toward you full bright, sides a little less, top and bottom a little less again; no face you
+        // can see ever goes dark. (Laid straight at both lights, so the game adds nothing on top.)
+        float l = (float) Math.sqrt(x * x + y * y + z * z);
+        float k = 1.0F;
+        if (l > 1.0E-6F) k = Math.min(1.0F, 0.55F + 0.45F * Math.abs(z / l) + 0.27F * Math.abs(x / l) + 0.17F * Math.abs(y / l));
         float[] v = cur.clone();
-        v[11] = x; v[12] = y; v[13] = z;
+        v[3] *= k; v[4] *= k; v[5] *= k;
         quad[n++] = v;
         if (n == 4) {
             n = 0;
@@ -27,15 +31,16 @@ final class ArmFlat implements VertexConsumer {
             for (float[] o : out) {
                 int ov = (int) o[9], li = (int) o[10];
                 to.addVertex(o[0], o[1], o[2]).setColor((int) o[3], (int) o[4], (int) o[5], (int) o[6]).setUv(o[7], o[8])
-                        .setUv1(ov & 0xFFFF, ov >>> 16).setUv2(li & 0xFFFF, li >>> 16).setNormal(o[11], o[12], o[13]);
+                        .setUv1(ov & 0xFFFF, ov >>> 16).setUv2(li & 0xFFFF, li >>> 16).setNormal(0.0F, 0.0F, 1.0F);
             }
         }
         return this;
     }
 
-    /** The inventory screen's lights (your player there looks normal), and the arm's buffers wrapped (for the full arms' stretch). */
+    /** Both lights straight at the arm (our own shading above does the rest), and the arm's buffers wrapped (for the full arms' stretch). */
     static net.minecraft.client.renderer.MultiBufferSource wrap(net.minecraft.client.renderer.MultiBufferSource src) {
-        com.mojang.blaze3d.platform.Lighting.setupForEntityInInventory();
+        org.joml.Vector3f l = new org.joml.Vector3f(0.0F, 0.0F, 1.0F);
+        com.mojang.blaze3d.systems.RenderSystem.setShaderLights(l, new org.joml.Vector3f(0.0F, 0.0F, 1.0F));
         return rt -> new ArmFlat(src.getBuffer(rt));
     }
 }
