@@ -39,6 +39,9 @@ dependencies {
     // Hands-On Delight, Diegesis and Farmer's Delight (and anything else you want in the test game): drop their
     // jars into libs/. They're other people's mods, so they're not in this repo: see libs/README.md
     modImplementation fileTree(dir: 'libs', include: '*.jar')
+
+    // Signatures only (no code) of JEI's API bits Hands On Extras uses, so it compiles without JEI installed. Not packed into the jar.
+    compileOnly files('compat-stubs/compat-stubs.jar')
 }
 
 jar {
