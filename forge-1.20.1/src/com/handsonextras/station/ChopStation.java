@@ -249,11 +249,11 @@ public final class ChopStation {
                 else if (isAxeItem(player.getOffhandItem())) axe = player.getOffhandItem();
                 else for (ItemStack s : inv.items) if (isAxeItem(s)) { axe = s; break; }
                 if (axe == null || !axe.isDamageableItem()) return;
-                int d = axe.m_41773_() + logs;
-                if (d >= axe.m_41776_()) {
+                int d = axe.getDamageValue() + logs;
+                if (d >= axe.getMaxDamage()) {
                     axe.shrink(1);
-                    player.m_5496_(net.minecraft.sounds.SoundEvents.f_12018_, 0.8F, 1.0F);
-                } else axe.m_41721_(d);
+                    player.playSound(net.minecraft.sounds.SoundEvents.ITEM_BREAK, 0.8F, 1.0F);
+                } else axe.setDamageValue(d);
                 player.containerMenu.broadcastChanges();
                 com.handsonextras.HO.debug("[HOD-CHOP] axe wear +" + logs + " -> " + d);
             } catch (Throwable e) { com.handsonextras.HO.warn("[HOD-CHOP] axe wear failed: " + e); }
