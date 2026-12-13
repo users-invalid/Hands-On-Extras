@@ -234,15 +234,28 @@ public final class ChopStation {
             }
         }
 
-        /** The axe in the player's hand wears down: once per log split (a stack of 16 logs: 16). Never stops the split. */
+        /**
+         * The axe wears down: once per log split (a stack of 16 logs: 16). At a station you don't hold it in your hand:
+         * it's the one Diegesis has on your cursor, or the one you've selected, or the first axe in your inventory (the
+         * same one the chopping block uses). Not in creative. Never stops the split.
+         */
         private static void wearAxe(Player player, int logs) {
             try {
-                if (player == null) return;
-                net.minecraft.world.InteractionHand hand = isAxeItem(player.getMainHandItem()) ? net.minecraft.world.InteractionHand.MAIN_HAND
-                        : isAxeItem(player.getOffhandItem()) ? net.minecraft.world.InteractionHand.OFF_HAND : null;
-                if (hand == null) return;
-                ItemStack axe = hand == net.minecraft.world.InteractionHand.MAIN_HAND ? player.getMainHandItem() : player.getOffhandItem();
-                axe.hurtAndBreak(logs, player, p -> p.broadcastBreakEvent(hand));
+                if (player == null || player.isCreative()) return;
+                net.minecraft.world.entity.player.Inventory inv = player.getInventory();
+                ItemStack axe = null;
+                if (isAxeItem(player.containerMenu.getCarried())) axe = player.containerMenu.getCarried();
+                else if (isAxeItem(inv.getSelected())) axe = inv.getSelected();
+                else if (isAxeItem(player.getOffhandItem())) axe = player.getOffhandItem();
+                else for (ItemStack s : inv.items) if (isAxeItem(s)) { axe = s; break; }
+                if (axe == null || !axe.isDamageableItem()) return;
+                int d = axe.m_41773_() + logs;
+                if (d >= axe.m_41776_()) {
+                    axe.shrink(1);
+                    player.m_5496_(net.minecraft.sounds.SoundEvents.f_12018_, 0.8F, 1.0F);
+                } else axe.m_41721_(d);
+                player.containerMenu.broadcastChanges();
+                com.handsonextras.HO.debug("[HOD-CHOP] axe wear +" + logs + " -> " + d);
             } catch (Throwable e) { com.handsonextras.HO.warn("[HOD-CHOP] axe wear failed: " + e); }
         }
 
