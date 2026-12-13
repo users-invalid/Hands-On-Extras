@@ -61,6 +61,7 @@ public final class ChopOut {
                 }
                 if (!f[10].equals("-")) {
                     ItemStack ax = stack(f[10]);
+                    { ItemStack whole = carried(e); if (whole != null && !whole.isEmpty() && whole.getItem() == ax.getItem()) ax = whole; }   // (the whole axe the server put on the marker)
                     if (f.length > 12 && f[12].equals("1") && !ax.isEmpty()) { ax = ax.copy(); ax.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true); }   // (shiny: an enchanted axe)
                     int slot = parse(f[11], 0), w = slot / 4;
                     if (!ax.isEmpty()) {
@@ -225,4 +226,18 @@ public final class ChopOut {
             }
         }
             }
+    private static final java.util.Map<Class<?>, java.lang.reflect.Method> CARRIED = new java.util.HashMap<>();
+    /** The item the marker carries (the item display's own item, synced by the game with all its data), or null. */
+    private static ItemStack carried(net.minecraft.world.entity.Entity e) {
+        try {
+            java.lang.reflect.Method m = CARRIED.get(e.getClass());
+            if (m == null && !CARRIED.containsKey(e.getClass())) {
+                for (Class<?> c = e.getClass(); c != null && m == null; c = c.getSuperclass())
+                    for (java.lang.reflect.Method x : c.getDeclaredMethods())
+                        if (x.getParameterCount() == 0 && x.getReturnType() == ItemStack.class && !java.lang.reflect.Modifier.isStatic(x.getModifiers())) { m = x; m.setAccessible(true); break; }
+                CARRIED.put(e.getClass(), m);
+            }
+            return m == null ? null : (ItemStack) m.invoke(e);
+        } catch (Throwable t) { return null; }
+    }
 }

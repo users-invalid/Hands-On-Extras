@@ -124,5 +124,13 @@
   "key.handsonextras.mastery": "Maestría",
   "key.handsonextras.lodge": "Dejar el hacha en el tronco",
   "key.handsonextras.settings": "Ajustes",
-  "key.categories.handsonextras": "Hands On Extras"
+  "key.categories.handsonextras": "Hands On Extras",
+  "handsonextras.msg.hint.pour": "↔ mueve el mouse para servir",
+  "handsonextras.msg.hint.cut_down": "↓ arrastra hacia abajo para cortar",
+  "handsonextras.msg.key.space": "Espacio",
+  "handsonextras.msg.key.left_shift": "Shift izq.",
+  "handsonextras.msg.key.left_ctrl": "Ctrl izq.",
+  "handsonextras.msg.key.left_alt": "Alt izq.",
+  "handsonextras.msg.key.tab": "Tab",
+  "handsonextras.msg.key.code": "tecla %s"
 }

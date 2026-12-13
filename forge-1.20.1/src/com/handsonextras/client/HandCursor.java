@@ -3106,7 +3106,7 @@ public final class HandCursor {
             else { placedRawX = raw[0]; placedRawY = raw[1]; }
             bLastX = placedRawX; bLastY = placedRawY;
             if (p.stage == 2 && showHint) {
-                String hint = "\u2194 move the mouse to pour";
+                String hint = Tr.t("hint.pour");
                 Font f = mc.font;
                 PoseStack ps = g.pose();
                 ps.pushPose(); ps.translate(0.0F, 0.0F, 800.0F);
@@ -3478,7 +3478,7 @@ public final class HandCursor {
     /** The hint under the hand while a cut waits for you to drag. */
     private static void cutHint(GuiGraphics g, Minecraft mc, float x, float y) {
         if (!cutHint || System.nanoTime() - cutSeen > 200_000_000L) return;
-        String hint = "\u2193 drag down to cut";
+        String hint = Tr.t("hint.cut_down");
         Font f = mc.font;
         PoseStack ps = g.pose();
         ps.pushPose(); ps.translate(0.0F, 0.0F, 800.0F);

@@ -38,7 +38,7 @@ public final class Keys {
             String n = org.lwjgl.glfw.GLFW.glfwGetKeyName(c, 0);
             if (n != null && !n.isEmpty()) return n.toUpperCase(java.util.Locale.ROOT);
         } catch (Throwable ignored) { }
-        switch (c) { case 32: return "Space"; case 340: return "L-Shift"; case 341: return "L-Ctrl"; case 342: return "L-Alt"; case 258: return "Tab"; default: return "key " + c; }
+        switch (c) { case 32: return Tr.t("key.space"); case 340: return Tr.t("key.left_shift"); case 341: return Tr.t("key.left_ctrl"); case 342: return Tr.t("key.left_alt"); case 258: return Tr.t("key.tab"); default: return Tr.t("key.code", c); }
     }
     /** The left mouse button is held right now. */
     public static boolean leftMouse() {

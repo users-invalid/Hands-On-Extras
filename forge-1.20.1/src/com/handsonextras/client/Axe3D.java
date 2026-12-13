@@ -136,8 +136,9 @@ public final class Axe3D {
             if (axe.hasFoil()) {                                                 // enchanted: the game's own item drawing, with its own shine (and Quark's)
                 org.joml.Matrix4f m = new org.joml.Matrix4f().translate(gx, gy, depth).scale(S, -S, S * 0.25F)
                         .rotateZ((float) Math.toRadians(roll)).rotateX((float) Math.toRadians(-pitch)).rotateY((float) Math.toRadians(yaw));
-                com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
-                if (vanilla(g.pose(), g.bufferSource(), axe, 0xF000F0, m)) { g.flush(); return; }
+                frontLights();                                           // (lit straight from the front and the back: the item's broad faces point at you, so they come out full bright, its edges a little darker, as our own 3D axe)
+                boolean ok = vanilla(g.pose(), g.bufferSource(), axe, 0xF000F0, m, true);
+                if (ok) { g.flush(); com.mojang.blaze3d.platform.Lighting.setupFor3DItems(); return; }
             }
             com.mojang.blaze3d.vertex.PoseStack ps = g.pose();
             org.joml.Matrix4f pose = ps.last().pose();
@@ -190,7 +191,10 @@ public final class Axe3D {
         if (h == null) return;
         try {
             float u0 = (Float) mU0.invoke(sprite), u1 = (Float) mU1.invoke(sprite), v0 = (Float) mV0.invoke(sprite), v1 = (Float) mV1.invoke(sprite);
-            if (axe.hasFoil() && vanilla(ps, buf, axe, light, placement(h, x, y, z, deep, scale, tilt, rock))) return;   // enchanted: the game's own item drawing, with its own shine (and Quark's)
+            if (axe.hasFoil()) {                                                 // enchanted: the game's own item drawing, with its own shine (and Quark's)
+                net.minecraft.client.renderer.MultiBufferSource vb = vanillaBuf();          // (the game's own buffers: the scene's have no shine)
+                if (vanilla(ps, vb != null ? vb : buf, axe, light, placement(h, x, y, z, deep, scale, tilt, rock), false)) { if (vb != null) flushAll(vb); return; }
+            }   // enchanted: the game's own item drawing, with its own shine (and Quark's)
             com.mojang.blaze3d.vertex.VertexConsumer vc = foil(buf, net.minecraft.client.renderer.Sheets.solidBlockSheet(), axe, false);
             org.joml.Matrix4f m = placement(h, x, y, z, deep, scale, tilt, rock);
             org.joml.Matrix4f pose = new org.joml.Matrix4f(ps.last().pose()).mul(m);
@@ -353,7 +357,7 @@ public final class Axe3D {
     private static Object itemRenderer, ctxNone; private static java.lang.reflect.Method mStatic; private static boolean irTried;
     /** The axe item drawn by the game itself (its model, its shine: vanilla's, or Quark's), placed where our 3D axe would be:
      *  m takes the axe's local units (its picture's pixels, stood up, handle at the grip) to where it goes. */
-    private static boolean vanilla(com.mojang.blaze3d.vertex.PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buf, ItemStack axe, int light, org.joml.Matrix4f m) {
+    private static boolean vanilla(com.mojang.blaze3d.vertex.PoseStack ps, net.minecraft.client.renderer.MultiBufferSource buf, ItemStack axe, int light, org.joml.Matrix4f m, boolean gui) {
         try {
             if (!irTried) {
                 irTried = true;
@@ -366,11 +370,50 @@ public final class Axe3D {
                 }
             }
             if (mStatic == null) return false;
+            org.joml.Matrix4f local = new org.joml.Matrix4f(m).translate(0.0F, -gripY, 0.0F).rotateZ((float) (Math.PI / 4.0)).scale(16.0F);   // (the picture stood up 45 degrees, 16 pixels across: as build lays it out)
+            if ((local.determinant() < 0.0F) != gui) local.scale(1.0F, 1.0F, -1.0F);   // (placed mirror-wise: turned back the right way round, or the model shows its inside; it looks the same from both sides. On the screen it's the other way: the screen itself is flipped, as the game's own scale(16, -16, 16) for items)
             ps.pushPose();
-            ps.last().pose().mul(m).translate(0.0F, -gripY, 0.0F).rotateZ((float) (Math.PI / 4.0)).scale(16.0F);   // (the picture stood up 45 degrees, 16 pixels across: as build lays it out)
+            ps.last().pose().mul(local);
+            if (!gui) ps.last().normal().rotate(new org.joml.Quaternionf().setFromUnnormalized(local));   // (its faces lit the way they now face: they were lit as if unturned, too dark)
             try { mStatic.invoke(itemRenderer, axe, ctxNone, light, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY, ps, buf, null, 0); }
             finally { ps.popPose(); }
             return true;
         } catch (Throwable t) { com.handsonextras.HO.oops(t); return false; }
+    }
+    private static java.lang.reflect.Method mEnd1; private static java.util.List<Object> itemTypes;
+    /** Draws what the axe just put in the game's buffers right away, the axe before its shine (as the game does). */
+    private static void flushAll(net.minecraft.client.renderer.MultiBufferSource vb) {
+        try {
+            if (itemTypes == null) {
+                itemTypes = new java.util.ArrayList<>();
+                java.util.List<Object> glints = new java.util.ArrayList<>();
+                for (java.lang.reflect.Method m : net.minecraft.client.renderer.Sheets.class.getMethods())
+                    if (java.lang.reflect.Modifier.isStatic(m.getModifiers()) && m.getParameterCount() == 0 && net.minecraft.client.renderer.RenderType.class.isAssignableFrom(m.getReturnType())) itemTypes.add(m.invoke(null));
+                for (java.lang.reflect.Method m : net.minecraft.client.renderer.RenderType.class.getMethods())
+                    if (java.lang.reflect.Modifier.isStatic(m.getModifiers()) && m.getParameterCount() == 0 && net.minecraft.client.renderer.RenderType.class.isAssignableFrom(m.getReturnType())) {
+                        Object rt = m.invoke(null);
+                        if (String.valueOf(rt).contains("glint")) glints.add(rt);
+                    }
+                itemTypes.addAll(glints);                                   // (the shine after the axe)
+                for (java.lang.reflect.Method m : vb.getClass().getMethods())
+                    if (m.getReturnType() == void.class && m.getParameterCount() == 1 && m.getParameterTypes()[0] == net.minecraft.client.renderer.RenderType.class) { mEnd1 = m; break; }
+            }
+            if (mEnd1 == null) return;
+            for (Object rt : itemTypes) mEnd1.invoke(vb, rt);
+        } catch (Throwable t) { com.handsonextras.HO.oops(t); }
+    }
+    private static java.lang.reflect.Field fLights;
+    /** The two shader lights pointed straight at the screen and away from it (the game's own light directions, set in place). */
+    private static void frontLights() {
+        try {
+            if (fLights == null)
+                for (java.lang.reflect.Field f : com.mojang.blaze3d.systems.RenderSystem.class.getDeclaredFields())
+                    if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) && f.getType() == org.joml.Vector3f[].class) { f.setAccessible(true); fLights = f; break; }
+            if (fLights == null) return;
+            org.joml.Vector3f[] l = (org.joml.Vector3f[]) fLights.get(null);
+            if (l == null || l.length < 2) return;
+            l[0] = new org.joml.Vector3f(0.0F, 0.0F, 1.0F);
+            l[1] = new org.joml.Vector3f(0.0F, 0.0F, -1.0F);
+        } catch (Throwable t) { com.handsonextras.HO.oops(t); }
     }
 }

@@ -51,6 +51,7 @@ public final class ChopShow {
             CompoundTag t = new CompoundTag();
             t.putString("id", "minecraft:item_display");
             t.putString("CustomName", "{\"text\":\"" + n + "\"}");
+            if (axe != null) try { t.put("item", axe.save((net.minecraft.core.HolderLookup.Provider) (Object) level.registryAccess())); } catch (Throwable ex) { com.handsonextras.HO.oops(ex); }   // (the whole axe, every bit of it: the client draws it as it is, Quark's rune colour and all)
             common(level, t, pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, rotY(0), new float[]{0, 0, 0}, 1.0F, 1.0F, 1.0F);
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }
     }

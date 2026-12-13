@@ -124,5 +124,13 @@
   "key.handsonextras.mastery": "Mastery",
   "key.handsonextras.lodge": "Leave axe in log",
   "key.handsonextras.settings": "Settings",
-  "key.categories.handsonextras": "Hands On Extras"
+  "key.categories.handsonextras": "Hands On Extras",
+  "handsonextras.msg.hint.pour": "↔ move the mouse to pour",
+  "handsonextras.msg.hint.cut_down": "↓ drag down to cut",
+  "handsonextras.msg.key.space": "Space",
+  "handsonextras.msg.key.left_shift": "L-Shift",
+  "handsonextras.msg.key.left_ctrl": "L-Ctrl",
+  "handsonextras.msg.key.left_alt": "L-Alt",
+  "handsonextras.msg.key.tab": "Tab",
+  "handsonextras.msg.key.code": "key %s"
 }
