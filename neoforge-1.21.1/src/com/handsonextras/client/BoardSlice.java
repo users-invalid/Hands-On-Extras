@@ -145,6 +145,10 @@ public final class BoardSlice {
     private static void hideBoards(StationView s) {
         for (String id : manualFinish ? new String[]{"item", "item_block"} : new String[]{"item", "item_block", "marks"}) s.node(id).ifPresent(nd -> nd.setVisible(false));   // (our own lines instead of the board's)
     }
+    /** (BoardBowl) a board you're not at: no cut line showing on it (it comes back when you're at it again). */
+    static void offScreen(StationView s) {
+        try { if (s != null) s.node("hox_sl_" + LINE).ifPresent(nd -> nd.setVisible(false)); } catch (Throwable t) { com.handsonextras.HO.oops(t); }
+    }
     private static void reset(StationView s) {
         on = false; item = ItemStack.EMPTY; finale = -1.0F;
         for (int i = 0; i < N; i++) if (i != BONES) used[i] = false;

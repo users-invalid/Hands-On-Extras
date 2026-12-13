@@ -184,7 +184,32 @@ public final class ChopBlock {
                 return true;
             }
         }
+        if (!holding) {                                                  // the whole log: click it to pick it back up (its own slot is shrunk out of sight, so it can't be clicked itself)
+            ItemStack log = logOn(s);
+            boolean whole = !log.isEmpty() && com.handsonextras.station.ChopStation.halvesOf(log) == 0;
+            boolean over = s.node("half_a").map(n -> n.isVisible() && n.isHovered()).orElse(false) || s.node("half_b").map(n -> n.isVisible() && n.isHovered()).orElse(false);
+            boolean free = false;
+            try { free = Minecraft.getInstance().player.containerMenu.getCarried().isEmpty(); } catch (Throwable t) { com.handsonextras.HO.oops(t); }
+            if (whole && over && free && takeLog(s)) return true;
+        }
         return holding;                                                  // (axe in hand: swinging, not grabbing)
+    }
+    /** Picks the log up off the block (as clicking its slot would). */
+    private static boolean takeLog(StationView s) {
+        try {
+            Class<?> clickC = Class.forName("com.pockyl.diegesis.impl.action.StationAction$Click");
+            Class<?> stC = Class.forName("com.pockyl.diegesis.impl.action.StationAction$Target$Station");
+            Class<?> targetC = Class.forName("com.pockyl.diegesis.impl.action.StationAction$Target");
+            Class<?> kindC = Class.forName("com.pockyl.diegesis.impl.action.StationAction$ClickKind");
+            Class<?> actionC = Class.forName("com.pockyl.diegesis.impl.action.StationAction");
+            Object pickup = null;
+            for (Object k : kindC.getEnumConstants()) if (((Enum<?>) k).name().equals("PICKUP")) pickup = k;
+            Object target = stC.getConstructor(SlotRef.class).newInstance(SlotRef.of("wood", 0));
+            Object click = clickC.getConstructor(targetC, int.class, kindC).newInstance(target, 0, pickup);
+            s.getClass().getMethod("perform", actionC).invoke(s, click);
+            sfx(s, "block.wood.hit", 0.4F, 1.2F);
+            return true;
+        } catch (Throwable t) { com.handsonextras.HO.warn("[HOD-CHOP] couldn't pick the log up: " + t); return false; }
     }
 
     /** (HandCursor, before your arm) the waiting axe, the axe in your fist, the split; and the swing. */
@@ -729,7 +754,7 @@ public final class ChopBlock {
                 boolean dnA = !whole && (flat & 2) != 0, dnB = !whole && (flat & 1) != 0;
                 a.setEnabled(true); b.setEnabled(true); la.setEnabled(true); lb.setEnabled(true);
                 a.setVisible(upA); b.setVisible(upB);
-                a.setEnabled(upA && !whole); b.setEnabled(upB && !whole);   // (a split half standing: clickable anywhere on it)
+                a.setEnabled(upA); b.setEnabled(upB);   // (clickable: a split half standing, to lay it flat; the whole log, to pick it back up)   // (a split half standing: clickable anywhere on it)
                 if (dnA && (wasFlat & 2) == 0) { la.moveTo(0.0F, 5.0F, 0.0F, 0.0F); la.moveTo(0.0F, 0.0F, 0.0F, fresh ? 0.0F : 0.18F); }
                 if (dnB && (wasFlat & 1) == 0) { lb.moveTo(0.0F, 5.0F, 0.0F, 0.0F); lb.moveTo(0.0F, 0.0F, 0.0F, fresh ? 0.0F : 0.18F); }
                 la.setVisible(dnA); lb.setVisible(dnB);

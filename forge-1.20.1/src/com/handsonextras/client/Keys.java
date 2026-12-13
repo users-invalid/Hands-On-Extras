@@ -5,14 +5,14 @@ import net.minecraft.client.KeyMapping;
 /** Our keys, in Options > Controls ("Hands On Extras"): change them there. */
 public final class Keys {
     private Keys() { }
-    private static final String CAT = "Hands On Extras";
-    public static final KeyMapping CARVE = new KeyMapping("Carve chopping block", 82, CAT);   // R
-    public static final KeyMapping FISH = new KeyMapping("Take fish off spear", 71, CAT);                  // G
-    public static final KeyMapping TRICK = new KeyMapping("Knife tricks", 82, CAT);   // R
-    public static final KeyMapping BAGSET = new KeyMapping("Reset bag setup", 66, CAT);   // B
-    public static final KeyMapping MASTERY = new KeyMapping("Mastery", 77, CAT);   // M
-    public static final KeyMapping LODGE = new KeyMapping("Leave axe in log", 82, CAT);   // R
-    public static final KeyMapping SETTINGS = new KeyMapping("Settings", -1, CAT);   // (none: set one in Controls; or Mods > Hands On Extras > Config)
+    private static final String CAT = "key.categories.handsonextras";
+    public static final KeyMapping CARVE = new KeyMapping("key.handsonextras.carve", 82, CAT);   // R
+    public static final KeyMapping FISH = new KeyMapping("key.handsonextras.fish", 71, CAT);                  // G
+    public static final KeyMapping TRICK = new KeyMapping("key.handsonextras.tricks", 82, CAT);   // R
+    public static final KeyMapping BAGSET = new KeyMapping("key.handsonextras.bagset", 66, CAT);   // B
+    public static final KeyMapping MASTERY = new KeyMapping("key.handsonextras.mastery", 77, CAT);   // M
+    public static final KeyMapping LODGE = new KeyMapping("key.handsonextras.lodge", 82, CAT);   // R
+    public static final KeyMapping SETTINGS = new KeyMapping("key.handsonextras.settings", -1, CAT);   // (none: set one in Controls; or Mods > Hands On Extras > Config)
 
     public static void register() {
         try {

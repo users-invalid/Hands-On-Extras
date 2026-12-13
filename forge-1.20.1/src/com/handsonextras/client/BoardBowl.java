@@ -69,7 +69,7 @@ public final class BoardBowl {
             if (!failed) { failed = true; com.handsonextras.HO.warn("[HOD-BOARDBOWL] hook: " + t); }
             return;
         }
-        if (!com.handsonextras.HO.onScreen(st)) return;     // a board nearby, not the one you're at
+        if (!com.handsonextras.HO.onScreen(st)) { BoardSlice.offScreen(st); return; }     // a board nearby, not the one you're at (its cut line hidden: it's only a guide while you're there)
         try {
             frame(board, st);
         } catch (Throwable t) { com.handsonextras.HO.oops(t);

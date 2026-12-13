@@ -1077,7 +1077,7 @@ public final class HandCursor {
             {   Font fw = mc.font;
                 String k2; try { k2 = Keys.BAGSET.getTranslatedKeyMessage().getString(); } catch (Throwable ex) { k2 = "B"; }
                 int w = 0;
-                for (String l : new String[]{"Set up your bag for this station", "Drag the bag to where you want it.", "Use - and + to change its size.", "Done saves it. Press " + k2 + " to reset it."})
+                for (String l : new String[]{Tr.t("bag.setup"), Tr.t("bag.drag"), Tr.t("bag.size"), Tr.t("bag.done", k2)})
                     w = Math.max(w, fw.width(l));
                 SW = Math.max(290, w + 16); }
             int[] p = setupBox(guiW);
@@ -1086,14 +1086,14 @@ public final class HandCursor {
             g.fill(x, y, x + SW, y + 1, 0xFFC8A060); g.fill(x, y + SH - 1, x + SW, y + SH, 0xFFC8A060);
             g.fill(x, y, x + 1, y + SH, 0xFFC8A060); g.fill(x + SW - 1, y, x + SW, y + SH, 0xFFC8A060);
             Font font = mc.font;
-            g.drawString(font, "Set up your bag for this station", x + 8, y + 6, 0xFFFFE0A0);
+            g.drawString(font, Tr.t("bag.setup"), x + 8, y + 6, 0xFFFFE0A0);
             String k; try { k = Keys.BAGSET.getTranslatedKeyMessage().getString(); } catch (Throwable ex) { k = "B"; }
-                        g.drawString(font, "Drag the bag to where you want it.", x + 8, y + 19, 0xFFE0E0E0, false);
-                        g.drawString(font, "Use - and + to change its size.", x + 8, y + 31, 0xFFE0E0E0, false);
-                        g.drawString(font, "Done saves it. Press " + k + " to reset it.", x + 8, y + 43, 0xFFFFC060, false);
-            g.drawString(font, "Size: " + Math.round(setupScale * 100) + "%", x + 156, y + SH - 18, 0xFFFFE0A0);
+                        g.drawString(font, Tr.t("bag.drag"), x + 8, y + 19, 0xFFE0E0E0, false);
+                        g.drawString(font, Tr.t("bag.size"), x + 8, y + 31, 0xFFE0E0E0, false);
+                        g.drawString(font, Tr.t("bag.done", k), x + 8, y + 43, 0xFFFFC060, false);
+            g.drawString(font, Tr.t("bag.size_pct", Math.round(setupScale * 100)), x + 156, y + SH - 18, 0xFFFFE0A0);
             int ry = y + SH - 22;
-            String[] lab = {"-", "+", bagOpen ? "Close bag" : "Open bag", "Done"};
+            String[] lab = {"-", "+", bagOpen ? Tr.t("bag.close") : Tr.t("bag.open"), Tr.t("settings.done")};
             int[][] bx = {{x + 8, x + 38}, {x + 44, x + 74}, {x + 80, x + 150}, {x + SW - 70, x + SW - 8}};
             for (int i = 0; i < 4; i++) {
                 g.fill(bx[i][0], ry, bx[i][1], ry + 16, 0xFF5A4630);
@@ -1756,7 +1756,8 @@ public final class HandCursor {
         bagShownScale = (lockNow != null ? lockNow[3] : BAG_SCALE * bagSize(st, bag) * bagFit * smallBag(st)) * (1.0F + hop * 0.1F + (hovered(st, "bag") ? 0.05F : 0.0F));
         bag.scaleTo(bagShownScale, 0.0F);
 
-        if (openT > 0.03F && setupFor != st) panel(g, mc, inv, mx, my);   // (setting the bag up: it opens and closes empty, no items)
+        emptyPanel = setupFor == st;                            // (setting the bag up: it opens and closes empty, no items)
+        if (openT > 0.03F) panel(g, mc, inv, mx, my);
         boolean resetKey = Keys.down(Keys.BAGSET);              // (the reset key: this station's bag set up again)
         if (resetKey && !resetWas) {
             savedBag(st);
@@ -1777,6 +1778,7 @@ public final class HandCursor {
     }
 
     /** The six-slot food screen, grown out of the bag's mouth. */
+    private static boolean emptyPanel;
     private static void panel(GuiGraphics g, Minecraft mc, Inventory inv, int mx, int my) {
         Font font = mc.font;
         float t = Math.min(1.0F, openT);
@@ -1805,7 +1807,7 @@ public final class HandCursor {
             final int hv = hover;
             batched(g, () -> { for (int i = 0; i < PER_PAGE; i++) ring(g, Math.round(slotX(i)), Math.round(slotY(i)), 8, i == hv ? 0x80B07830 : 0x30806040); });
         }
-        for (int i = 0; i < PER_PAGE; i++) {
+        if (!emptyPanel) for (int i = 0; i < PER_PAGE; i++) {
             int sx = Math.round(slotX(i)), sy = Math.round(slotY(i));
             boolean over = i == hover;
             int at = page * PER_PAGE + i;
@@ -1829,9 +1831,9 @@ public final class HandCursor {
             ps.popPose();
             if (over) tip = stack;
         }
-        int pages = pages();
-        if (slots.isEmpty()) {
-            g.drawString(font, Component.literal("Empty"), pcx - 14, pcy - 4, 0xFF8A6A40, false);
+        int pages = emptyPanel ? 1 : pages();
+        if (slots.isEmpty() || emptyPanel) {
+            g.drawString(font, Component.literal(Tr.t("bag.empty")), pcx - 14, pcy - 4, 0xFF8A6A40, false);
         } else {
             String label = (page + 1) + "/" + pages;
             g.drawString(font, Component.literal(label), pcx - font.width(label) / 2, pcy - 4, 0xFF6A4A26, false);
@@ -3199,8 +3201,8 @@ public final class HandCursor {
 
         Font f = mc.font;
         int need = BUCKET_BOTTLES, have = Math.max(0, Math.min(need, popupHave)), more = need - have;
-        String title = "Not enough bottles!";
-        String sub = "Put down " + more + " more " + (more == 1 ? "bottle" : "bottles") + " to pour";
+        String title = Tr.t("bottles.title");
+        String sub = Tr.t(more == 1 ? "bottles.more1" : "bottles.more", more);
         int tw = f.width(title), sw = f.width(sub);
         int iconsW = need * 20 - 2;
         int w = Math.max(Math.max(tw, sw), iconsW) + 28, hgt = 74;

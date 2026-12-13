@@ -314,7 +314,7 @@ public final class ChopStation {
                 net.minecraft.world.entity.player.Inventory inv = player.getInventory();
                 ItemStack mine = pickAxe(player);
                 if (mine == null) return;
-                ItemStack one = mine.copy(); one.setCount(1); one.getOrCreateTag().putBoolean("hoxPic", true);   // (only a picture of your axe in the log: the axe itself stays in your inventory, so pulling it out adds nothing)
+                ItemStack one = mine.copy(); one.setCount(1); mine.shrink(1); player.containerMenu.broadcastChanges();   // (your axe itself goes into the log: out of your inventory, and back when you pull it out)
                 int idx = where * 4 + (tag == null ? 0 : tag.getInt("dir") & 3);
                 st.setItem(SlotRef.of(AXE, idx), one);
                 ItemStack marked = log.copy(); marked.getOrCreateTag().putInt(CUT, idx + 1); if (tag != null && tag.contains("yaw")) marked.getOrCreateTag().putInt(CUT_YAW, tag.getInt("yaw")); st.setItem(SlotRef.of(WOOD, 0), marked);

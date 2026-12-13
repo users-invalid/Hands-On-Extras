@@ -311,7 +311,7 @@ public final class ChopStation {
                 if (where == 0 ? halves != 0 : where == 1 ? (halves & flat & 2) == 0 : where == 2 ? (halves & flat & 1) == 0 : true) return;
                 ItemStack mine = pickAxe(player);
                 if (mine == null) return;
-                ItemStack one = mine.copy(); one.setCount(1); com.handsonextras.HO.editTag(one, t0 -> t0.putBoolean("hoxPic", true));   // (only a picture of your axe in the log: the axe itself stays in your inventory, so pulling it out adds nothing)
+                ItemStack one = mine.copy(); one.setCount(1); mine.shrink(1); player.containerMenu.broadcastChanges();   // (your axe itself goes into the log: out of your inventory, and back when you pull it out)
                 int idx = where * 4 + (tag == null ? 0 : tag.getInt("dir") & 3);
                 st.setItem(SlotRef.of(AXE, idx), one);
                 ItemStack marked = log.copy(); { int c = idx + 1; boolean hy = tag != null && tag.contains("yaw"); int yw = hy ? tag.getInt("yaw") : 0; com.handsonextras.HO.editTag(marked, t -> { t.putInt(CUT, c); if (hy) t.putInt(CUT_YAW, yw); }); } st.setItem(SlotRef.of(WOOD, 0), marked);

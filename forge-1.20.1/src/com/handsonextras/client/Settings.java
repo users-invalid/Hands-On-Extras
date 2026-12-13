@@ -19,7 +19,7 @@ public final class Settings extends Screen {
     private static final int GOLD = 0xFFE8C27A, GOLD_DIM = 0xFF8A6A40, INK = 0xFF15100B, PAPER = 0xF0221A12, ROW = 0x40FFFFFF;
 
     public Settings(Screen parent) {
-        super(Component.literal("Hands On Extras settings"));
+        super(Component.literal(Tr.t("settings.screen")));
         this.parent = parent;
         for (String[] s : com.handsonextras.Config.all()) { boolean v = com.handsonextras.Config.saved(s[0]); pick.put(s[0], v); knob.put(s[0], v ? 1.0F : 0.0F); }
         openedNs = System.nanoTime();
@@ -52,7 +52,8 @@ public final class Settings extends Screen {
     }
 
     private static String[] field(String[] s) {
-        return new String[]{s[0], s[1], s.length > 2 ? s[2] : "", s.length > 3 ? s[3] : s[0], s.length > 4 ? s[4] : "", s.length > 5 ? s[5] : "Other", s.length > 6 ? s[6] : "restart"};
+        String name = s.length > 3 ? s[3] : s[0], line = s.length > 4 ? s[4] : "", group = s.length > 5 ? s[5] : "Other";
+        return new String[]{s[0], s[1], s.length > 2 ? s[2] : "", Tr.or("setting." + s[0], name), Tr.or("setting." + s[0] + ".line", line), Tr.or("setting.group." + group.toLowerCase(), group), s.length > 6 ? s[6] : "restart"};
     }
 
     private void draw(GuiGraphics g, int mx, int my) {
@@ -97,7 +98,7 @@ public final class Settings extends Screen {
         g.fill(x0 + pw / 2 - 30, y0 + header - 2, x0 + pw / 2 + 30, y0 + header - 1, GOLD);
         String title = "Hands On Extras";
         g.drawString(this.font, Component.literal(title), x0 + pw / 2 - this.font.width(title) / 2, y0 + 9, GOLD, true);
-        String sub = "Settings";
+        String sub = Tr.t("settings.title");
         g.drawString(this.font, Component.literal(sub), x0 + pw / 2 - this.font.width(sub) / 2, y0 + 21, 0xFFB8A488, false);
         // little gold corner marks
         corner(g, x0 + 4, y0 + 4, 1, 1); corner(g, x0 + pw - 5, y0 + 4, -1, 1);
@@ -129,12 +130,12 @@ public final class Settings extends Screen {
                 text(g, s[3], x0 + 12, y + 2, 0xFFFFFFFF, true);
                 boolean pending = "restart".equals(s[6]) && com.handsonextras.Config.live(s[0]) != on;
                 if (pending) {
-                    String tag = "restart";
+                    String tag = Tr.t("settings.tag_restart");
                     int tx = x0 + 12 + this.font.width(s[3]) + 6, tw = this.font.width(tag) + 6;
                     g.fill(tx, y + 1, tx + tw, y + 11, 0xFF6A4A18);
                     text(g, tag, tx + 3, y + 2, 0xFFFFD890, false);
                 } else if ("now".equals(s[6])) {
-                    String tag = "instant";
+                    String tag = Tr.t("settings.tag_instant");
                     int tx = x0 + 12 + this.font.width(s[3]) + 6, tw = this.font.width(tag) + 6;
                     g.fill(tx, y + 1, tx + tw, y + 11, 0xFF234A2A);
                     text(g, tag, tx + 3, y + 2, 0xFFA8E8B0, false);
@@ -158,7 +159,7 @@ public final class Settings extends Screen {
         }
         if (k == 1.0F) unclip(g);
         if (maxScroll > 0 && scroll < maxScroll) {                     // (more below: say so)
-            String more = "scroll for more";
+            String more = Tr.t("settings.more");
             text(g, more, x0 + pw / 2 - this.font.width(more) / 2, vy1 - 9, 0xFFE8C27A, true);
         }
         if (maxScroll > 0) {   // a thin scroll bar
@@ -174,14 +175,14 @@ public final class Settings extends Screen {
         boolean needRestart = false;
         for (String[] s0 : all) { String[] s = field(s0); if ("restart".equals(s[6]) && com.handsonextras.Config.saved(s[0]) != com.handsonextras.Config.live(s[0])) needRestart = true; }
         String note; int noteCol;
-        if (changed) { note = "Press Save to keep your changes."; noteCol = 0xFFE0C890; }
-        else if (needRestart) { note = "Saved! Restart the game to apply."; noteCol = 0xFF90E098; }
-        else if (savedNow) { note = "Saved!"; noteCol = 0xFF90E098; }
-        else { note = "Settings marked restart apply after you restart the game."; noteCol = 0xFF9A8A74; }
+        if (changed) { note = Tr.t("settings.unsaved"); noteCol = 0xFFE0C890; }
+        else if (needRestart) { note = Tr.t("settings.saved_restart"); noteCol = 0xFF90E098; }
+        else if (savedNow) { note = Tr.t("settings.saved"); noteCol = 0xFF90E098; }
+        else { note = Tr.t("settings.restart_note"); noteCol = 0xFF9A8A74; }
         text(g, note, x0 + pw / 2 - this.font.width(note) / 2, fy + 7, noteCol, false);
         int by = fy + 22;
-        saveBox = button(g, x0 + pw / 2 - 106, by, 100, changed ? "Save" : "Saved", mx, my, changed, true);
-        doneBox = button(g, x0 + pw / 2 + 6, by, 100, changed ? "Cancel" : "Done", mx, my, true, false);
+        saveBox = button(g, x0 + pw / 2 - 106, by, 100, changed ? Tr.t("settings.save") : Tr.t("settings.saved_btn"), mx, my, changed, true);
+        doneBox = button(g, x0 + pw / 2 + 6, by, 100, changed ? Tr.t("settings.cancel") : Tr.t("settings.done"), mx, my, true, false);
     }
 
     private static java.lang.reflect.Method mClip, mUnclip;

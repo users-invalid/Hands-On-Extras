@@ -52,14 +52,19 @@ public final class BoardSandwich {
             if (k == null) return false;
             if (k.toString().equals("minecraft:bread")) return true;              // the one loaf that's in (Minecraft's own)
             String n = k.getPath();
-            // not bread to build on: crumbs, doughs, puddings, cookies, bowls...
-            for (String no : new String[]{"crumb", "dough", "pudding", "bowl", "gingerbread", "shortbread", "batter", "flour", "seed", "breaded", "breadfruit", "sweetbread", "bread_crumbs", "breading"})
+            boolean slice = n.contains("slice") || n.contains("toast");   // (a slice or toast is always one to build on, whatever its bread: whole wheat, sourdough...)
+            // not bread to build on: crumbs, doughs (not sourdough), puddings, cookies, bowls...
+            if (!n.contains("sourdough") && (n.equals("dough") || n.endsWith("_dough") || n.startsWith("dough_") || n.contains("_dough_"))) return false;
+            for (String no : new String[]{"crumb", "pudding", "bowl", "gingerbread", "shortbread", "batter", "flour", "seed", "breaded", "breadfruit", "sweetbread", "bread_crumbs", "breading"})
                 if (n.contains(no)) return false;
             // the thick ones, whole loaves: not a slice to build a sandwich on
-            for (String thick : new String[]{"loaf", "baguette", "boule", "whole_", "_block"})
+            if (!slice) for (String thick : new String[]{"loaf", "baguette", "boule", "whole_", "_block"})
                 if (n.contains(thick)) return false;
-            for (String yes : new String[]{"bread", "toast", "bagel", "brioche", "ciabatta", "focaccia", "pita", "naan", "croissant"})
+            for (String yes : new String[]{"bread", "toast", "bagel", "brioche", "ciabatta", "focaccia", "pita", "naan", "croissant", "sourdough", "rye", "tortilla", "flatbread"})
                 if (n.contains(yes)) return true;
+            // any other mod's bread: tagged as bread
+            for (String[] tg : new String[][]{{"c", "foods/bread"}, {"c", "breads"}, {"c", "bread"}, {"forge", "bread"}, {"forge", "breads"}})
+                if (Boolean.TRUE.equals(com.handsonextras.Tags.has(s, tg[0], tg[1]))) return true;
             return n.equals("bun") || n.endsWith("_bun") || n.startsWith("bun_") || n.contains("_bun_");
         } catch (Throwable t) { com.handsonextras.HO.oops(t); return false; }
     }
@@ -474,7 +479,7 @@ public final class BoardSandwich {
 
     private static void clear(StationView s) {
         lastHeld = null; boardNow.clear();
-        anim = false; hideAll = false; topLift = 0.0F; popT = 0.0F; crumbs.clear(); botQ = null; topQ = null; handQ = null; handItem = null; java.util.Arrays.fill(fillQ, null);
+        waitGrab = false; anim = false; hideAll = false; topLift = 0.0F; popT = 0.0F; crumbs.clear(); botQ = null; topQ = null; handQ = null; handItem = null; java.util.Arrays.fill(fillQ, null);
         on = false; made = false; held = false; delivering = false; fillN = 0; topBread = false; cs = 1.0F; botSet = false; topSet = false; topItem = null;
         java.util.Arrays.fill(fill, null);
         java.util.Arrays.fill(shownFill, null); java.util.Arrays.fill(shownFill2, null); java.util.Arrays.fill(pieceBread, null);
@@ -511,23 +516,26 @@ public final class BoardSandwich {
         return true;
     }
     static String finishHint() {
-        if (!made && readyToSlam()) return "Last step: left-click the board to finish the sandwich";
+        if (!made && readyToSlam()) return Tr.t("sandwich.finish");
         if (made || System.nanoTime() - waitingAt > 250_000_000L || boardNow.isEmpty()) return null;
         // only when the recipe wants nothing more but the top slice (not while a filling or a sauce is still to come)
-        if (readyToSlam()) return "Last step: left-click the board to finish the sandwich";
-        return com.handsonextras.Recipes.onlyTopLeft(boardNow, it -> isBread(new ItemStack(it))) ? "Last step: left-click the board to put the top slice of bread on" : null;
+        if (readyToSlam()) return Tr.t("sandwich.finish");
+        return com.handsonextras.Recipes.onlyTopLeft(boardNow, it -> isBread(new ItemStack(it))) ? Tr.t("sandwich.top") : null;
     }
 
     // ---------------------------------------------------------------- carrying it
     /** A press on the board: on the made sandwich, it's picked up (the press is ours). */
     static boolean grab(StationView s) {
         try {
+            if (on && anim && !held && !delivering) {                     // still being made (your arm's still at it): the click waits, and takes hold once it's done
+                waitGrab = true; return true;
+            }
             if (!on || !made || held || delivering || anim) return false;
             if (HandCursor.overBag(s)) return false;
             float[] sc = HandCursor.screenOfScene(s, cx, (cy + topY) / 2.0F, cz);
             if (sc == null) return false;
             float d = (float) Math.hypot(HandCursor.mouseGX - sc[0], HandCursor.mouseGY - sc[1]);
-            if (d > Math.max(30.0F, HandCursor.guiH * 0.2F)) return false;
+            if (d > Math.max(45.0F, HandCursor.guiH * 0.4F)) return false;   // (a made sandwich is all there is on the board: a click anywhere near it takes hold of it, so the press never falls through to a plain take straight into your inventory)
             held = true; grabAt = System.nanoTime(); grabX = HandCursor.mouseGX; grabY = HandCursor.mouseGY;
             HandCursor.playPickup(s);
             com.handsonextras.HO.debug("[HOD-SANDWICH] picked up");
@@ -554,7 +562,8 @@ public final class BoardSandwich {
         boolean carried = System.nanoTime() - grabAt > 200_000_000L && Math.hypot(HandCursor.mouseGX - grabX, HandCursor.mouseGY - grabY) > 20.0F;
         int[] bag = HandCursor.bagTarget();
         boolean nearBag = bag != null && Math.hypot(HandCursor.mouseGX - bag[0], HandCursor.mouseGY - bag[1]) < HandCursor.guiH * 0.12F;
-        boolean overBag = carried && (HandCursor.overBag(s) || nearBag);
+        boolean overBag = carried && (com.handsonextras.Config.useBag() ? (HandCursor.overBag(s) || nearBag)
+                                                         : HandCursor.mouseGY > HandCursor.guiH * 0.82F);   // (bag off: dragged down onto Hands-On's item strip)
         overBagT = overBag ? overBagT + dt : 0.0F;
         if (!down || overBagT > 0.25F) {
             held = false;
@@ -610,6 +619,7 @@ public final class BoardSandwich {
     // swaying, like the stick). When the last thing's on it winds right back and smacks the slice down (crumbs fly,
     // the sandwich jumps), then takes the sandwich in its fist -- held like the stick -- brings it up in front of your
     // face for one long sniff, puts it back down, and lowers out of sight. Your right hand stays yours throughout.
+    private static boolean waitGrab;
     private static boolean anim, slapped, sniffed, grabbedSnd, putSnd, hideAll;
     private static float animT, topLift, topDX, topDZ, sliceRestY = Float.NaN;
     private static final float swYaw = 17.0F;
@@ -648,7 +658,15 @@ public final class BoardSandwich {
         cy = hy + shake * 0.5F * (float) Math.abs(Math.sin(t * 40.0));
         cz = hz; cs = 1.0F;
         hideAll = false;                                              // (no more picking it up to sniff: it stays on the board)
-        if (t >= T_SETTLE + T_LOWER) { anim = false; topLift = 0.0F; cx = hx; cy = hy; cz = hz; }
+        if (t >= T_SETTLE + T_LOWER) {
+            anim = false; topLift = 0.0F; cx = hx; cy = hy; cz = hz;
+            if (waitGrab) {                                               // clicked while it was being made: still holding the mouse? it's in your hand now
+                waitGrab = false;
+                boolean down = false;
+                try { long win = Minecraft.getInstance().getWindow().getWindow(); down = org.lwjgl.glfw.GLFW.glfwGetMouseButton(win, 0) == 1 || org.lwjgl.glfw.GLFW.glfwGetMouseButton(win, 1) == 1; } catch (Throwable ignored) { }
+                if (down && made && !held && !delivering) { held = true; grabAt = System.nanoTime(); grabX = HandCursor.mouseGX; grabY = HandCursor.mouseGY; }
+            }
+        }
     }
 
     /** (HandCursor) your left arm: waiting with the top slice, or doing the move (behind your right arm). */

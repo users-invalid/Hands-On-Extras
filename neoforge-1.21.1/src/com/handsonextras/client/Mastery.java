@@ -40,10 +40,10 @@ public final class Mastery {
             g.fill(x, y, x + pw, y + ph, 0xE0201A14);
             g.fill(x, y, x + pw, y + 1, 0xFFC8A060); g.fill(x, y + ph - 1, x + pw, y + ph, 0xFFC8A060);
             g.fill(x, y, x + 1, y + ph, 0xFFC8A060); g.fill(x + pw - 1, y, x + pw, y + ph, 0xFFC8A060);
-            String title = "Mastery";
+            String title = Tr.t("mastery.title");
             g.drawString(font, title, x + pw / 2 - font.width(title) / 2, y + 6, 0xFFFFE0A0, false);
             int n = com.handsonextras.forge.PackReach.chopMastery;
-            g.drawString(font, "Chopping", x + 8, y + 22, 0xFFE0E0E0, false);
+            g.drawString(font, Tr.t("mastery.chopping"), x + 8, y + 22, 0xFFE0E0E0, false);
             if (n < 0) { g.drawString(font, "...", x + pw - 8 - font.width("..."), y + 22, 0xFFB0B0B0, false); return; }
             int pct = Math.min(100, n * 100 / 400);
             String ps = pct + "%";
@@ -52,8 +52,8 @@ public final class Mastery {
             g.fill(bx, by, bx + bw, by + 6, 0xFF3A2E20);
             g.fill(bx, by, bx + Math.round(bw * pct / 100.0F), by + 6, pct >= 100 ? 0xFF6FCF5A : 0xFFC8A060);
             float chance = Math.min(0.5F, n / 800.0F);
-            String l1 = "Extra plank chance: " + Math.round(chance * 100) + "% per half";
-            String l2 = "Halves split: " + n + (pct >= 100 ? "  (maxed)" : "  (" + Math.max(0, 400 - n) + " to max)");
+            String l1 = Tr.t("mastery.chance", Math.round(chance * 100));
+            String l2 = pct >= 100 ? Tr.t("mastery.halves_max", n) : Tr.t("mastery.halves", n, Math.max(0, 400 - n));
             g.drawString(font, l1, x + 8, y + 46, 0xFFB0B0B0, false);
             g.drawString(font, l2, x + 8, y + 58, 0xFFB0B0B0, false);
         } catch (Throwable t) { com.handsonextras.HO.oops(t); }

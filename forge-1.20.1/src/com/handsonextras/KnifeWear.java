@@ -186,8 +186,8 @@ public final class KnifeWear {
             ItemStack s = e.getItemStack();
             if (!isKnife(s) || e.getToolTip() == null) return;
             int w = wear(s);
-            String line = w >= BLUNT ? "§cVery dull §8(two extra chops a cut)" : w >= DULL ? "§6Dull §8(an extra chop a cut)"
-                    : w >= DULL / 2 ? "§eEdge: getting dull" : "§aEdge: sharp";
+            String line = w >= BLUNT ? "§c" + com.handsonextras.client.Tr.t("tip.very_dull") : w >= DULL ? "§6" + com.handsonextras.client.Tr.t("tip.dull")
+                    : w >= DULL / 2 ? "§e" + com.handsonextras.client.Tr.t("tip.getting_dull") : "§a" + com.handsonextras.client.Tr.t("tip.sharp");
             e.getToolTip().add(Component.literal(line));
             if (w >= DULL / 2) e.getToolTip().add(Component.literal("§8" + com.handsonextras.client.Tr.t("tip.sharpen")));
         } catch (Throwable t) { HO.oops(t); }

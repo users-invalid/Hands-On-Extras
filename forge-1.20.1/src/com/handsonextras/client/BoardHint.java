@@ -35,7 +35,7 @@ public final class BoardHint {
         a = Math.min(1.0F, a);
 
         Font f = mc.font;
-        String pre = "Press ", key = Keys.name(Keys.TRICK), post = holding ? " for knife tricks" : " for knife tricks & random animations";
+        String[] pp = Tr.t(holding ? "hint.tricks" : "hint.tricks_anim", "\u0001").split("\u0001", -1); String pre = pp[0], key = Keys.name(Keys.TRICK), post = pp.length > 1 ? pp[1] : "";
         int W = g.guiWidth(), H = g.guiHeight();
         int wPre = f.width(pre), wKey = f.width(key), wPost = f.width(post);
         int pad = 3, keyW = wKey + 6;
