@@ -9,6 +9,9 @@ import net.minecraftforge.fml.common.Mod;
  */
 @Mod(HandsOnExtras.ID)
 public final class HandsOnExtras {
+    /** Which build this is (set by the build script): shows in the log, so you can tell builds apart. */
+    public static final String BUILD = "2026-12-12_1633";
+
     public static final String ID = "handsonextras";
 
     public HandsOnExtras() {
@@ -18,6 +21,6 @@ public final class HandsOnExtras {
                 // chopping blocks, their station, our network channel
         if (net.minecraftforge.fml.loading.FMLEnvironment.dist == net.minecraftforge.api.distmarker.Dist.CLIENT)
         { com.handsonextras.client.HandCursor.init(); com.handsonextras.client.Keys.register(); com.handsonextras.client.Settings.register(); com.handsonextras.client.AxeTip.register(); }           // the hand, the bag, the board and pot extras
-        System.out.println("[HandsOnExtras] loaded");
+        System.out.println("[HandsOnExtras] loaded, build " + BUILD);
     }
 }
