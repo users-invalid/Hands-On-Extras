@@ -246,6 +246,7 @@ public final class HandCursor {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, ScreenEvent.MouseButtonReleased.Pre.class, HandCursor::eggBlockRelease);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, ScreenEvent.MouseDragged.Pre.class, HandCursor::eggBlockDrag);
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, ClientTickEvent.Post.class, HandCursor::onTick);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre.class, HandCursor::hideSelf);   // first-person body mods: no second pair of arms at a station
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, net.neoforged.neoforge.client.event.RenderHandEvent.class, SpearLook::onHand);   // spearfishing: your other hand
         NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, net.neoforged.neoforge.client.event.RenderGuiEvent.Post.class, SpearLook::onGui);   // spearfishing: the hint
         // keys out in the world (G: fish off the spear, R: carve a log): always on, whatever happens below
@@ -267,6 +268,17 @@ public final class HandCursor {
     }
 
     private static java.lang.reflect.Method mFocusGet, mStation;
+    /**
+     * At a station your own arms are ours. Mods that draw your body in first person (First-person Model, Real Camera,
+     * and the like) draw it through the game's player rendering, so while a station is open in first person your own
+     * player isn't drawn: no second pair of arms, whichever mod it is. Other players are drawn as always.
+     */
+    private static void hideSelf(net.neoforged.neoforge.client.event.RenderPlayerEvent.Pre e) {
+        try {
+            if (e.getEntity() != Minecraft.getInstance().player || !Minecraft.getInstance().options.getCameraType().isFirstPerson()) return;
+            if (station() != null) e.setCanceled(true);
+        } catch (Throwable t) { com.handsonextras.HO.oops(t); }
+    }
     private static StationView station() {
         try {
             if (mFocusGet == null) mFocusGet = Class.forName("com.pockyl.diegesis.impl.client.focus.FocusController").getMethod("get");

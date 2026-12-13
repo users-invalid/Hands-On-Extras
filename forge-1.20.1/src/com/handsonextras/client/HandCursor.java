@@ -241,6 +241,7 @@ public final class HandCursor {
         MinecraftForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, ScreenEvent.Render.Post.class, HandCursor::onRender);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, false, ScreenEvent.MouseButtonPressed.Pre.class, HandCursor::onPress);
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGH, false, ScreenEvent.MouseScrolled.Pre.class, HandCursor::onScroll);
+        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, net.minecraftforge.client.event.RenderPlayerEvent.Pre.class, HandCursor::hideSelf);   // first-person body mods: no second pair of arms at a station
         // during the egg's show nothing gets through: not a press, a let-go or a drag (the board places on those too:
         // eggs ended up on the board, hidden, while it played)
         MinecraftForge.EVENT_BUS.addListener(EventPriority.HIGHEST, false, ScreenEvent.MouseButtonReleased.Pre.class, HandCursor::eggBlockRelease);
@@ -266,6 +267,17 @@ public final class HandCursor {
     }
 
     private static java.lang.reflect.Method mFocusGet, mStation;
+    /**
+     * At a station your own arms are ours. Mods that draw your body in first person (First-person Model, Real Camera,
+     * and the like) draw it through the game's player rendering, so while a station is open in first person your own
+     * player isn't drawn: no second pair of arms, whichever mod it is. Other players are drawn as always.
+     */
+    private static void hideSelf(net.minecraftforge.client.event.RenderPlayerEvent.Pre e) {
+        try {
+            if (e.getEntity() != Minecraft.getInstance().player || !SpearLook.firstPerson()) return;
+            if (station() != null) e.setCanceled(true);
+        } catch (Throwable t) { com.handsonextras.HO.oops(t); }
+    }
     private static StationView station() {
         try {
             if (mFocusGet == null) mFocusGet = Class.forName("com.pockyl.diegesis.impl.client.focus.FocusController").getMethod("get");

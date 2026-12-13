@@ -166,7 +166,7 @@ public final class SpearLook {
     private static java.lang.reflect.Field fOpts;
     private static Method mCam, mIsFp;
     /** Whether you're looking out of your own eyes. */
-    private static boolean firstPerson() {
+    static boolean firstPerson() {
         try {
             Minecraft mc = Minecraft.getInstance();
             if (fOpts == null) fOpts = Minecraft.class.getField("f_91066_");
