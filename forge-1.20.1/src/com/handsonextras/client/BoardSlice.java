@@ -297,7 +297,7 @@ public final class BoardSlice {
         else { float qq = want == 1 ? qBelly() : 0.0F; x0 = cmx + ux * lo2 - uz * qq; z0 = cmz + uz * lo2 + ux * qq; x1 = cmx + ux * hi2 - uz * qq; z1 = cmz + uz * hi2 + ux * qq; }
         float top = 0.0F;
         for (float v : hgt) top = Math.max(top, v);
-        segment(LINE, x0, z0, x1, z1, 0.18F, top + 0.05F);
+        segment(LINE, x0, z0, x1, z1, 0.32F, top + 0.03F);   // (Hands-On Delight's own cut mark: as wide, just as high above the food)
         tint[LINE] = 0xFFFFFFFF;
     }
     /** A cut in the fish itself (the opened belly): dark, on its own pixels. */
@@ -1142,6 +1142,10 @@ public final class BoardSlice {
             boolean moving = age[k] >= 0.0F && age[k] < 2.5F;
             if (age[k] >= 0.0F && !manual[k]) age[k] += dt;
             if (((k == GUTS && kind[k] == FLY) || (k == TOP && tossed)) && age[k] > FLY_T + 0.1F) { used[k] = false; n.setVisible(false); continue; }   // (thrown away: gone)
+            if (k == LINE) {                                               // the cut mark: drawn the way Hands-On Delight draws its own
+                if (dirty[k]) { MeshShape ls = markShape(); if (ls != null) n.setShape(ls, MARK_TEX); n.setTint(MARK_TINT); dirty[k] = false; }
+                n.moveTo(AX, AY, AZ, 0.0F); n.setVisible(true); continue;
+            }
             if (moving || dirty[k]) {
                 n.setShape(shape(k), spr[k] != null ? spr[k] : sprite);
                 n.setTint(tint[k] == 0 ? 0xFFFFFFFF : tint[k]);
@@ -1152,6 +1156,19 @@ public final class BoardSlice {
         }
     }
 
+    // Hands-On Delight's cut mark (BoardBehavior.drawMarks): a flat, see-through white strip on white concrete
+    private static final ResourceLocation MARK_TEX = new ResourceLocation("minecraft", "block/white_concrete");
+    private static final int MARK_TINT = 0xA0FFFFFF;
+    private static MeshShape markShape() {
+        if (quads[LINE].isEmpty()) return null;
+        float[] q = quads[LINE].get(0);   // (start -n, end -n, end +n, start +n)
+        return MeshShape.builder()
+                .corner(q[0], q[1], q[2], 0.0F, 1.0F, 0.0F, 1.0F, 0.0F)
+                .corner(q[9], q[10], q[11], 0.0F, 0.0F, 0.0F, 1.0F, 0.0F)
+                .corner(q[6], q[7], q[8], 1.0F, 0.0F, 0.0F, 1.0F, 0.0F)
+                .corner(q[3], q[4], q[5], 1.0F, 1.0F, 0.0F, 1.0F, 0.0F)
+                .build();
+    }
     /** The piece's quads where they are now. */
     private static MeshShape shape(int k) {
         float t = age[k] < 0.0F ? -1.0F : age[k] - delay[k];
