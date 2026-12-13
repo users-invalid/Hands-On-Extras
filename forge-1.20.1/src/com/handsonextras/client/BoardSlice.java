@@ -1143,7 +1143,7 @@ public final class BoardSlice {
             if (age[k] >= 0.0F && !manual[k]) age[k] += dt;
             if (((k == GUTS && kind[k] == FLY) || (k == TOP && tossed)) && age[k] > FLY_T + 0.1F) { used[k] = false; n.setVisible(false); continue; }   // (thrown away: gone)
             if (k == LINE) {                                               // the cut mark: drawn the way Hands-On Delight draws its own
-                if (dirty[k]) { MeshShape ls = markShape(); if (ls != null) n.setShape(ls, MARK_TEX); n.setTint(MARK_TINT); dirty[k] = false; }
+                if (dirty[k]) { MeshShape ls = markShape(); if (ls != null) n.setShape(ls, MARK_TEX, true); n.setTint(MARK_TINT); dirty[k] = false; }
                 n.moveTo(AX, AY, AZ, 0.0F); n.setVisible(true); continue;
             }
             if (moving || dirty[k]) {
@@ -1162,12 +1162,21 @@ public final class BoardSlice {
     private static MeshShape markShape() {
         if (quads[LINE].isEmpty()) return null;
         float[] q = quads[LINE].get(0);   // (start -n, end -n, end +n, start +n)
-        return MeshShape.builder()
-                .corner(q[0], q[1], q[2], 0.0F, 1.0F, 0.0F, 1.0F, 0.0F)
-                .corner(q[9], q[10], q[11], 0.0F, 0.0F, 0.0F, 1.0F, 0.0F)
-                .corner(q[6], q[7], q[8], 1.0F, 0.0F, 0.0F, 1.0F, 0.0F)
-                .corner(q[3], q[4], q[5], 1.0F, 1.0F, 0.0F, 1.0F, 0.0F)
-                .build();
+        float sx = (q[0] + q[9]) * 0.5F, sz = (q[2] + q[11]) * 0.5F, ex = (q[3] + q[6]) * 0.5F, ez = (q[5] + q[8]) * 0.5F, y = q[1];
+        float nx = (q[9] - q[0]) * 0.5F, nz = (q[11] - q[2]) * 0.5F;
+        float dx = ex - sx, dz = ez - sz, len = (float) Math.sqrt(dx * dx + dz * dz);
+        if (len < 1e-3F) return null;
+        dx /= len; dz /= len;
+        MeshShape.Builder mb = MeshShape.builder();
+        for (float a = 0.0F; a < len; a += 1.05F) {                    // dashes 0.6 long, 0.45 apart, as Hands-On Delight's
+            float b = Math.min(len, a + 0.6F);
+            float x0 = sx + dx * a, z0 = sz + dz * a, x1 = sx + dx * b, z1 = sz + dz * b;
+            mb.corner(x0 - nx, y, z0 - nz, 0.0F, 1.0F, 0.0F, 1.0F, 0.0F)
+              .corner(x0 + nx, y, z0 + nz, 0.0F, 0.0F, 0.0F, 1.0F, 0.0F)
+              .corner(x1 + nx, y, z1 + nz, 1.0F, 0.0F, 0.0F, 1.0F, 0.0F)
+              .corner(x1 - nx, y, z1 - nz, 1.0F, 1.0F, 0.0F, 1.0F, 0.0F);
+        }
+        return mb.build();
     }
     /** The piece's quads where they are now. */
     private static MeshShape shape(int k) {
