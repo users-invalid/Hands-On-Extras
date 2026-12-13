@@ -281,11 +281,11 @@ public final class ChopStation {
                 int was = Math.min(100, done * 100 / 400), pct = Math.min(100, now * 100 / 400);   // (of the best: 400 halves)
                 boolean show = com.handsonextras.Config.showChopMastery();
                 net.minecraft.network.chat.MutableComponent m = null;   // (sent as translation keys: shown in each player's own language)
-                if (extra > 0) m = net.minecraft.network.chat.Component.m_237110_("handsonextras.msg.chop.clean" + (extra == 1 ? "" : "_n"), extra);
-                if (show) { net.minecraft.network.chat.MutableComponent mm = net.minecraft.network.chat.Component.m_237110_("handsonextras.msg.chop.mastery", pct); m = m == null ? mm : m.m_7220_(net.minecraft.network.chat.Component.literal("   ")).m_7220_(mm); }
+                if (extra > 0) m = net.minecraft.network.chat.Component.translatable("handsonextras.msg.chop.clean" + (extra == 1 ? "" : "_n"), extra);
+                if (show) { net.minecraft.network.chat.MutableComponent mm = net.minecraft.network.chat.Component.translatable("handsonextras.msg.chop.mastery", pct); m = m == null ? mm : m.append(net.minecraft.network.chat.Component.literal("   ")).append(mm); }
                 if (m != null) player.displayClientMessage(m, true);
                 if (show) for (int step : new int[]{25, 50, 75, 100})
-                    if (was < step && pct >= step) player.displayClientMessage((step == 100 ? net.minecraft.network.chat.Component.m_237110_("handsonextras.msg.chop.mastery_max") : net.minecraft.network.chat.Component.m_237110_("handsonextras.msg.chop.mastery", step)), false);
+                    if (was < step && pct >= step) player.displayClientMessage((step == 100 ? net.minecraft.network.chat.Component.translatable("handsonextras.msg.chop.mastery_max") : net.minecraft.network.chat.Component.translatable("handsonextras.msg.chop.mastery", step)), false);
                 return extra;
             } catch (Throwable e) { com.handsonextras.HO.oops(e); return 0; }
         }

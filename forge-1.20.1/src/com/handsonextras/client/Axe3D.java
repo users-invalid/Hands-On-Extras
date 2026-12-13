@@ -275,7 +275,7 @@ public final class Axe3D {
     private static java.lang.reflect.Method mFoil; private static boolean foilTried;
     static com.mojang.blaze3d.vertex.VertexConsumer foil(net.minecraft.client.renderer.MultiBufferSource buf, net.minecraft.client.renderer.RenderType rt, ItemStack axe, boolean gui) {
         try {
-            boolean shiny = axe != null && axe.m_41790_();
+            boolean shiny = axe != null && axe.hasFoil();
             if (shiny) {
                 if (!foilTried) {
                     foilTried = true;

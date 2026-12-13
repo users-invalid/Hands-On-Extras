@@ -5,6 +5,6 @@ public final class Tr {
     private Tr() {}
     public static String t(String key, Object... a) {
         String k = "handsonextras.msg." + key;
-        try { String s = net.minecraft.client.resources.language.I18n.m_118938_(k, a); return s == null ? k : s; } catch (Throwable t) { return k; }
+        try { String s = net.minecraft.client.resources.language.I18n.get(k, a); return s == null ? k : s; } catch (Throwable t) { return k; }
     }
 }
