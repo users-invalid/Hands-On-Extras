@@ -5,7 +5,7 @@ package com.handsonextras.client;
  * action-bar messages (chopping mastery, clean splits...). While a station is open with the bag off, the message is
  * taken off the action bar and shown higher up instead, in our style.
  */
-final class MsgLift {
+public final class MsgLift {
     private MsgLift() {}
     private static java.lang.reflect.Field fGui, fMsg, fTime;
     private static boolean failed;
@@ -34,6 +34,10 @@ final class MsgLift {
         throw new IllegalStateException("no overlay message");
     }
 
+    /** A station is open with the bag off: Hands-On's item strip is along the bottom of the screen. */
+    public static boolean stripShown(net.minecraft.client.Minecraft mc) {
+        try { return stationOpen() && !com.handsonextras.Config.useBag(); } catch (Throwable t) { return false; }
+    }
     /** (each frame, on the HUD) W, H: the gui's size. */
     static void frame(net.minecraft.client.gui.GuiGraphics g, net.minecraft.client.Minecraft mc, float W, float H) {
         if (failed) return;
@@ -51,7 +55,7 @@ final class MsgLift {
             }
             if (text == null) return;
             if (!lift || System.currentTimeMillis() > until || text.isEmpty()) { text = null; return; }
-            ChopBlock.hint(g, mc, W, H - 88.0F, text);
+            ChopBlock.hint(g, mc, W, H - 26.0F, text);   // (hint itself goes above the strip; this sits just above the hints)
         } catch (Throwable t) { failed = true; com.handsonextras.HO.warn("[HOD] can't move action-bar messages: " + t); }
     }
 }

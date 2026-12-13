@@ -677,6 +677,7 @@ public final class ChopBlock {
     static void hint(GuiGraphics g, Minecraft mc, float W, float H, String text) {
         int w = mc.font.width(text);
         final float SC = 0.7F;                                   // smaller, and low on the screen
+        if (com.handsonextras.client.MsgLift.stripShown(mc)) H -= 72.0F;   // (bag off: Hands-On's own item strip is down there, so above it)
         PoseStack ps = g.pose();
         ps.pushPose();
         ps.translate(W / 2.0F, H - 22.0F, 700.0F);
