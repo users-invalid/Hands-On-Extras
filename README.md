@@ -3,10 +3,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Minecraft-1.20.1-62B47A?style=for-the-badge" alt="Minecraft 1.20.1">
-  <img src="https://img.shields.io/badge/Forge-47+-1E2E3E?style=for-the-badge" alt="Forge">
-  <img src="https://img.shields.io/badge/Minecraft-1.21.1-62B47A?style=for-the-badge" alt="Minecraft 1.21.1">
-  <img src="https://img.shields.io/badge/NeoForge-21.1+-D7742F?style=for-the-badge" alt="NeoForge">
+  <img src="https://img.shields.io/badge/Forge-1.20.1-1E2E3E?style=for-the-badge" alt="Forge 1.20.1">
+  <img src="https://img.shields.io/badge/NeoForge-1.21.1-D7742F?style=for-the-badge" alt="NeoForge 1.21.1">
   <br>
   <img src="https://img.shields.io/badge/license-All%20Rights%20Reserved-8B5A2B?style=for-the-badge" alt="All Rights Reserved">
   <a href="https://github.com/users-invalid/Hands-On-Extras/issues"><img src="https://img.shields.io/github/issues/users-invalid/Hands-On-Extras?style=for-the-badge&color=C8A060" alt="Issues"></a>
@@ -53,6 +51,24 @@ Build them piece by piece, then slam the sandwich together. 3D bread can be turn
 - Karate-chop a melon (**R**)
 - Full-length arms option
 - A couple of secrets on the cutting board...
+
+## Controls
+
+| Control | Default key |
+|---|---|
+| Make a chopping block (hold an axe, look at a log) | **R** |
+| Leave the axe in the log (at the chopping block) | **R** |
+| Knife tricks (at the cutting board) | **R** |
+| Take fish off your spear | **G** |
+| Reset the bag setup (at a station) | **B** |
+| Mastery panel (at a chopping block) | **M** |
+| Settings | Not set: pick one, or open Mods > Hands On Extras > Config |
+
+Every key can be changed in Controls > Hands On Extras.
+
+## Languages
+
+English, Spanish, Russian and Ukrainian, following Minecraft's own language setting. To add another, copy `en_us.json` from `assets/handsonextras/lang/`, translate it and open a pull request.
 
 ## Requirements
 
